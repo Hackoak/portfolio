@@ -11,6 +11,11 @@ navigable throughout.
 It ships filled in with placeholder content (Ada Sinclair, who does not exist) so
 you can see every section working before you start replacing things.
 
+**[See it running →](https://portfolio-template-two-woad.vercel.app)**
+
+That demo is this repository, unmodified. What you see is what you get on a fresh
+clone, before you change a line.
+
 ## Quickstart
 
 ```bash
