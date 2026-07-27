@@ -1,0 +1,55 @@
+import { useEffect } from "react";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { has } from "./content";
+import { useReveal } from "./hooks/useReveal";
+import { useInteractionFeedback } from "./hooks/useInteractionFeedback";
+import { BottomNav } from "./components/BottomNav";
+import { Home } from "./pages/Home";
+import { Playground } from "./pages/Playground";
+import { Snaps } from "./pages/Snaps";
+import { Writing } from "./pages/Writing";
+import { Article } from "./pages/Article";
+import { ExperiencePage } from "./pages/ExperiencePage";
+
+export function App() {
+  const { pathname, hash } = useLocation();
+
+  useInteractionFeedback();
+  useReveal(pathname);
+
+  // Land at the top of every screen on navigation — or at the anchor, when the
+  // link carried one (the home experience rows deep-link into /experience).
+  useEffect(() => {
+    const target = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+    if (target) target.scrollIntoView();
+    else window.scrollTo(0, 0);
+  }, [pathname, hash]);
+
+  return (
+    <>
+      <a href="#main" className="skip">
+        Skip to content
+      </a>
+      {/* Keyed by path so the incoming screen replays a soft fade on navigation. */}
+      <div key={pathname} className="route-fade">
+        {/* Routes exist only where there's content behind them, so an empty
+            section is a redirect home rather than a blank page — and an old
+            link to a page you've since emptied still lands somewhere real. */}
+        <Routes>
+          <Route path="/" element={<Home />} />
+          {has.experience && <Route path="/experience" element={<ExperiencePage />} />}
+          {has.playground && <Route path="/playground" element={<Playground />} />}
+          {has.snaps && <Route path="/snaps" element={<Snaps />} />}
+          {has.writing && (
+            <>
+              <Route path="/writing" element={<Writing />} />
+              <Route path="/writing/:slug" element={<Article />} />
+            </>
+          )}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </div>
+      <BottomNav />
+    </>
+  );
+}

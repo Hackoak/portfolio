@@ -1,0 +1,53 @@
+import { site } from "../site.config";
+import { widget } from "../lib/assets";
+import { experiences, capabilities } from "./experience";
+import { posts } from "./writing";
+import { stack } from "./stack";
+import { playground, snaps } from "./galleries";
+
+/**
+ * What this site actually has to show.
+ *
+ * Every optional destination is gated on real content, and the nav, the routes,
+ * and the home page folders all read these same flags — so a taker who has
+ * photos but hasn't written anything gets no Writing folder, no dock icon, and
+ * no `/writing` route, without deleting a line of code. One source of truth is
+ * the point: three separate `posts.length > 0` checks would eventually disagree.
+ */
+export const has = {
+  playground: playground.length > 0,
+  snaps: snaps.length > 0,
+  writing: posts.length > 0,
+  /** /experience earns its page once there's something on it beyond the home list. */
+  experience: capabilities.length > 0 || stack.length > 0 || experiences.some((e) => e.detailed),
+  /** The home page list — a role with no detail page still belongs on it. */
+  experienceList: experiences.length > 0,
+  resume: Boolean(site.resume),
+  life: Boolean(site.life?.paragraphs.length),
+  socials: site.socials.length > 0,
+  /** The section needs both halves: something to describe, and the file itself. */
+  watching: Boolean(site.nowPlaying) && Boolean(widget),
+} as const;
+
+/**
+ * Whether each home page section has anything to render. The home page reads
+ * these to decide where the dividers go — a rule above a section that turned out
+ * to be empty would leave a hairline hanging over nothing.
+ */
+export const sectionHasContent = {
+  work: has.playground || has.writing || has.snaps,
+  experience: has.experienceList,
+  life: has.life,
+  watching: has.watching,
+  socials: has.socials,
+} as const;
+
+/** Route path → whether it should exist. Unlisted paths always exist. */
+export const routeEnabled: Record<string, boolean> = {
+  "/experience": has.experience,
+  "/playground": has.playground,
+  "/snaps": has.snaps,
+  "/writing": has.writing,
+};
+
+export { experiences, capabilities, posts, stack, playground, snaps };

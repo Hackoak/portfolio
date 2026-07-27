@@ -1,0 +1,43 @@
+MIT License
+
+Copyright (c) 2026 Mihir Modi
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+NOTES ON CONTENT
+
+Use this template for your own site, commercially or otherwise, with or without
+attribution. A link back is appreciated, never required.
+
+The placeholder content that ships with it — Ada Sinclair's bio, roles, the
+example post, and the generated gradient images — exists only to show the
+sections working. It's yours to delete, and nobody is asserting any rights over
+it. Ada Sinclair is not a real person and the companies are invented, so replace
+them before you deploy, or you'll be publishing a fictional CV.
+
+What you write to replace it is yours. This licence covers the template, not
+your content.
+
+Third-party marks in `src/lib/stackIcons.ts` are generated from simple-icons
+(CC0-1.0). The brands they represent remain the property of their owners, and
+their trademark guidelines still apply to how you use them. Some brands aren't in
+that set because their terms don't allow redistribution — see the note in
+`src/content/stack.ts` before pasting a logo in by hand.

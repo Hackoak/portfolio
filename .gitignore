@@ -1,0 +1,22 @@
+.DS_Store
+.vscode/
+.idea/
+node_modules/
+dist/
+*.log
+.env
+.env.local
+*.tsbuildinfo
+.vercel
+
+# Galleries (Playground, Snaps): only numbered, web-sized tiles + README are
+# committed. Raw exports (odd names, full-res, iCloud "#…" dupes) stay local-only.
+src/assets/playground/*
+!src/assets/playground/[0-9]*.webp
+!src/assets/playground/[0-9]*.png
+!src/assets/playground/README.md
+src/assets/snaps/*
+!src/assets/snaps/[0-9]*.webp
+!src/assets/snaps/[0-9]*.png
+!src/assets/snaps/README.md
+!src/assets/snaps/.gitkeep
