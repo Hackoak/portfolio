@@ -17,7 +17,7 @@ export function Hero() {
         <h1 className="reveal mb-1.5 text-[16px] font-medium leading-[1.2] tracking-[-0.015em] text-gray-1000">
           {site.name}
         </h1>
-        <p className="reveal mb-6 text-[14px] font-medium leading-[1.5] text-gray-800">{site.role}</p>
+        <p className="reveal mb-6 text-[14px] font-medium leading-[1.5] text-muted">{site.role}</p>
         {/* However many paragraphs you wrote; the last carries the wider gap
             down to the links. */}
         {site.bio.map((para, i) => (
@@ -133,7 +133,7 @@ function SocialsDock() {
               aria-label={s.label}
               onMouseEnter={(e) => enter(e.currentTarget, s.label)}
               onFocus={(e) => enter(e.currentTarget, s.label)}
-              className="relative flex h-10 w-10 items-center justify-center rounded-[12px] text-gray-600 transition-colors duration-150 ease-geist hover:text-gray-1000 focus-visible:text-gray-1000"
+              className="relative flex h-10 w-10 items-center justify-center rounded-[12px] text-quiet transition-colors duration-150 ease-geist hover:text-gray-1000 focus-visible:text-gray-1000"
             >
               <SocialIcon kind={s.kind} />
             </a>

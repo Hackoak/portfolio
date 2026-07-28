@@ -20,7 +20,7 @@ function BrandMark({ text, tagline }: { text: string; tagline: string | null }) 
   const showTagline = hovered && Boolean(tagline);
 
   return (
-    <LazyMotion features={domAnimation}>
+    <LazyMotion features={domAnimation} strict>
       <span
         className="inline-flex shrink-0 cursor-default items-center text-[13px] font-medium text-gray-1000"
         onMouseEnter={() => setHovered(true)}
@@ -51,7 +51,7 @@ export function Footer() {
   }, []);
 
   return (
-    <footer className="pt-8 pb-28 text-[13px] font-normal text-gray-800">
+    <footer className="pt-8 pb-28 text-[13px] font-normal text-muted">
       <div className="col flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         {/* Without a wordmark the clock keeps its right-hand berth rather than
             sliding over to fill the row. */}

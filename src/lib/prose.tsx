@@ -34,7 +34,7 @@ export function Prose({ blocks }: { blocks: Block[] }) {
                 className="reveal my-8 border-l-2 border-gray-alpha-300 pl-5 text-[19px] leading-[1.5] tracking-[-0.01em] text-gray-900"
               >
                 {renderInline(b.text)}
-                {b.cite && <cite className="mt-2 block text-[13px] not-italic text-gray-700">— {b.cite}</cite>}
+                {b.cite && <cite className="mt-2 block text-[13px] not-italic text-quiet">— {b.cite}</cite>}
               </blockquote>
             );
           case "ul":

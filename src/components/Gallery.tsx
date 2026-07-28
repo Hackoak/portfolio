@@ -17,7 +17,7 @@ export function Gallery({
     <main id="main" className="min-h-[100dvh] bg-gray-100 p-1 pb-28">
       {items.length === 0 ? (
         <div className="flex min-h-[80vh] flex-col items-center justify-center text-center">
-          <p className="text-[14px] text-gray-800">{emptyText}</p>
+          <p className="text-[14px] text-muted">{emptyText}</p>
         </div>
       ) : (
         <div className="columns-3 gap-1 sm:columns-4">

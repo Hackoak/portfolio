@@ -9,7 +9,7 @@ function Mark({ mark }: { mark: StackTool["mark"] }) {
     return (
       <span
         aria-hidden
-        className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-[5px] border border-gray-alpha-400 px-[3px] text-[8.5px] font-medium leading-none tracking-[0.02em] text-gray-800"
+        className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-[5px] border border-gray-alpha-400 px-[3px] text-[8.5px] font-medium leading-none tracking-[0.02em] text-muted"
       >
         {mark.letters}
       </span>

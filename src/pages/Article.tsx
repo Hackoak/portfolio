@@ -26,7 +26,7 @@ export function Article() {
           {/* Back */}
           <Link
             to="/writing"
-            className="reveal inline-flex items-center gap-1.5 text-[13px] text-gray-800 transition-opacity duration-150 ease-geist hover:opacity-60"
+            className="reveal inline-flex items-center gap-1.5 text-[13px] text-muted transition-opacity duration-150 ease-geist hover:opacity-60"
           >
             <span aria-hidden>←</span> Writing
           </Link>
@@ -36,7 +36,7 @@ export function Article() {
             {post.title}
           </h1>
           {post.dek && (
-            <p className="reveal mt-4 text-[17px] leading-[1.55] text-gray-800">{post.dek}</p>
+            <p className="reveal mt-4 text-[17px] leading-[1.55] text-muted">{post.dek}</p>
           )}
 
           {/* Meta — tags left, date · read time right */}
@@ -45,13 +45,13 @@ export function Article() {
               {post.tags.map((t) => (
                 <span
                   key={t}
-                  className="rounded-full border border-gray-alpha-300 px-2.5 py-0.5 text-[12px] text-gray-800"
+                  className="rounded-full border border-gray-alpha-300 px-2.5 py-0.5 text-[12px] text-muted"
                 >
                   {t}
                 </span>
               ))}
             </div>
-            <div className="text-[13px] text-gray-500">
+            <div className="text-[13px] text-faint">
               {post.date} · {post.readMinutes} min read
             </div>
           </div>
@@ -73,10 +73,13 @@ export function Article() {
           </article>
 
           {/* Foot of the piece — previous / next, then back to the index */}
-          <nav className="mt-14 flex items-start justify-between gap-6 border-t border-gray-alpha-300 pt-8">
+          <nav
+            aria-label="More writing"
+            className="mt-14 flex items-start justify-between gap-6 border-t border-gray-alpha-300 pt-8"
+          >
             {prev ? (
               <Link to={`/writing/${prev.slug}`} className="group max-w-[47%]">
-                <span className="text-[12px] text-gray-500">← Previous</span>
+                <span className="text-[12px] text-faint">← Previous</span>
                 <span className="mt-1 block text-[14px] font-medium leading-[1.35] text-gray-1000 transition-opacity duration-150 ease-geist group-hover:opacity-60 line-clamp-2">
                   {prev.title}
                 </span>
@@ -86,7 +89,7 @@ export function Article() {
             )}
             {next ? (
               <Link to={`/writing/${next.slug}`} className="group ml-auto max-w-[47%] text-right">
-                <span className="text-[12px] text-gray-500">Next →</span>
+                <span className="text-[12px] text-faint">Next →</span>
                 <span className="mt-1 block text-[14px] font-medium leading-[1.35] text-gray-1000 transition-opacity duration-150 ease-geist group-hover:opacity-60 line-clamp-2">
                   {next.title}
                 </span>

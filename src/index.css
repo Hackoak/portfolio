@@ -32,6 +32,29 @@
   --color-background-100: #ffffff;
   --color-background-200: #fafafa;
 
+  /* ── Text tiers ──────────────────────────────────────────────────────
+     Held apart from the gray ramp on purpose. Steps 400–600 are BORDER
+     values, and borders only need 3:1 against their surface — so reusing
+     them for text (which needs 4.5:1) silently fails in the light theme.
+     The old faint tier was gray-500 at 1.66:1; icons at gray-600 were
+     2.38:1, below even the 3:1 non-text floor.
+
+     These are picked for contrast instead, and the ladder stays strictly
+     descending so hierarchy survives. Ratios against background-100:
+
+       gray-1000  primary    17.93:1   body copy, headings, active state
+       gray-900   secondary   8.45:1   emphasised, TOC ancestor rows
+       muted                  6.48:1   deks, bullets, supporting copy, <em>
+       quiet                  5.49:1   resting icons, state labels, <cite>
+       faint                  4.61:1   dates, read times, meta
+
+     Worst real pairing is muted on gray-100 (the gallery empty state) at
+     5.79:1, still clear. Decorative marks — list markers, bullet dots —
+     stay on the gray ramp: they carry no text. */
+  --color-muted: #5e5e5e;
+  --color-quiet: #696969;
+  --color-faint: #757575;
+
   /* Accent — Geist blue. Used for the focus ring (links stay monochrome). */
   --color-blue-700: #006bff;
 
@@ -87,6 +110,14 @@
 
   --color-background-100: #0b0b0b;
   --color-background-200: #161616;
+
+  /* Text tiers, re-picked for the dark surface. Only `faint` genuinely moved
+     (its old gray-500 value was 3.97:1 — the one tier that failed in dark
+     too); muted keeps the gray-800 value that already passed at 7.53:1.
+     Ratios against background-100: muted 7.53 · quiet 5.48 · faint 4.59. */
+  --color-muted: #a0a0a0;
+  --color-quiet: #878787;
+  --color-faint: #7a7a7a;
 
   --color-blue-700: #3b82f6;
   --color-highlight: #2c2c2c;

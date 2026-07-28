@@ -20,7 +20,7 @@ export function renderInline(text: string): ReactNode {
         }
         if (tok.startsWith("*") && tok.endsWith("*")) {
           return (
-            <em key={i} className="text-gray-800">
+            <em key={i} className="text-muted">
               {tok.slice(1, -1)}
             </em>
           );

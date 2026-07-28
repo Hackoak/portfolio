@@ -298,7 +298,7 @@ function ConfigBox() {
                 aria-label={s.label}
                 onMouseEnter={(e) => enter(e.currentTarget, s.label)}
                 onFocus={(e) => enter(e.currentTarget, s.label)}
-                className={`${cfgBtn} text-gray-600 hover:text-gray-1000`}
+                className={`${cfgBtn} text-quiet hover:text-gray-1000`}
               >
                 {s.icon}
               </a>
@@ -315,7 +315,7 @@ function ConfigBox() {
           onClick={() => setSound(!soundOn)}
           onMouseEnter={(e) => enter(e.currentTarget, soundLabel)}
           onFocus={(e) => enter(e.currentTarget, soundLabel)}
-          className={`${cfgBtn} text-gray-600 hover:text-gray-1000`}
+          className={`${cfgBtn} text-quiet hover:text-gray-1000`}
         >
           {soundOn ? <SoundOnIcon /> : <SoundOffIcon />}
         </button>
@@ -331,7 +331,7 @@ function ConfigBox() {
             onClick={() => pickTheme(t.choice)}
             onMouseEnter={(e) => enter(e.currentTarget, t.label)}
             onFocus={(e) => enter(e.currentTarget, t.label)}
-            className={`${cfgBtn} ${theme === t.choice ? "text-gray-1000" : "text-gray-600 hover:text-gray-1000"}`}
+            className={`${cfgBtn} ${theme === t.choice ? "text-gray-1000" : "text-quiet hover:text-gray-1000"}`}
           >
             {t.icon}
           </button>
@@ -379,7 +379,7 @@ function MobileDock() {
     setOpen((o) => !o);
   };
 
-  const state = (v: string) => <span className="ml-auto text-[13px] text-gray-600">{v}</span>;
+  const state = (v: string) => <span className="ml-auto text-[13px] text-quiet">{v}</span>;
 
   return (
     <>
@@ -415,7 +415,7 @@ function MobileDock() {
                   >
                     {p.icon}
                     {p.label}
-                    <span className="ml-auto text-gray-600">
+                    <span className="ml-auto text-quiet">
                       <ArrowUpRightIcon />
                     </span>
                   </a>
@@ -450,7 +450,7 @@ function MobileDock() {
                         rel="noopener"
                         aria-label={s.label}
                         onClick={() => setOpen(false)}
-                        className="flex h-10 w-10 items-center justify-center rounded-[12px] text-gray-600 transition-colors duration-150 ease-geist active:bg-highlight active:text-gray-1000"
+                        className="flex h-10 w-10 items-center justify-center rounded-[12px] text-quiet transition-colors duration-150 ease-geist active:bg-highlight active:text-gray-1000"
                       >
                         {s.icon}
                       </a>
@@ -469,7 +469,7 @@ function MobileDock() {
                 onClick={() => setSound(!soundOn)}
                 className={`${mRow} text-gray-900 active:bg-highlight`}
               >
-                <span className="text-gray-600">{soundOn ? <SoundOnIcon /> : <SoundOffIcon />}</span>
+                <span className="text-quiet">{soundOn ? <SoundOnIcon /> : <SoundOffIcon />}</span>
                 Sound
                 {state(soundOn ? "On" : "Off")}
               </button>
@@ -481,7 +481,7 @@ function MobileDock() {
                 onClick={() => pickTheme(theme === "dark" ? "light" : "dark")}
                 className={`${mRow} text-gray-900 active:bg-highlight`}
               >
-                <span className="text-gray-600">{theme === "dark" ? <MoonIcon /> : <SunIcon />}</span>
+                <span className="text-quiet">{theme === "dark" ? <MoonIcon /> : <SunIcon />}</span>
                 Mode
                 {state(theme === "dark" ? "Dark" : "Light")}
               </button>
@@ -513,7 +513,7 @@ function MobileDock() {
             aria-label="Menu"
             onClick={toggle}
             className={`flex h-10 w-10 items-center justify-center rounded-[12px] transition-[color,background-color,transform] duration-150 ease-geist active:scale-[0.92] ${
-              open ? "bg-highlight text-gray-1000" : "text-gray-600"
+              open ? "bg-highlight text-gray-1000" : "text-quiet"
             }`}
           >
             <MenuGlyph open={open} />
@@ -609,7 +609,7 @@ function DesktopDock() {
     `relative flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] transition-[color,background-color,box-shadow,transform] duration-150 ease-geist active:scale-[0.92] ${
       isActive
         ? `text-gray-1000 ${dockHover ? "" : "bg-highlight shadow-[0_2px_2px_rgba(0,0,0,0.04)]"}`
-        : "text-gray-600 hover:text-gray-1000"
+        : "text-quiet hover:text-gray-1000"
     }`;
 
   return (
@@ -680,7 +680,7 @@ function DesktopDock() {
               onFocus={openBox}
               onBlur={closeBoxSoon}
               className={`ml-0.5 flex h-10 w-6 items-center justify-center transition-colors duration-150 ease-geist ${
-                configOpen ? "text-gray-1000" : "text-gray-500 hover:text-gray-1000"
+                configOpen ? "text-gray-1000" : "text-quiet hover:text-gray-1000"
               }`}
             >
               <ChevronUpIcon />

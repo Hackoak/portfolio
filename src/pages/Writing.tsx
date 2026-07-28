@@ -18,11 +18,11 @@ export function Writing() {
             {site.pages.writing.title}
           </h1>
           {site.pages.writing.dek && (
-            <p className="reveal mb-10 text-[14px] leading-[1.5] text-gray-800">{site.pages.writing.dek}</p>
+            <p className="reveal mb-10 text-[14px] leading-[1.5] text-muted">{site.pages.writing.dek}</p>
           )}
 
           {posts.length === 0 ? (
-            <p className="reveal text-[14px] text-gray-800">No posts yet.</p>
+            <p className="reveal text-[14px] text-muted">No posts yet.</p>
           ) : (
             <ul className="flex flex-col">
               {posts.map((post) => (
@@ -35,20 +35,20 @@ export function Writing() {
                       {post.title}
                     </h2>
                     {post.dek && (
-                      <p className="mt-1.5 text-[14px] leading-[1.55] text-gray-800">{post.dek}</p>
+                      <p className="mt-1.5 text-[14px] leading-[1.55] text-muted">{post.dek}</p>
                     )}
                     <div className="mt-3.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                       <div className="flex flex-wrap gap-2">
                         {post.tags.map((t) => (
                           <span
                             key={t}
-                            className="rounded-full border border-gray-alpha-300 px-2.5 py-0.5 text-[12px] text-gray-800"
+                            className="rounded-full border border-gray-alpha-300 px-2.5 py-0.5 text-[12px] text-muted"
                           >
                             {t}
                           </span>
                         ))}
                       </div>
-                      <div className="text-[13px] text-gray-500">
+                      <div className="text-[13px] text-faint">
                         {post.date} · {post.readMinutes} min read
                       </div>
                     </div>

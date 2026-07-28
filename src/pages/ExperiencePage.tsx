@@ -86,7 +86,7 @@ export function ExperiencePage() {
               {site.pages.experience.title}
             </h1>
             {site.pages.experience.dek && (
-              <p className="reveal mt-2 text-[14px] leading-[1.55] text-gray-800">
+              <p className="reveal mt-2 text-[14px] leading-[1.55] text-muted">
                 {site.pages.experience.dek}
               </p>
             )}
@@ -113,7 +113,7 @@ export function ExperiencePage() {
                       <CapabilityIcon id={c.id} />
                       {c.title}
                     </h3>
-                    <p className="mt-2 text-[14px] leading-[1.65] text-gray-800">{c.body}</p>
+                    <p className="mt-2 text-[14px] leading-[1.65] text-muted">{c.body}</p>
                   </div>
                 ))}
               </div>
@@ -154,12 +154,12 @@ function Company({ experience: e }: { experience: Experience }) {
           >
             {e.company}
           </h2>
-          <span className="text-[13px] text-gray-500">
+          <span className="text-[13px] text-faint">
             {e.dates.from} – {e.dates.to}
           </span>
         </div>
         <p className="mt-1.5 text-[14px] font-medium leading-[1.5] text-gray-900">{e.title}</p>
-        <p className="mt-0.5 text-[14px] leading-[1.55] text-gray-800">{e.blurb}</p>
+        <p className="mt-0.5 text-[14px] leading-[1.55] text-muted">{e.blurb}</p>
       </header>
 
       <h3
@@ -170,7 +170,7 @@ function Company({ experience: e }: { experience: Experience }) {
       </h3>
       <ul className="reveal mt-3.5 flex flex-col gap-2.5">
         {e.bullets.map((b, i) => (
-          <li key={i} className="flex gap-2.5 text-[14px] leading-[1.65] text-gray-800">
+          <li key={i} className="flex gap-2.5 text-[14px] leading-[1.65] text-muted">
             <span
               aria-hidden
               className="mt-[9px] h-[3px] w-[3px] shrink-0 rounded-full bg-gray-500"
@@ -210,7 +210,7 @@ function Company({ experience: e }: { experience: Experience }) {
                     <h4 className="text-[14px] font-medium leading-[1.4] text-gray-1000">
                       {cs.title}
                     </h4>
-                    <p className="mt-1.5 text-[14px] leading-[1.65] text-gray-800">{cs.body}</p>
+                    <p className="mt-1.5 text-[14px] leading-[1.65] text-muted">{cs.body}</p>
                   </article>
                 ))}
               </div>

@@ -21,7 +21,7 @@ export function Watching() {
             className="mx-auto block w-[65%]"
           />
           {site.nowPlaying.caption && (
-            <p className="mt-4 text-center text-[14px] font-medium text-gray-800">
+            <p className="mt-4 text-center text-[14px] font-medium text-muted">
               {site.nowPlaying.caption}
             </p>
           )}

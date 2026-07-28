@@ -58,7 +58,7 @@ export function CapabilityIcon({ id }: { id: string }) {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden
-      className="h-4 w-4 shrink-0 text-gray-600"
+      className="h-4 w-4 shrink-0 text-quiet"
     >
       {paths}
     </svg>
