@@ -16,25 +16,10 @@
    you ever load the page. You shouldn't need to change them. */
 
 /** Sections of the home page, in the order they're allowed to appear. */
-export type SectionName =
-  | "work"
-  | "projects"
-  | "experience"
-  | "skills"
-  | "education"
-  | "awards"
-  | "life"
-  | "watching"
-  | "socials";
+export type SectionName = "work" | "experience" | "life" | "watching" | "socials";
 
 /** The folders that can appear in the "Work" row, in the order they're listed. */
-export type WorkFolderName =
-  | "projects"
-  | "experience"
-  | "resume"
-  | "playground"
-  | "writing"
-  | "snaps";
+export type WorkFolderName = "projects" | "awards" | "education" | "playground" | "writing" | "snaps";
 
 /**
  * Picks the icon from `src/lib/socialIcons.tsx`. Anything outside this list
@@ -77,7 +62,7 @@ export type SiteConfig = {
   sections: SectionName[];
   /** Which Work folders render, and in what order. */
   workFolders: WorkFolderName[];
-  headings: Record<Exclude<SectionName, "watching">, string>;
+  headings: Record<"work" | "experience" | "projects" | "awards" | "education" | "life" | "socials", string>;
   life: { paragraphs: string[] } | null;
   nowPlaying: { alt: string; caption?: string } | null;
   pages: {
@@ -147,22 +132,22 @@ export const site: SiteConfig = {
   /* ── The home page ─────────────────────────────────────────────────────── */
 
   /**
-   * Which sections render in the right-hand column, and in what order.
-   * "work" is the folder row; photo folders join it once there are images.
+   * Which sections render, and in what order. Drop a name to remove it.
+   * The hero and footer are always present.
    */
-  sections: ["work", "projects", "experience", "skills", "education", "awards", "socials"],
+  sections: ["work", "experience", "life", "watching", "socials"],
 
-  workFolders: ["projects", "experience", "resume", "playground", "writing", "snaps"],
+  /** Folders in the Work row; photo folders join once there are images. */
+  workFolders: ["projects", "awards", "education", "playground", "writing", "snaps"],
 
   headings: {
-    work: "Explore",
-    projects: "Projects",
+    work: "My Work",
     experience: "Experience",
-    skills: "Toolbox",
-    education: "Education",
+    projects: "Projects",
     awards: "Awards",
-    life: "Life",
-    socials: "Get in touch",
+    education: "Education",
+    life: "My Life",
+    socials: "Where to Find Me?",
   },
 
   life: null,
@@ -174,7 +159,7 @@ export const site: SiteConfig = {
   pages: {
     experience: {
       title: "Experience",
-      dek: "Apps, backends and releases since 2020.",
+      dek: "What I do, where I've done it, and what came out of it.",
     },
     writing: { title: "Writing", folder: "Writing" },
     playground: { folder: "Playground", empty: "Nothing here yet." },

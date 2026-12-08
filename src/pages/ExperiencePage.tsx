@@ -7,7 +7,16 @@ import { SectionNav, SectionNavCompact, tocIds, type TocNode } from "../componen
 import { useActiveSection } from "../hooks/useActiveSection";
 import { renderInline } from "../lib/markdown";
 import { site } from "../site.config";
+import { projects } from "../content/projects";
+import { awards, education } from "../content/background";
 import { capabilities, experiences, type Experience } from "../content/experience";
+
+/** Everything that isn't a job, listed after the roles. */
+const extras = [
+  { id: "projects", rows: projects.map((p) => ({ title: p.title, body: p.body })) },
+  { id: "awards", rows: awards.map((a) => ({ title: a.title, body: `${a.detail}, ${a.when}` })) },
+  { id: "education", rows: education.map((e) => ({ title: e.title, body: `${e.detail}, ${e.when}` })) },
+] as const;
 
 /** Matches READING_LINE in useActiveSection, so a jump lands on its own row. */
 const ANCHOR = "scroll-mt-28";
@@ -37,6 +46,7 @@ const toc: TocNode[] = [
         .map((g) => ({ id: g.id!, label: g.label! })),
     ],
   })),
+  ...extras.map(({ id }) => ({ id, label: site.headings[id] })),
 ];
 
 const sectionIds = tocIds(toc);
@@ -134,6 +144,25 @@ export function ExperiencePage() {
 
             {companies.map((e) => (
               <Company key={e.id} experience={e} />
+            ))}
+
+            {extras.map(({ id, rows }) => (
+              <section key={id} className="mt-16 border-t border-gray-alpha-300 pt-10">
+                <h2
+                  id={id}
+                  className={`reveal ${ANCHOR} text-[16px] font-medium leading-[1.2] tracking-[-0.015em] text-gray-1000`}
+                >
+                  {site.headings[id]}
+                </h2>
+                <div className="mt-5 flex flex-col">
+                  {rows.map((row) => (
+                    <article key={row.title} className="reveal border-t border-gray-alpha-300 py-5 first:border-t-0 first:pt-1">
+                      <h3 className="text-[14px] font-medium leading-[1.4] text-gray-1000">{row.title}</h3>
+                      <p className="mt-1.5 text-[14px] leading-[1.65] text-muted">{row.body}</p>
+                    </article>
+                  ))}
+                </div>
+              </section>
             ))}
           </div>
         </div>

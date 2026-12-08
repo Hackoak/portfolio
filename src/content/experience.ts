@@ -69,9 +69,19 @@ export const capabilities: Capability[] = [
     body: "Full rollouts on Google Play and the Apple App Store: store policies, versioning and updates.",
   },
   {
-    id: "prototype",
+    id: "data",
     title: "Data and ML",
     body: "Python with TensorFlow and PyTorch to extract insights from data.",
+  },
+  {
+    id: "cloud",
+    title: "Cloud and servers",
+    body: "AWS, server setup and Linux, with MongoDB behind the services.",
+  },
+  {
+    id: "security",
+    title: "Security",
+    body: "AES encryption in ArmorDef, GPG, and a standing interest in cyber security.",
   },
 ];
 
@@ -92,6 +102,20 @@ export const experiences: Experience[] = [
       "Integrated Firebase (Firestore, Auth, Cloud Functions, Messaging) across multiple apps.",
       "Use Python, TensorFlow and PyTorch to extract insights from data.",
     ],
+    caseStudies: [
+      {
+        items: [
+          {
+            title: "Real-time chat and notifications",
+            body: "Backends in Node.js, NestJS and Socket.io that deliver chat messages and notifications as they happen.",
+          },
+          {
+            title: "Taking apps from architecture to the stores",
+            body: "Full-cycle releases on Google Play and the App Store, covering store policy compliance, versioning and smooth user updates.",
+          },
+        ],
+      },
+    ],
   },
   {
     id: "astutex",
@@ -104,6 +128,16 @@ export const experiences: Experience[] = [
       "Developed **Android, iOS and web** applications.",
       "Built apps with chat, payments, e-commerce, Dialogflow and Firebase.",
       "Worked closely with colleagues on app functionality and design.",
+    ],
+    caseStudies: [
+      {
+        items: [
+          {
+            title: "Chat, payments and e-commerce in one app",
+            body: "A Flutter application combining chat, payments and e-commerce with Dialogflow and Firebase.",
+          },
+        ],
+      },
     ],
   },
 ];

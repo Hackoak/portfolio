@@ -3,41 +3,43 @@ import { site, type SectionName } from "../site.config";
 import { sectionHasContent } from "../content";
 import { Hero } from "../components/Hero";
 import { Work } from "../components/Work";
-import { Projects } from "../components/Projects";
 import { Experience } from "../components/Experience";
-import { Skills } from "../components/Skills";
-import { Education, Awards } from "../components/Background";
 import { MyLife } from "../components/MyLife";
 import { Watching } from "../components/Watching";
 import { Socials } from "../components/Socials";
-import { Footer } from "../components/Footer";
 import { Divider } from "../components/Divider";
+import { Footer } from "../components/Footer";
 
-/** The home page sections, keyed by the names `site.sections` orders them with. */
-const SECTIONS: Record<SectionName, ReactNode> = {
-  work: <Work />,
-  projects: <Projects />,
-  experience: <Experience />,
-  skills: <Skills />,
-  education: <Education />,
-  awards: <Awards />,
-  life: <MyLife />,
-  watching: <Watching />,
-  socials: <Socials />,
+/**
+ * The home page sections, keyed by the names `site.sections` orders them with.
+ *
+ * `rule` is which sections earn a hairline above them. Work, Experience and Life
+ * are the substantial blocks and get separated; Watching and Socials read as a
+ * soft coda to Life, so they follow on without one. That's a typographic call
+ * about rhythm rather than a preference, which is why it lives here and not in
+ * the config — and it holds for whichever sections you keep.
+ */
+const SECTIONS: Record<SectionName, { node: ReactNode; rule: boolean }> = {
+  work: { node: <Work />, rule: true },
+  experience: { node: <Experience />, rule: true },
+  life: { node: <MyLife />, rule: true },
+  watching: { node: <Watching />, rule: false },
+  socials: { node: <Socials />, rule: false },
 };
 
 export function Home() {
-  const shown = site.sections.filter((name) => sectionHasContent[name]);
+  // Empty sections drop out before the dividers are placed, so a rule can never
+  // end up hanging above nothing.
+  const shown = site.sections.filter((name) => SECTIONS[name] && sectionHasContent[name]);
 
   return (
     <>
       <main id="main">
         <Hero />
-        {/* Every section, the first included, gets a hairline above it. */}
         {shown.map((name) => (
           <Fragment key={name}>
-            <Divider />
-            {SECTIONS[name]}
+            {SECTIONS[name].rule && <Divider />}
+            {SECTIONS[name].node}
           </Fragment>
         ))}
       </main>

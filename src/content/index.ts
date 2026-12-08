@@ -40,12 +40,9 @@ export const has = {
  * to be empty would leave a hairline hanging over nothing.
  */
 export const sectionHasContent = {
-  work: has.projects || has.experienceList || has.playground || has.writing || has.snaps,
+  work: has.projects || education.length > 0 || awards.length > 0 || has.playground || has.writing || has.snaps,
   projects: has.projects,
   experience: has.experienceList,
-  skills: stack.length > 0,
-  education: education.length > 0,
-  awards: awards.length > 0,
   life: has.life,
   watching: has.watching,
   socials: has.socials,
@@ -60,4 +57,4 @@ export const routeEnabled: Record<string, boolean> = {
   "/resume": has.resumePage,
 };
 
-export { experiences, capabilities, posts, projects, stack, playground, snaps };
+export { education, awards, experiences, capabilities, posts, projects, stack, playground, snaps };

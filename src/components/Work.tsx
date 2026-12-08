@@ -2,8 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { LazyMotion, domAnimation, m, useReducedMotion, type Variants } from "motion/react";
 import { site } from "../site.config";
-import { Section } from "./Section";
-import { has, playground, posts, snaps, projects, experiences } from "../content";
+import { has, playground, posts, snaps, projects, awards, education } from "../content";
 import type { GalleryItem } from "../lib/gallery";
 
 const spring = { type: "spring", bounce: 0.28, duration: 0.5 } as const;
@@ -98,7 +97,7 @@ function Folder({
   const z = depth(shown.length);
 
   const className =
-    "group relative block transition-[z-index] hover:z-10 focus-within:z-10";
+    "group relative block transition-[z-index,transform] duration-150 ease-out hover:z-10 focus-within:z-10 active:scale-[0.98]";
 
   const body = (
     <>
@@ -163,27 +162,38 @@ function previews(items: GalleryItem[], stride = 1): ReactNode[] {
 
 type FolderEntry = { label: string; cards: ReactNode[]; to?: string; href?: string };
 
+/**
+ * Colourful covers for the folders that have no photos: the frosted pocket
+ * needs something with colour behind it for the glass to read.
+ */
+const TONES = [
+  "from-teal-700 to-blue-600",
+  "from-indigo-700 to-fuchsia-600",
+  "from-amber-600 to-rose-600",
+];
+
+const cover = (title: string, i: number) => (
+  <div className={`h-full w-full bg-gradient-to-br p-[9px] ${TONES[i % TONES.length]}`}>
+    <p className="text-[8.5px] font-semibold leading-[1.2] tracking-[-0.01em] text-white">{title}</p>
+  </div>
+);
+
+/** A folder that opens its own section on /experience. */
+function folder(id: "projects" | "awards" | "education", titles: string[]): FolderEntry[] {
+  return titles.length
+    ? [{ to: `/experience#${id}`, label: site.headings[id], cards: titles.map(cover) }]
+    : [];
+}
+
 /** Only the folders listed in site.workFolders that have something behind them. */
 const folders: FolderEntry[] = site.workFolders.flatMap((name): FolderEntry[] => {
   switch (name) {
     case "projects":
-      return has.projects
-        ? [{ to: "/resume#projects", label: site.headings.projects, cards: projects.map((p) => article(p.title)) }]
-        : [];
-    case "experience":
-      return has.experience
-        ? [{ to: "/experience", label: site.pages.experience.title, cards: experiences.map((e) => article(e.company)) }]
-        : [];
-    case "resume":
-      return has.resumePage
-        ? [
-            {
-              to: "/resume",
-              label: site.pages.resume.title,
-              cards: ["Summary", "Skills", "Education"].map((title) => article(title)),
-            },
-          ]
-        : [];
+      return folder("projects", projects.map((p) => p.title));
+    case "awards":
+      return folder("awards", awards.map((a) => a.title));
+    case "education":
+      return folder("education", education.map((e) => e.title));
     case "playground":
       return has.playground
         ? [{ to: "/playground", label: site.pages.playground.folder, cards: previews(playground) }]
@@ -224,7 +234,11 @@ export function Work() {
   if (folders.length === 0) return null;
 
   return (
-    <Section id="my-work" title={site.headings.work}>
+    <section id="my-work" className="py-9">
+      <div className="col">
+        <h2 className="mb-8 text-[16px] font-medium leading-[1.2] tracking-[-0.015em] text-gray-1000">
+          {site.headings.work}
+        </h2>
         <LazyMotion features={domAnimation} strict>
           {/* One or two folders stay their natural size and sit centered rather
               than stretching to fill a three-up grid. */}
@@ -234,6 +248,7 @@ export function Work() {
             ))}
           </div>
         </LazyMotion>
-    </Section>
+      </div>
+    </section>
   );
 }
