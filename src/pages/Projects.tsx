@@ -10,6 +10,9 @@ import { Footer } from "../components/Footer";
 /** Where the tapped icon sits on the screen, so the app grows out of it. */
 type Open = { project: Project; origin: string };
 
+/** React honours autoFocus on form controls only, so links are focused by ref. */
+const focusOnOpen = (el: HTMLAnchorElement | null) => el?.focus({ preventScroll: true });
+
 const dockItems = [
   { to: "/experience", label: "Work", path: "M4 8h16v11H4zM9 8V5h6v3" },
   { to: "/resume", label: "CV", path: "M7 3h7l4 4v14H7zM10 12h5M10 16h5" },
@@ -114,7 +117,7 @@ export function Projects() {
                     <div className="glass-panel absolute inset-x-3 bottom-9 rounded-3xl border-[0.5px] border-gray-alpha-400 p-3.5">
                       <p className="line-clamp-3 text-[12px] leading-[1.5] text-gray-1000">{open.project.body}</p>
                       <Link
-                        autoFocus
+                        ref={focusOnOpen}
                         to={`/projects/${open.project.slug}`}
                         className="mt-3 flex h-9 items-center justify-center rounded-full bg-gray-1000 text-[12px] font-medium text-background-100 transition-transform duration-150 ease-out active:scale-[0.97]"
                       >
