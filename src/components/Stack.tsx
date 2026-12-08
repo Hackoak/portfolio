@@ -4,7 +4,7 @@ import { stack, stackIconPaths, type StackTool } from "../content/stack";
  * A tool's mark, always inside the same 20px box so logos and lettermarks share
  * one optical column and the labels line up down the grid.
  */
-function Mark({ mark }: { mark: StackTool["mark"] }) {
+export function Mark({ mark }: { mark: StackTool["mark"] }) {
   if (mark.kind === "letters") {
     return (
       <span

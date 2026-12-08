@@ -8,7 +8,11 @@ export type Capability = {
 
 export type CaseStudy = {
   title: string;
+  /** Shorter name for tight surfaces, like the CV, where the full title wraps. */
+  shortTitle?: string;
   body: string;
+  /** Optional link to the full write-up. */
+  href?: string;
 };
 
 /**
@@ -47,86 +51,59 @@ export type Experience = {
 /**
  * What you do, as a handful of named capabilities. Each `id` doubles as the
  * anchor on /experience and picks the line icon from components/CapabilityIcon.
- * Available icon ids: product · design · build · prototype ·
- * research-and-strategy · domains. An id with no icon simply renders without
- * one, so you can invent your own headings freely.
  */
 export const capabilities: Capability[] = [
   {
-    id: "design",
-    title: "Design",
-    body: "Interface design for web and mobile products, design systems, and the documentation that keeps them honest once more than one person is using them. I work in Figma but I'd rather review a branch than a mockup — most of the decisions that matter only surface once something is real.",
+    id: "build",
+    title: "Apps",
+    body: "Android, iOS and web apps, mostly in Flutter, including chat, payments and e-commerce.",
   },
   {
-    id: "build",
-    title: "Build",
-    body: "Front-end engineering, mostly React and TypeScript with an unreasonable interest in CSS. I own components end to end, from the token layer up, and I care about the parts nobody demos: focus order, reduced-motion behaviour, what happens on a slow connection.",
+    id: "domains",
+    title: "Backends",
+    body: "Node.js, NestJS and Socket.io services for real-time chat and notifications, plus Firebase.",
   },
   {
     id: "product",
-    title: "Product",
-    body: "Scoping, writing things down, and turning a vague ambition into a sequence someone can actually ship. I'm the person who asks what we're cutting, and asks it early enough that the answer is still cheap.",
+    title: "Releases",
+    body: "Full rollouts on Google Play and the Apple App Store: store policies, versioning and updates.",
+  },
+  {
+    id: "prototype",
+    title: "Data and ML",
+    body: "Python with TensorFlow and PyTorch to extract insights from data.",
   },
 ];
 
-/**
- * Your roles, newest first. Only roles with `detailed: true` get their own
- * section on /experience — the rest stay on the home page list, which is the
- * right home for a job that needs one line rather than a page.
- */
+/** Your roles, newest first. */
 export const experiences: Experience[] = [
   {
-    id: "northwind",
-    company: "Northwind Studio",
-    title: "Design Engineer",
-    blurb: "A product studio building tools for small teams.",
-    dates: { from: "Mar 2024", to: "Present" },
+    id: "ilapz",
+    company: "ILapz Technologies",
+    title: "Full Stack App Developer",
+    blurb: "Trivandrum · Remote",
+    dates: { from: "Feb 2022", to: "Present" },
     detailed: true,
     bullets: [
-      "Own the design system used across **four products**, from the token layer through to the component library and its documentation.",
-      "Rebuilt the onboarding flow, cutting time-to-first-value from **eleven minutes to under three** and halving drop-off at the account step.",
-      "Introduced visual regression testing, which caught **40+ unintended changes** in its first quarter and ended the weekly argument about whether something had moved.",
-      "Run the accessibility review for every release. The product went from a pile of known issues to WCAG 2.2 AA with no open blockers.",
-    ],
-    caseStudies: [
-      {
-        items: [
-          {
-            title: "One design system, four products",
-            body: "Four products had drifted into four visual languages, each with its own button. I built a shared token layer and a component library on top of it, then migrated the products one surface at a time rather than in a big-bang rewrite. Six months in, a change to a token lands everywhere in an afternoon instead of a sprint.",
-          },
-          {
-            title: "Rebuilding onboarding around the first useful moment",
-            body: "The old flow collected everything up front because that was convenient for us. We reordered it around the first moment the product does something useful, deferred every field that wasn't strictly required, and let people skip the rest. Time-to-first-value went from eleven minutes to under three.",
-          },
-        ],
-      },
-      {
-        label: "Internal tools",
-        id: "northwind-internal",
-        items: [
-          {
-            title: "A component playground the whole team uses",
-            body: "Designers couldn't see real components without asking an engineer to run the app. I built a browsable playground covering every state — loading, empty, error, overflowing, right-to-left — deployed on every branch. Design review moved from screenshots to links, and the states we used to forget stopped being forgotten.",
-          },
-        ],
-      },
+      "Develop **Android and iOS** apps.",
+      "Build backends with **Node.js, NestJS and Socket.io** for real-time chat and notifications.",
+      "Handle complete release rollouts on **Google Play** and the **App Store**.",
+      "Led several full-cycle app releases, from architecture to publishing.",
+      "Integrated Firebase (Firestore, Auth, Cloud Functions, Messaging) across multiple apps.",
+      "Use Python, TensorFlow and PyTorch to extract insights from data.",
     ],
   },
   {
-    id: "meridian",
-    company: "Meridian Labs",
-    title: "Product Designer",
-    blurb: "Data tooling for research teams.",
-    dates: { from: "Jun 2021", to: "Feb 2024" },
-    bullets: [],
-  },
-  {
-    id: "freelance",
-    company: "Freelance",
-    title: "Designer & Front-end Developer",
-    blurb: "Sites and interfaces for studios, charities, and a few musicians.",
-    dates: { from: "2019", to: "2021" },
-    bullets: [],
+    id: "astutex",
+    company: "Astutex Technology Solutions",
+    title: "Flutter Developer",
+    blurb: "Chennai",
+    dates: { from: "Oct 2020", to: "Jan 2022" },
+    detailed: true,
+    bullets: [
+      "Developed **Android, iOS and web** applications.",
+      "Built apps with chat, payments, e-commerce, Dialogflow and Firebase.",
+      "Worked closely with colleagues on app functionality and design.",
+    ],
   },
 ];

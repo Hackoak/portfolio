@@ -41,15 +41,21 @@ export const path = (d: string): StackMark => ({ kind: "path", d });
  * lettermark is the honest option; a logo redrawn from memory isn't.
  */
 export const stack: StackTool[] = [
-  { label: "Figma", mark: logo("figma") },
-  { label: "React", mark: logo("react") },
-  { label: "Tailwind", mark: logo("tailwindcss") },
-  { label: "Linear", mark: logo("linear") },
-  { label: "Notion", mark: logo("notion") },
-  { label: "Supabase", mark: logo("supabase") },
-  { label: "Vercel", mark: logo("vercel") },
-  // No mark in the set, so a lettermark stands in — see the note above.
-  { label: "Ableton Live", mark: letters("AL") },
+  { label: "Flutter", mark: logo("flutter") },
+  { label: "Dart", mark: logo("dart") },
+  { label: "TypeScript", mark: logo("typescript") },
+  { label: "Python", mark: logo("python") },
+  { label: "Node.js", mark: logo("nodedotjs") },
+  { label: "NestJS", mark: logo("nestjs") },
+  { label: "Socket.io", mark: logo("socketdotio") },
+  { label: "Firebase", mark: logo("firebase") },
+  { label: "MongoDB", mark: logo("mongodb") },
+  { label: "Linux", mark: logo("linux") },
+  { label: "Git", mark: logo("git") },
+  { label: "TensorFlow", mark: logo("tensorflow") },
+  { label: "PyTorch", mark: logo("pytorch") },
+  // No mark in the set, so a lettermark stands in.
+  { label: "AWS", mark: letters("AWS") },
 ];
 
 export { stackIconPaths };

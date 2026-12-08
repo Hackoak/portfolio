@@ -2,10 +2,12 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { LazyMotion, domAnimation, m, useReducedMotion } from "motion/react";
 import { site } from "../site.config";
-import { has } from "../content";
+import { has, playground, snaps } from "../content";
 import { avatar } from "../lib/assets";
 import { SocialIcon } from "../lib/socialIcons";
 import { DropMenu } from "./DropMenu";
+import { DockRiffle, type RiffleFrame } from "./DockRiffle";
+import { GalleryLayoutSwitch } from "./GalleryLayoutSwitch";
 import { isMuted, setMuted, unlockAudio } from "../lib/feedback";
 import { getThemeChoice, setThemeChoice, type ThemeChoice } from "../lib/theme";
 
@@ -162,21 +164,51 @@ function AvatarMark({ className }: { className: string }) {
 
 /* ── Data ───────────────────────────────────────────────────────────────── */
 
-type PageItem = { label: string; icon: ReactNode; to?: string; href?: string };
+type PageItem = {
+  label: string;
+  icon: ReactNode;
+  to?: string;
+  href?: string;
+  /** Photos that riffle through the icon while it is pointed at. */
+  frames?: RiffleFrame[];
+};
 
 /**
  * The destinations that actually exist. Each is gated on real content (see
  * content/index.ts), so a site with no photos has no Playground icon, no
  * Playground route, and no Playground folder on the home page — one flag, three
  * places, no dead ends.
+ *
+ * The gallery pages carry their own photos into the dock, so pointing at the
+ * icon shows a little of what is behind it.
  */
 const PAGES: PageItem[] = (
   [
     has.experience && { to: "/experience", label: site.pages.experience.title, icon: <BriefcaseIcon /> },
-    has.playground && { to: "/playground", label: site.pages.playground.folder, icon: <GridIcon /> },
-    has.writing && { to: "/writing", label: site.pages.writing.title, icon: <PenIcon /> },
-    has.snaps && { to: "/snaps", label: site.pages.snaps.folder, icon: <ApertureIcon /> },
-    site.resume && { href: site.resume, label: "Resume", icon: <ResumeIcon /> },
+    // Writing normally lives at /writing, but a site whose posts live on their
+    // own domain points the same icon out to it instead of dropping the item.
+    has.writing
+      ? { to: "/writing", label: site.pages.writing.title, icon: <PenIcon /> }
+      : site.pages.writing.href && {
+          href: site.pages.writing.href,
+          label: site.pages.writing.title,
+          icon: <PenIcon />,
+        },
+    has.playground && {
+      to: "/playground",
+      label: site.pages.playground.folder,
+      icon: <GridIcon />,
+      frames: playground.map(({ id, src }) => ({ id, src })),
+    },
+    has.snaps && {
+      to: "/snaps",
+      label: site.pages.snaps.folder,
+      icon: <ApertureIcon />,
+      frames: snaps.map(({ id, src }) => ({ id, src })),
+    },
+    has.resumePage
+      ? { to: "/resume", label: "Resume", icon: <ResumeIcon /> }
+      : site.resume && { href: site.resume, label: "Resume", icon: <ResumeIcon /> },
   ] as (PageItem | false | null)[]
 ).filter(Boolean) as PageItem[];
 
@@ -612,6 +644,24 @@ function DesktopDock() {
         : "text-quiet hover:text-gray-1000"
     }`;
 
+  /**
+   * Gallery items show their photos through the icon while pointed at. `armed`
+   * follows the whole dock rather than the one icon, so the five frames are
+   * already on the way by the time the cursor arrives.
+   */
+  const iconFor = (p: PageItem) =>
+    p.frames ? (
+      <DockRiffle
+        icon={p.icon}
+        frames={p.frames}
+        play={hovered?.label === p.label}
+        armed={dockHover}
+        radius={10}
+      />
+    ) : (
+      p.icon
+    );
+
   return (
     <div className="pointer-events-auto hidden sm:block">
       <LazyMotion features={domAnimation} strict>
@@ -709,7 +759,7 @@ function DesktopDock() {
                     onFocus={(e) => enter(e.currentTarget, p.label)}
                     className={pageClass({ isActive: false })}
                   >
-                    {p.icon}
+                    {iconFor(p)}
                   </a>
                 ) : (
                   <NavLink
@@ -720,7 +770,7 @@ function DesktopDock() {
                     onFocus={(e) => enter(e.currentTarget, p.label)}
                     className={pageClass}
                   >
-                    {p.icon}
+                    {iconFor(p)}
                   </NavLink>
                 )
               )}
@@ -747,6 +797,7 @@ export function BottomNav() {
     >
       <MobileDock />
       <DesktopDock />
+      <GalleryLayoutSwitch />
     </nav>
   );
 }

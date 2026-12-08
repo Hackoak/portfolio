@@ -208,7 +208,24 @@ function Company({ experience: e }: { experience: Experience }) {
                     className="reveal border-t border-gray-alpha-300 py-5 first:border-t-0 first:pt-1"
                   >
                     <h4 className="text-[14px] font-medium leading-[1.4] text-gray-1000">
-                      {cs.title}
+                      {cs.href ? (
+                        <a
+                          href={cs.href}
+                          target="_blank"
+                          rel="noopener"
+                          className="group inline-flex items-baseline gap-1 no-underline transition-opacity duration-150 ease-geist hover:opacity-60 focus-visible:opacity-60"
+                        >
+                          {cs.title}
+                          <span
+                            aria-hidden
+                            className="text-quiet opacity-0 transition-opacity duration-150 group-hover:opacity-100"
+                          >
+                            ↗
+                          </span>
+                        </a>
+                      ) : (
+                        cs.title
+                      )}
                     </h4>
                     <p className="mt-1.5 text-[14px] leading-[1.65] text-muted">{cs.body}</p>
                   </article>

@@ -20,3 +20,6 @@ src/assets/snaps/*
 !src/assets/snaps/[0-9]*.png
 !src/assets/snaps/README.md
 !src/assets/snaps/.gitkeep
+
+# Local git worktrees
+.worktrees/

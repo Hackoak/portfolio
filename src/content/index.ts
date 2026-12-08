@@ -2,6 +2,8 @@ import { site } from "../site.config";
 import { widget } from "../lib/assets";
 import { experiences, capabilities } from "./experience";
 import { posts } from "./writing";
+import { projects } from "./projects";
+import { education, awards } from "./background";
 import { stack } from "./stack";
 import { playground, snaps } from "./galleries";
 
@@ -18,11 +20,14 @@ export const has = {
   playground: playground.length > 0,
   snaps: snaps.length > 0,
   writing: posts.length > 0,
+  projects: projects.length > 0,
   /** /experience earns its page once there's something on it beyond the home list. */
   experience: capabilities.length > 0 || stack.length > 0 || experiences.some((e) => e.detailed),
   /** The home page list — a role with no detail page still belongs on it. */
   experienceList: experiences.length > 0,
   resume: Boolean(site.resume),
+  /** The readable CV needs roles behind it; it exists even without the PDF. */
+  resumePage: experiences.length > 0,
   life: Boolean(site.life?.paragraphs.length),
   socials: site.socials.length > 0,
   /** The section needs both halves: something to describe, and the file itself. */
@@ -36,7 +41,11 @@ export const has = {
  */
 export const sectionHasContent = {
   work: has.playground || has.writing || has.snaps,
+  projects: has.projects,
   experience: has.experienceList,
+  skills: stack.length > 0,
+  education: education.length > 0,
+  awards: awards.length > 0,
   life: has.life,
   watching: has.watching,
   socials: has.socials,
@@ -48,6 +57,7 @@ export const routeEnabled: Record<string, boolean> = {
   "/playground": has.playground,
   "/snaps": has.snaps,
   "/writing": has.writing,
+  "/resume": has.resumePage,
 };
 
-export { experiences, capabilities, posts, stack, playground, snaps };
+export { experiences, capabilities, posts, projects, stack, playground, snaps };

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { LazyMotion, domAnimation, m, useReducedMotion, type Variants } from "motion/react";
 import { site } from "../site.config";
+import { Section } from "./Section";
 import { has, playground, posts, snaps } from "../content";
 import type { GalleryItem } from "../lib/gallery";
 
@@ -10,29 +11,43 @@ const spring = { type: "spring", bounce: 0.28, duration: 0.5 } as const;
 const container: Variants = { rest: {}, hover: {} };
 
 /**
- * Rest (tucked in the pocket) and hover (risen out of it) transforms for a
- * spread of `n` cards. x is the total translateX in element-relative %, where
- * -50% is centered; cards are parallel (no rotation) and scattered across the
- * pocket rather than stacked or fanned, and on hover the whole spread rises
- * straight up together.
+ * Card width and rest/hover transforms for a spread of `n` cards.
+ *
+ * The cards fan out of the pocket: slightly rotated at rest, rotated further
+ * and spread wider on hover, so the photos appear to shift and settle as the
+ * folder opens. Wider cards when there are fewer of them (two photos shouldn't
+ * look like a lonely strip), capped at 46%.
  *
  * Computed rather than hardcoded so a folder holding two images still spreads
- * symmetrically — the four-card version of this used to be a literal array, and
- * anything less than four sat lopsided off to the left.
+ * symmetrically — anything less than four used to sit lopsided off to the left.
  */
-function spread(n: number): Variants[] {
-  const STEP = 50;
-  // Center the run of n cards on -50%.
-  const first = -50 - ((n - 1) * STEP) / 2;
-  return Array.from({ length: n }, (_, i) => {
+function layout(n: number): { width: number; variants: Variants[] } {
+  const width = Math.min(46, 200 / (n + 1));
+  // Total horizontal travel across the spread, in % of a card's own width.
+  const step = n > 1 ? (100 / (n - 1)) * (100 / width - 1) : 50;
+  // Hover opens the fan a touch wider than rest.
+  const hoverStep = step * 1.1;
+  const restFirst = -50 - ((n - 1) * step) / 2;
+  const hoverFirst = -50 - ((n - 1) * hoverStep) / 2;
+  const mid = (n - 1) / 2;
+
+  const variants = Array.from({ length: n }, (_, i) => {
     const outer = n > 1 && (i === 0 || i === n - 1);
-    // The ends sit a touch lower and rise a touch less, which keeps the top
-    // edges from reading as one flat line.
     return {
-      rest: { x: `${first + i * STEP}%`, y: outer ? "3%" : "0%", rotate: 0 },
-      hover: { x: `${first + i * STEP}%`, y: outer ? "-28%" : "-31%", rotate: 0 },
+      rest: {
+        x: `${restFirst + i * step}%`,
+        y: outer ? "3%" : "0%",
+        rotate: (i - mid) * 2.5,
+      },
+      hover: {
+        x: `${hoverFirst + i * hoverStep}%`,
+        y: outer ? "-25%" : "-28%",
+        rotate: (i - mid) * 3.2,
+      },
     };
   });
+
+  return { width, variants };
 }
 
 /** Stack the middle of the spread in front, so the pocket reads as depth. */
@@ -66,14 +81,27 @@ const article = (heading: string) => (
   </div>
 );
 
-function Folder({ to, label, cards }: { to: string; label: string; cards: ReactNode[] }) {
+function Folder({
+  to,
+  href,
+  label,
+  cards,
+}: {
+  to?: string;
+  href?: string;
+  label: string;
+  cards: ReactNode[];
+}) {
   const reduce = useReducedMotion();
   const shown = cards.slice(0, 4);
-  const variants = spread(shown.length);
+  const { width, variants } = layout(shown.length);
   const z = depth(shown.length);
 
-  return (
-    <Link to={to} className="group relative block transition-[z-index] hover:z-10 focus-within:z-10" aria-label={label}>
+  const className =
+    "group relative block transition-[z-index] hover:z-10 focus-within:z-10";
+
+  const body = (
+    <>
       <m.div
         className="relative aspect-[5/4]"
         variants={container}
@@ -87,8 +115,13 @@ function Folder({ to, label, cards }: { to: string; label: string; cards: ReactN
           {shown.map((c, i) => (
             <m.div
               key={i}
-              className="absolute left-1/2 top-[8%] w-[40%] overflow-hidden rounded-[9px] bg-background-100 shadow-[0_4px_12px_-4px_rgba(0,0,0,0.22)] ring-1 ring-black/[0.06] dark:ring-white/[0.08]"
-              style={{ aspectRatio: "3 / 4", zIndex: z[i], transformOrigin: "bottom center" }}
+              className="absolute left-1/2 top-[8%] overflow-hidden rounded-[9px] bg-background-100 shadow-[0_4px_12px_-4px_rgba(0,0,0,0.22)] ring-1 ring-black/[0.06] dark:ring-white/[0.08]"
+              style={{
+                width: `${width}%`,
+                aspectRatio: "3 / 4",
+                zIndex: z[i],
+                transformOrigin: "bottom center",
+              }}
               variants={variants[i]}
               transition={spring}
             >
@@ -102,6 +135,16 @@ function Folder({ to, label, cards }: { to: string; label: string; cards: ReactN
       <span className="mt-3 block text-center text-[13px] font-normal text-gray-1000 transition-opacity duration-150 ease-geist group-hover:opacity-60">
         {label}
       </span>
+    </>
+  );
+
+  return href ? (
+    <a href={href} target="_blank" rel="noopener" className={className} aria-label={label}>
+      {body}
+    </a>
+  ) : (
+    <Link to={to!} className={className} aria-label={label}>
+      {body}
     </Link>
   );
 }
@@ -118,57 +161,61 @@ function previews(items: GalleryItem[], stride = 1): ReactNode[] {
   return items.filter((_, i) => i % step === 0).slice(0, 4).map((d) => photo(d.src));
 }
 
-/** Only the folders with something behind them. */
-const folders = [
-  has.playground && {
-    to: "/playground",
-    label: site.pages.playground.folder,
-    cards: previews(playground),
-  },
-  has.writing && {
-    to: "/writing",
-    label: site.pages.writing.folder,
-    cards: posts.slice(0, 4).map((p) => article(p.title)),
-  },
-  has.snaps && {
-    to: "/snaps",
-    label: site.pages.snaps.folder,
-    cards: previews(snaps, 2),
-  },
-].filter(Boolean) as { to: string; label: string; cards: ReactNode[] }[];
+type FolderEntry = { label: string; cards: ReactNode[]; to?: string; href?: string };
+
+/** Only the folders listed in site.workFolders that have something behind them. */
+const folders: FolderEntry[] = site.workFolders.flatMap((name): FolderEntry[] => {
+  switch (name) {
+    case "playground":
+      return has.playground
+        ? [{ to: "/playground", label: site.pages.playground.folder, cards: previews(playground) }]
+        : [];
+    case "writing":
+      return has.writing
+        ? [
+            {
+              to: "/writing",
+              label: site.pages.writing.folder,
+              cards: posts.slice(0, 4).map((p) => article(p.title)),
+            },
+          ]
+        : [];
+    case "snaps":
+      return has.snaps
+        ? [{ to: "/snaps", label: site.pages.snaps.folder, cards: previews(snaps, 2) }]
+        : [];
+    default:
+      return [];
+  }
+});
 
 /**
  * Column counts as literal classes — Tailwind scans source text, so a computed
  * `grid-cols-${n}` would never make it into the stylesheet.
  */
-const COLS = ["", "grid-cols-1", "grid-cols-2", "grid-cols-3"];
+const COLS = ["", "grid-cols-1", "grid-cols-2", "grid-cols-3", "grid-cols-4"];
 
 /**
  * A short row is centered at the width three folders would have occupied, so a
  * lone folder is folder-sized rather than stretched across the whole measure.
  * (640px column − gaps) ÷ 3 ≈ 200px each.
  */
-const WIDTH = ["", "max-w-[200px]", "max-w-[420px]", ""];
+const WIDTH = ["", "max-w-[200px]", "max-w-[420px]", "", ""];
 
 export function Work() {
   if (folders.length === 0) return null;
 
   return (
-    <section id="my-work" className="py-9">
-      <div className="col">
-        <h2 className="mb-8 text-[16px] font-medium leading-[1.2] tracking-[-0.015em] text-gray-1000">
-          {site.headings.work}
-        </h2>
+    <Section id="my-work" title={site.headings.work}>
         <LazyMotion features={domAnimation} strict>
           {/* One or two folders stay their natural size and sit centered rather
               than stretching to fill a three-up grid. */}
           <div className={`grid gap-4 sm:gap-6 ${COLS[folders.length]} ${WIDTH[folders.length]} mx-auto`}>
             {folders.map((f) => (
-              <Folder key={f.to} {...f} />
+              <Folder key={f.href ?? f.to} {...f} />
             ))}
           </div>
         </LazyMotion>
-      </div>
-    </section>
+    </Section>
   );
 }

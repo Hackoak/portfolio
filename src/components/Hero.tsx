@@ -1,20 +1,29 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { LazyMotion, domAnimation, m, useReducedMotion } from "motion/react";
 import { site } from "../site.config";
+import { has } from "../content";
 import { symbol } from "../lib/assets";
 import { SocialIcon } from "../lib/socialIcons";
 import { DropMenu } from "./DropMenu";
+import { LocalClock } from "./LocalClock";
 
+/**
+ * The identity rail. On wide screens it stays put while the content column
+ * scrolls past; below `lg` it is simply the top of the page.
+ */
 export function Hero() {
   const [socialsOpen, setSocialsOpen] = useState(false);
-  const hasSocials = site.socials.length > 0;
+  // A dropdown holding a single icon is a detour, so one social links directly.
+  const hasSocials = site.socials.length > 1;
+  const only = site.socials.length === 1 ? site.socials[0] : null;
 
   return (
-    <header id="top" className="pt-28 pb-14 md:pt-28 md:pb-14 sm:pt-20 sm:pb-11">
-      <div className="col">
+    <header id="top" className="lg:sticky lg:top-20 lg:self-start">
+      <div>
         {/* Optional — with no src/assets/symbol.*, the hero opens on the name. */}
-        {symbol && <img src={symbol} alt="" aria-hidden className="reveal mb-5 block h-auto w-[5%]" />}
-        <h1 className="reveal mb-1.5 text-[16px] font-medium leading-[1.2] tracking-[-0.015em] text-gray-1000">
+        {symbol && <img src={symbol} alt="" aria-hidden className="reveal mb-5 block h-auto w-8" />}
+        <h1 className="reveal mb-2 text-[28px] font-medium leading-[1.2] tracking-[-0.015em] text-gray-1000">
           {site.name}
         </h1>
         <p className="reveal mb-6 text-[14px] font-medium leading-[1.5] text-muted">{site.role}</p>
@@ -30,7 +39,7 @@ export function Hero() {
             {para}
           </p>
         ))}
-        {(hasSocials || site.resume) && (
+        {(hasSocials || only || site.resume || has.resumePage) && (
           <div className="reveal flex flex-wrap items-center gap-[22px] text-[14px] font-normal text-gray-1000">
             {hasSocials && (
               <div
@@ -61,9 +70,19 @@ export function Hero() {
                 </DropMenu>
               </div>
             )}
-            {site.resume && <SocialLink href={site.resume}>Resume ↗</SocialLink>}
+            {only && (
+              <a href={only.href} className="transition-opacity duration-100 ease-out hover:opacity-60">
+                {only.label} <span aria-hidden>↗</span>
+              </a>
+            )}
+            {(site.resume || has.resumePage) && (
+              <SocialLink href={site.resume ?? "/resume"}>
+                Resume{site.resume ? " ↗" : ""}
+              </SocialLink>
+            )}
           </div>
         )}
+        <LocalClock />
       </div>
     </header>
   );
@@ -146,13 +165,16 @@ function SocialsDock() {
 
 function SocialLink({ href, children }: { href: string; children: React.ReactNode }) {
   const external = href.startsWith("http") || href.endsWith(".pdf");
+  const className = "no-underline transition-opacity duration-100 ease-out hover:opacity-60";
+  if (!external) {
+    return (
+      <Link to={href} className={className}>
+        {children}
+      </Link>
+    );
+  }
   return (
-    <a
-      href={href}
-      target={external ? "_blank" : undefined}
-      rel={external ? "noopener" : undefined}
-      className="no-underline transition-opacity duration-100 ease-out hover:opacity-60"
-    >
+    <a href={href} target="_blank" rel="noopener" className={className}>
       {children}
     </a>
   );

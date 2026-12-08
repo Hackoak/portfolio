@@ -1,62 +1,45 @@
+import { Link } from "react-router-dom";
 import { site } from "../site.config";
 import { experiences } from "../content/experience";
 import { has } from "../content";
-import { HighlightList } from "./HighlightList";
+import { renderInline } from "../lib/markdown";
+import { Section } from "./Section";
 
+/** Roles as an open timeline: the substance is on the page, not behind a hover. */
 export function Experience() {
   if (!has.experienceList) return null;
 
   return (
-    <section id="work" className="py-9">
-      <div className="col">
-        <h2 className="mb-4 text-[16px] font-medium leading-[1.2] tracking-[-0.015em] text-gray-1000">
-          {site.headings.experience}
-        </h2>
-        <HighlightList
-          className="reveal -mx-3 flex flex-col text-[14px] font-normal leading-[1.55]"
-          itemClassName="group relative flex gap-10 px-3 py-2.5"
-          items={experiences.map((e) => ({
-            key: e.company,
-            // Roles with a section on /experience open it at their own heading.
-            to: e.detailed ? `/experience#${e.id}` : undefined,
-            children: (
-              <>
-                <span className="w-[140px] shrink-0 whitespace-nowrap text-muted">
-                  {e.dates.from} – {e.dates.to}
-                </span>
-                <h3>
-                  <span className="text-gray-1000">{e.title}</span>
-                  <span className="text-muted"> / {e.company}</span>
-                  {/* Only the linked rows get the arrow, so it reads as the
-                      affordance it is rather than decoration. */}
-                  {e.detailed && (
-                    <span
-                      aria-hidden
-                      className="ml-1.5 inline-block text-quiet opacity-0 transition-[opacity,transform] duration-150 ease-geist -translate-x-1 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
-                    >
-                      →
-                    </span>
-                  )}
-                </h3>
-
-                {/* Company card on hover — beside the row on wide screens, below
-                    it on narrow ones so it never overflows. Skipped when blank. */}
-                {e.blurb && (
-                  <div
-                    className="pointer-events-none absolute left-3 right-3 top-full z-20 mt-2 origin-top scale-95 opacity-0 transition-[opacity,transform] duration-200 ease-geist group-hover:scale-100 group-hover:opacity-100 xl:left-full xl:right-auto xl:top-1/2 xl:ml-6 xl:mt-0 xl:w-60 xl:origin-left xl:-translate-y-1/2"
-                    aria-hidden
-                  >
-                    <div className="glass-panel rounded-xl border-[0.5px] border-gray-alpha-400 p-3 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.12)] dark:shadow-[0_8px_24px_-8px_rgba(0,0,0,0.6)]">
-                      <p className="text-[12px] font-medium text-gray-1000">{e.company}</p>
-                      <p className="mt-1 text-[13px] leading-[1.5] text-muted">{e.blurb}</p>
-                    </div>
-                  </div>
-                )}
-              </>
-            ),
-          }))}
-        />
-      </div>
-    </section>
+    <Section id="experience" title={site.headings.experience}>
+      <ol className="flex flex-col">
+        {experiences.map((e) => (
+          <li key={e.id} className="reveal relative border-l border-gray-alpha-300 pb-9 pl-6 last:pb-0">
+            <span aria-hidden className="absolute -left-[4px] top-[6px] h-[7px] w-[7px] rounded-full bg-gray-1000" />
+            <p className="text-[12px] leading-[1.4] text-faint">
+              {e.dates.from} – {e.dates.to} · {e.blurb}
+            </p>
+            <h3 className="mt-1.5 text-[14px] leading-[1.45]">
+              <span className="font-medium text-gray-1000">{e.title}</span>
+              <span className="text-muted"> / {e.company}</span>
+            </h3>
+            <ul className="mt-3 flex list-disc flex-col gap-1.5 pl-4 marker:text-gray-600">
+              {e.bullets.slice(0, 3).map((bullet) => (
+                <li key={bullet} className="text-[13.5px] leading-[1.6] text-muted">
+                  {renderInline(bullet)}
+                </li>
+              ))}
+            </ul>
+            {e.detailed && (
+              <Link
+                to={`/experience#${e.id}`}
+                className="mt-3 inline-block text-[13px] text-gray-1000 transition-opacity duration-150 ease-geist hover:opacity-60"
+              >
+                More about this role <span aria-hidden>→</span>
+              </Link>
+            )}
+          </li>
+        ))}
+      </ol>
+    </Section>
   );
 }

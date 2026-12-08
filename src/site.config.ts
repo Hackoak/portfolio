@@ -8,17 +8,7 @@
  * door in `src/content/` (roles, posts, tools); images go in `src/assets/`.
  * See README.md for the full map.
  *
- * Everything below is placeholder. Ada Sinclair is not a real person — overwrite
- * the lot. The site ships filled in so you can see every section working before
- * you start replacing things.
- *
- * Anything you leave out disappears cleanly: no résumé means no résumé link, no
- * posts means no Writing folder / nav item / route, no `nowPlaying` means no
- * widget. Nothing 404s and nothing renders half-empty.
- *
- * ⚠️  Keep this file pure data — no imports, no JSX, no asset references.
- *     `vite.config.ts` reads it in Node to write the <title> and <meta> tags,
- *     so a browser-only import here would break the build.
+ * Edit the values here and in src/content/ to change what the site says.
  */
 
 /* ── Types ───────────────────────────────────────────────────────────────────
@@ -26,7 +16,19 @@
    you ever load the page. You shouldn't need to change them. */
 
 /** Sections of the home page, in the order they're allowed to appear. */
-export type SectionName = "work" | "experience" | "life" | "watching" | "socials";
+export type SectionName =
+  | "work"
+  | "projects"
+  | "experience"
+  | "skills"
+  | "education"
+  | "awards"
+  | "life"
+  | "watching"
+  | "socials";
+
+/** The folders that can appear in the "Work" row, in the order they're listed. */
+export type WorkFolderName = "playground" | "writing" | "snaps";
 
 /**
  * Picks the icon from `src/lib/socialIcons.tsx`. Anything outside this list
@@ -65,16 +67,19 @@ export type SiteConfig = {
   socials: Social[];
   resume: string | null;
   location: { label: string; timeZone: string; abbr: string };
-  wordmark: { text: string; tagline: string | null } | null;
   sections: SectionName[];
-  headings: Record<"work" | "experience" | "life" | "socials", string>;
+  /** Which Work folders render, and in what order. */
+  workFolders: WorkFolderName[];
+  headings: Record<Exclude<SectionName, "watching">, string>;
   life: { paragraphs: string[] } | null;
   nowPlaying: { alt: string; caption?: string } | null;
   pages: {
     experience: { title: string; dek?: string };
-    writing: { title: string; dek?: string; folder: string };
+    writing: { title: string; dek?: string; folder: string; href?: string };
     playground: { folder: string; empty?: string };
     snaps: { folder: string; empty?: string };
+    /** The readable CV at /resume; the PDF download stays on `resume`. */
+    resume: { title: string };
   };
 };
 
@@ -82,136 +87,86 @@ export type SiteConfig = {
 
 export const site: SiteConfig = {
   /** Shown as the <h1> on the home page. */
-  name: "Ada Sinclair",
+  name: "Harikrishnan R",
   /** The line under your name. */
-  role: "Design Engineer (Northwind Studio)",
+  role: "Full Stack App Developer",
 
   /** Browser tab + search results. `title` falls back to "name · role". */
   meta: {
-    title: "Ada Sinclair · Design Engineer",
+    title: "Harikrishnan R · Full Stack App Developer",
     description:
-      "Design engineer working on interfaces, design systems, and the details that make software feel considered.",
-    /** Tints browser UI on mobile. Usually your brand colour. */
-    themeColor: "#1e3a8a",
+      "Full stack app developer building Android, iOS and web apps with Flutter, Node.js and Firebase.",
+    /** Tints browser UI on mobile. */
+    themeColor: "#ffffff",
     /** <html lang> — matters for screen readers and translation. */
     lang: "en",
   },
 
-  /**
-   * The intro paragraphs, in order. Add or remove freely — the hero renders
-   * however many you give it. Two or three is the sweet spot: enough to say what
-   * you do and what you care about, short enough that people actually read it.
-   */
+  /* ── The intro ─────────────────────────────────────────────────────────── */
+
   bio: [
-    "I design and build interfaces. Mostly that means design systems, component libraries, and the unglamorous work of making a product feel like one thing instead of forty screens that happen to share a logo.",
-    "I started out in visual design and drifted into engineering because the interesting decisions kept turning out to be implementation decisions. These days I do both, which mainly means I have opinions about spacing and about bundle size.",
-    "Outside work: long walks, secondhand bookshops, and an ongoing argument with a sourdough starter.",
+    "I build Android, iOS and web apps, along with the Node.js and NestJS backends behind them.",
+    "I like owning a release end to end, from architecture to the Play Store and App Store.",
   ],
 
   /* ── Where to find you ─────────────────────────────────────────────────── */
 
-  /**
-   * Your links, in the order they should appear — this one list feeds the nav
-   * dock, the hero's Socials menu, and the "Where to Find Me?" section, so they
-   * can't drift apart.
-   */
+  /** Add GitHub, LinkedIn and others here; every surface reads this one list. */
   socials: [
-    { kind: "github", label: "GitHub", handle: "@adasinclair", href: "https://github.com/adasinclair" },
-    { kind: "linkedin", label: "LinkedIn", handle: "@adasinclair", href: "https://linkedin.com/in/adasinclair" },
-    { kind: "email", label: "Email", handle: "ada@example.com", href: "mailto:ada@example.com" },
+    {
+      kind: "email",
+      label: "Email",
+      handle: "harikrishnanprofessions@gmail.com",
+      href: "mailto:harikrishnanprofessions@gmail.com",
+    },
   ],
 
-  /**
-   * Path to a PDF in `public/`, or null to drop the résumé link from the hero
-   * and the nav entirely.
-   */
+  /** Path to a file in `public/`, or null to hide every résumé link. */
   resume: "/resume.pdf",
 
-  /** The footer clock. Any IANA timezone; `abbr` is the label beside it. */
+  /** The local clock. Any IANA timezone; `abbr` is the label beside it. */
   location: {
-    label: "Lisbon, Portugal",
-    timeZone: "Europe/Lisbon",
-    abbr: "WEST",
-  },
-
-  /**
-   * The footer wordmark. It crossfades to `tagline` on hover — set `tagline` to
-   * null for a mark that just sits there, or the whole thing to null for no
-   * wordmark at all.
-   */
-  wordmark: {
-    text: "Workshop '26",
-    tagline: "A small place on the web",
+    label: "Trivandrum, India",
+    timeZone: "Asia/Kolkata",
+    abbr: "IST",
   },
 
   /* ── The home page ─────────────────────────────────────────────────────── */
 
   /**
-   * Which sections render, and in what order. Drop a name to remove it.
-   * The hero and footer are always present.
+   * Which sections render in the right-hand column, and in what order.
+   * "work" (the photo folders) stays hidden until there are images to show.
    */
-  sections: ["work", "experience", "life", "watching", "socials"],
+  sections: ["projects", "experience", "skills", "work", "education", "awards", "socials"],
 
-  /** Section headings, so you can rename any of them without touching JSX. */
+  workFolders: ["playground", "writing", "snaps"],
+
   headings: {
-    work: "My Work",
+    work: "Gallery",
+    projects: "Projects",
     experience: "Experience",
-    life: "My Life",
-    socials: "Where to Find Me?",
+    skills: "Toolbox",
+    education: "Education",
+    awards: "Awards",
+    life: "Life",
+    socials: "Get in touch",
   },
 
-  /**
-   * The "My Life" essay — the part that isn't a CV. Set to null to remove the
-   * section; the divider above it goes with it.
-   */
-  life: {
-    paragraphs: [
-      "I grew up in a house full of half-finished projects. A radio with its back off on the kitchen table, a bicycle in three pieces in the hall. Nobody in my family finished anything quickly, but everything eventually worked, and I absorbed the idea that understanding a thing meant taking it apart first.",
-      "I found design late and by accident, through a summer job laying out a community newsletter almost nobody read. It was the first time I noticed that where you put something changes whether people understand it. That felt like a much bigger idea than a newsletter.",
-      "The engineering came after, out of frustration — I was tired of handing off work and watching the spacing drift. Learning to build it myself was less a career move than an act of quality control that got out of hand.",
-    ],
-  },
+  life: null,
 
-  /**
-   * The wide image near the bottom of the home page — a now-playing widget, a
-   * poster, whatever you like. Drop the file at `src/assets/widget.png` (or
-   * .webp/.jpg) and describe it here. Set to null to remove the section; if the
-   * file is missing it hides itself anyway.
-   *
-   * Write the `alt` as if describing it to someone who can't see it.
-   */
-  nowPlaying: {
-    alt: "Now reading: a book on interface design, cover propped beside a track listing",
-    caption: "Craft / Curiosity / Patience",
-  },
+  nowPlaying: null,
 
   /* ── Sub-pages ─────────────────────────────────────────────────────────── */
 
-  /**
-   * Titles and standfirsts for the pages behind the folders. Each page only
-   * appears if it has content — no posts means no Writing page, no nav icon and
-   * no route.
-   */
   pages: {
     experience: {
       title: "Experience",
-      dek: "What I do, where I've done it, and the work that came out of it.",
+      dek: "Apps, backends and releases since 2020.",
     },
-    writing: {
-      title: "Writing",
-      dek: "Occasional notes on design systems, interface craft, and working across the design–engineering seam.",
-      /** Label on the home page folder. */
-      folder: "Writing",
-    },
-    playground: {
-      folder: "Playground",
-      /** Shown when the gallery folder is empty. */
-      empty: "Nothing here yet.",
-    },
-    snaps: {
-      folder: "Snaps",
-      empty: "No snaps yet.",
-    },
+    writing: { title: "Writing", folder: "Writing" },
+    playground: { folder: "Playground", empty: "Nothing here yet." },
+    snaps: { folder: "Snaps", empty: "No snaps yet." },
+    resume: { title: "Résumé" },
   },
 };
 

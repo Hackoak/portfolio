@@ -1,49 +1,45 @@
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { site, type SectionName } from "../site.config";
 import { sectionHasContent } from "../content";
 import { Hero } from "../components/Hero";
 import { Work } from "../components/Work";
+import { Projects } from "../components/Projects";
 import { Experience } from "../components/Experience";
+import { Skills } from "../components/Skills";
+import { Education, Awards } from "../components/Background";
 import { MyLife } from "../components/MyLife";
 import { Watching } from "../components/Watching";
 import { Socials } from "../components/Socials";
-import { Divider } from "../components/Divider";
-import { Footer } from "../components/Footer";
 
-/**
- * The home page sections, keyed by the names `site.sections` orders them with.
- *
- * `rule` is which sections earn a hairline above them. Work, Experience and Life
- * are the substantial blocks and get separated; Watching and Socials read as a
- * soft coda to Life, so they follow on without one. That's a typographic call
- * about rhythm rather than a preference, which is why it lives here and not in
- * the config — and it holds for whichever sections you keep.
- */
-const SECTIONS: Record<SectionName, { node: ReactNode; rule: boolean }> = {
-  work: { node: <Work />, rule: true },
-  experience: { node: <Experience />, rule: true },
-  life: { node: <MyLife />, rule: true },
-  watching: { node: <Watching />, rule: false },
-  socials: { node: <Socials />, rule: false },
+/** The home page sections, keyed by the names `site.sections` orders them with. */
+const SECTIONS: Record<SectionName, ReactNode> = {
+  work: <Work />,
+  projects: <Projects />,
+  experience: <Experience />,
+  skills: <Skills />,
+  education: <Education />,
+  awards: <Awards />,
+  life: <MyLife />,
+  watching: <Watching />,
+  socials: <Socials />,
 };
 
 export function Home() {
-  // Empty sections drop out before the dividers are placed, so a rule can never
-  // end up hanging above nothing.
-  const shown = site.sections.filter((name) => SECTIONS[name] && sectionHasContent[name]);
+  const shown = site.sections.filter((name) => sectionHasContent[name]);
 
   return (
-    <>
-      <main id="main">
-        <Hero />
+    <main
+      id="main"
+      className="shell grid grid-cols-[minmax(0,1fr)] gap-14 pb-32 pt-20 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-20"
+    >
+      <Hero />
+      <div className="min-w-0">
         {shown.map((name) => (
-          <Fragment key={name}>
-            {SECTIONS[name].rule && <Divider />}
-            {SECTIONS[name].node}
-          </Fragment>
+          <div key={name} className="[&:first-child>section]:border-t-0 [&:first-child>section]:pt-0 [&:not(:first-child)>section]:border-t [&:not(:first-child)>section]:pt-10">
+            {SECTIONS[name]}
+          </div>
         ))}
-      </main>
-      <Footer />
-    </>
+      </div>
+    </main>
   );
 }

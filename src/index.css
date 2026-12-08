@@ -184,6 +184,19 @@
 }
 
 @layer components {
+  /* Home page only: a wide frame for the rail + content layout. The reading
+     pages keep the narrower .col. */
+  .shell {
+    max-width: 704px; /* one column: keep lines readable */
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+  @media (min-width: 1024px) {
+    .shell {
+      max-width: 1040px;
+    }
+  }
+
   .col {
     max-width: var(--container-col);
     margin: 0 auto;

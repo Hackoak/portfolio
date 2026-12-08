@@ -20,18 +20,19 @@ import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 
 const SLUGS = [
-  "figma",
-  "framer",
-  "webflow",
-  "linear",
-  "jira",
-  "notion",
-  "hubspot",
-  "claude",
-  "react",
-  "tailwindcss",
-  "supabase",
-  "vercel",
+  "flutter",
+  "dart",
+  "typescript",
+  "python",
+  "nodedotjs",
+  "nestjs",
+  "socketdotio",
+  "firebase",
+  "mongodb",
+  "linux",
+  "git",
+  "tensorflow",
+  "pytorch",
 ];
 
 const icons = Object.values(require("simple-icons"));
