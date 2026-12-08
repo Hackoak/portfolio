@@ -126,7 +126,7 @@ export const site: SiteConfig = {
   /** Footer brand line; hovering it swaps in the tagline. */
   wordmark: {
     text: "Hari '26",
-    tagline: "Welcome to my space on the web.",
+    tagline: "Apps, shipped end to end.",
   },
 
   /* ── The home page ─────────────────────────────────────────────────────── */
@@ -141,13 +141,13 @@ export const site: SiteConfig = {
   workFolders: ["projects", "awards", "education", "playground", "writing", "snaps"],
 
   headings: {
-    work: "My Work",
+    work: "Things I've Done",
     experience: "Experience",
     projects: "Projects",
     awards: "Awards",
     education: "Education",
     life: "My Life",
-    socials: "Where to Find Me?",
+    socials: "Say Hello",
   },
 
   life: null,
