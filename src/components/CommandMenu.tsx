@@ -38,7 +38,11 @@ export function CommandMenu() {
       }
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("open-search", open);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("open-search", open);
+    };
   }, []);
 
   const commands = useMemo<Command[]>(() => {
@@ -94,10 +98,10 @@ export function CommandMenu() {
         type="button"
         onClick={open}
         aria-keyshortcuts="Meta+K Control+K"
-        className="glass-nav fixed right-4 top-4 z-40 flex h-9 items-center gap-2 rounded-full border-[0.5px] border-gray-alpha-400 px-3.5 text-[13px] text-gray-1000 transition-transform duration-150 ease-out active:scale-[0.97] print:hidden"
+        className="glass-nav fixed right-4 top-4 z-40 hidden h-9 sm:flex items-center gap-2 rounded-full border-[0.5px] border-gray-alpha-400 px-3.5 text-[13px] text-gray-1000 transition-transform duration-150 ease-out active:scale-[0.97] print:hidden"
       >
         Search
-        <kbd className="hidden font-sans text-[11px] text-faint sm:inline">⌘K</kbd>
+        <kbd className="font-sans text-[11px] text-faint">⌘K</kbd>
       </button>
 
       <dialog

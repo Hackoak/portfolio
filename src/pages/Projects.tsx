@@ -114,6 +114,7 @@ export function Projects() {
                     <div className="glass-panel absolute inset-x-3 bottom-9 rounded-3xl border-[0.5px] border-gray-alpha-400 p-3.5">
                       <p className="line-clamp-3 text-[12px] leading-[1.5] text-gray-1000">{open.project.body}</p>
                       <Link
+                        autoFocus
                         to={`/projects/${open.project.slug}`}
                         className="mt-3 flex h-9 items-center justify-center rounded-full bg-gray-1000 text-[12px] font-medium text-background-100 transition-transform duration-150 ease-out active:scale-[0.97]"
                       >
@@ -122,7 +123,6 @@ export function Projects() {
                     </div>
                     <button
                       type="button"
-                      autoFocus
                       onClick={close}
                       aria-label="Close app"
                       className="absolute inset-x-0 bottom-0 flex h-8 items-center justify-center"

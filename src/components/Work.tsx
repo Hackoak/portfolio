@@ -4,6 +4,7 @@ import { LazyMotion, domAnimation, m, useReducedMotion, type Variants } from "mo
 import { site } from "../site.config";
 import { has, playground, posts, snaps, projects, awards, education } from "../content";
 import type { GalleryItem } from "../lib/gallery";
+import { AppGlyph } from "./Phone";
 
 const spring = { type: "spring", bounce: 0.28, duration: 0.5 } as const;
 
@@ -190,7 +191,14 @@ function folder(id: "projects" | "awards" | "education", titles: string[], to = 
 const folders: FolderEntry[] = site.workFolders.flatMap((name): FolderEntry[] => {
   switch (name) {
     case "projects":
-      return folder("projects", projects.map((p) => p.title), "/projects");
+      return folder("projects", projects.map((p) => p.title), "/projects").map((f) => ({
+        ...f,
+        cards: projects.map((p) => (
+          <div className={`flex h-full w-full items-start bg-gradient-to-br p-[7px] text-white sm:p-[9px] ${p.tone}`}>
+            <AppGlyph name={p.icon} className="h-3.5 w-3.5 sm:h-5 sm:w-5" />
+          </div>
+        )),
+      }));
     case "awards":
       return folder("awards", awards.map((a) => a.title));
     case "education":

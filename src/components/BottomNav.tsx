@@ -503,6 +503,25 @@ function MobileDock() {
               </>
             )}
 
+            <li>
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  window.dispatchEvent(new Event("open-search"));
+                }}
+                className={`${mRow} text-gray-900 active:bg-highlight`}
+              >
+                <span className="text-quiet">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden className="h-[18px] w-[18px]">
+                    <circle cx="10.6" cy="10.6" r="6.6" />
+                    <path d="M15.4 15.4 21 21" />
+                  </svg>
+                </span>
+                Search
+              </button>
+            </li>
+
             {/* Sound & mode — tap the row to flip it, sheet stays open */}
             <li>
               <button
