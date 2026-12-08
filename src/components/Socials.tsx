@@ -1,7 +1,10 @@
 import { site } from "../site.config";
 import { HighlightList } from "./HighlightList";
+import { CopyEmail } from "./CopyEmail";
 
 export function Socials() {
+  const email = site.socials.find((s) => s.kind === "email")?.handle;
+
   return (
     <section id="socials" className="py-9">
       <div className="col">
@@ -24,6 +27,7 @@ export function Socials() {
             ),
           }))}
         />
+        {email && <CopyEmail email={email} />}
       </div>
     </section>
   );

@@ -5,6 +5,7 @@ import { useReveal } from "./hooks/useReveal";
 import { useInteractionFeedback } from "./hooks/useInteractionFeedback";
 import { useDocumentTitle } from "./hooks/useDocumentTitle";
 import { BottomNav } from "./components/BottomNav";
+import { CommandMenu } from "./components/CommandMenu";
 import { Home } from "./pages/Home";
 import { Playground } from "./pages/Playground";
 import { Snaps } from "./pages/Snaps";
@@ -62,6 +63,7 @@ export function App() {
         </Routes>
       </div>
       <BottomNav />
+      <CommandMenu />
     </>
   );
 }
