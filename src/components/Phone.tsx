@@ -50,7 +50,7 @@ export function Phone({ children, className = "" }: { children: ReactNode; class
       className={`mx-auto w-full max-w-[272px] rounded-[48px] bg-[#101012] p-[9px] shadow-[0_32px_60px_-24px_rgba(0,0,0,0.45)] ring-1 ring-white/15 ${className}`}
     >
       <div className="relative aspect-[9/19] overflow-hidden rounded-[40px] bg-background-100">
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex h-11 items-center justify-between px-6 text-[11px] font-semibold text-white mix-blend-difference">
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex h-11 items-center justify-between px-6 text-[11px] font-semibold text-white [text-shadow:0_0_4px_rgba(0,0,0,0.5)]">
           <span>{now}</span>
           <span aria-hidden className="h-2.5 w-5 rounded-[3px] border border-current bg-current/60" />
         </div>

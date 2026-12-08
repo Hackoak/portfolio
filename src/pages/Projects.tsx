@@ -35,10 +35,12 @@ export function Projects() {
     setOpen({ project, origin: `${x}% ${y}%` });
   };
 
-  const close = () => {
-    setOpen(null);
-    opener.current?.focus();
-  };
+  const close = () => setOpen(null);
+
+  // Focus goes back after the render that lifts `inert` off the icons.
+  useEffect(() => {
+    if (!open) opener.current?.focus({ preventScroll: true });
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -125,7 +127,7 @@ export function Projects() {
                       aria-label="Close app"
                       className="absolute inset-x-0 bottom-0 flex h-8 items-center justify-center"
                     >
-                      <span className="h-1 w-28 rounded-full bg-white mix-blend-difference" />
+                      <span className="h-1 w-28 rounded-full bg-white/80 shadow-[0_0_4px_rgba(0,0,0,0.5)]" />
                     </button>
                   </m.div>
                 )}
