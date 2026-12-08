@@ -7,19 +7,16 @@ import { symbol } from "../lib/assets";
 import { SocialIcon } from "../lib/socialIcons";
 import { DropMenu } from "./DropMenu";
 
-/**
- * The identity rail. On wide screens it stays put while the content column
- * scrolls past; below `lg` it is simply the top of the page.
- */
+/** A centred introduction; the sections below run in a single column. */
 export function Hero() {
   const [socialsOpen, setSocialsOpen] = useState(false);
   const hasSocials = site.socials.length > 0;
 
   return (
-    <header id="top" className="lg:sticky lg:top-20 lg:self-start">
-      <div>
+    <header id="top" className="pb-10 pt-24 text-center sm:pt-28">
+      <div className="col">
         {/* Optional — with no src/assets/symbol.*, the hero opens on the name. */}
-        {symbol && <img src={symbol} alt="" aria-hidden className="reveal mb-5 block h-auto w-8" />}
+        {symbol && <img src={symbol} alt="" aria-hidden className="reveal mx-auto mb-5 block h-auto w-8" />}
         <h1 className="reveal mb-2 text-[28px] font-medium leading-[1.2] tracking-[-0.015em] text-gray-1000">
           {site.name}
         </h1>
@@ -37,7 +34,7 @@ export function Hero() {
           </p>
         ))}
         {(hasSocials || site.resume || has.resumePage) && (
-          <div className="reveal flex flex-wrap items-center gap-[22px] text-[14px] font-normal text-gray-1000">
+          <div className="reveal flex flex-wrap items-center justify-center gap-[22px] text-[14px] font-normal text-gray-1000">
             {hasSocials && (
               <div
                 className="relative"
@@ -60,8 +57,8 @@ export function Hero() {
                 <DropMenu
                   open={socialsOpen}
                   placement="down"
-                  origin="origin-top-left"
-                  className="absolute left-0 top-full z-20 pt-2.5"
+                  origin="origin-top"
+                  className="absolute left-1/2 top-full z-20 -translate-x-1/2 pt-2.5"
                 >
                   <SocialsDock />
                 </DropMenu>

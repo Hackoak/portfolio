@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { site, type SectionName } from "../site.config";
 import { sectionHasContent } from "../content";
 import { Hero } from "../components/Hero";
@@ -11,6 +11,7 @@ import { MyLife } from "../components/MyLife";
 import { Watching } from "../components/Watching";
 import { Socials } from "../components/Socials";
 import { Footer } from "../components/Footer";
+import { Divider } from "../components/Divider";
 
 /** The home page sections, keyed by the names `site.sections` orders them with. */
 const SECTIONS: Record<SectionName, ReactNode> = {
@@ -30,20 +31,17 @@ export function Home() {
 
   return (
     <>
-    <main
-      id="main"
-      className="shell grid grid-cols-[minmax(0,1fr)] gap-14 pb-10 pt-20 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-20"
-    >
-      <Hero />
-      <div className="min-w-0">
+      <main id="main">
+        <Hero />
+        {/* Every section, the first included, gets a hairline above it. */}
         {shown.map((name) => (
-          <div key={name} className="[&:first-child>section]:border-t-0 [&:first-child>section]:pt-0 [&:not(:first-child)>section]:border-t [&:not(:first-child)>section]:pt-10">
+          <Fragment key={name}>
+            <Divider />
             {SECTIONS[name]}
-          </div>
+          </Fragment>
         ))}
-      </div>
-    </main>
-    <Footer frame="shell" />
+      </main>
+      <Footer />
     </>
   );
 }

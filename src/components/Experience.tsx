@@ -33,10 +33,10 @@ export function Experience() {
                   </span>
                 )}
               </h3>
-              {/* Below the row: beside it would run off the right-hand column. */}
+              {/* Company card: beside the row on wide screens, below it otherwise. */}
               {e.blurb && (
                 <div
-                  className="pointer-events-none absolute left-3 right-3 top-full z-20 mt-2 origin-top scale-95 opacity-0 transition-[opacity,transform] duration-200 ease-geist group-hover:scale-100 group-hover:opacity-100"
+                  className="pointer-events-none absolute left-3 right-3 top-full z-20 mt-2 origin-top scale-95 opacity-0 transition-[opacity,transform] duration-200 ease-geist group-hover:scale-100 group-hover:opacity-100 xl:left-full xl:right-auto xl:top-1/2 xl:ml-6 xl:mt-0 xl:w-60 xl:origin-left xl:-translate-y-1/2"
                   aria-hidden
                 >
                   <div className="glass-panel rounded-xl border-[0.5px] border-gray-alpha-400 p-3 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.12)] dark:shadow-[0_8px_24px_-8px_rgba(0,0,0,0.6)]">

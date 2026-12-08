@@ -11,7 +11,7 @@ export function Watching() {
 
   return (
     <section id="watching" className="py-9">
-      <div>
+      <div className="col">
         <div className="reveal">
           <img
             src={widget}

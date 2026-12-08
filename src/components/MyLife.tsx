@@ -5,7 +5,7 @@ export function MyLife() {
 
   return (
     <section id="life" className="py-9 text-[14px]">
-      <div>
+      <div className="col">
         <h2 className="mb-5 text-[16px] font-medium leading-[1.2] tracking-[-0.015em] text-gray-1000">
           {site.headings.life}
         </h2>
