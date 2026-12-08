@@ -10,6 +10,7 @@ import { Education, Awards } from "../components/Background";
 import { MyLife } from "../components/MyLife";
 import { Watching } from "../components/Watching";
 import { Socials } from "../components/Socials";
+import { Footer } from "../components/Footer";
 
 /** The home page sections, keyed by the names `site.sections` orders them with. */
 const SECTIONS: Record<SectionName, ReactNode> = {
@@ -28,9 +29,10 @@ export function Home() {
   const shown = site.sections.filter((name) => sectionHasContent[name]);
 
   return (
+    <>
     <main
       id="main"
-      className="shell grid grid-cols-[minmax(0,1fr)] gap-14 pb-32 pt-20 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-20"
+      className="shell grid grid-cols-[minmax(0,1fr)] gap-14 pb-10 pt-20 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-20"
     >
       <Hero />
       <div className="min-w-0">
@@ -41,5 +43,7 @@ export function Home() {
         ))}
       </div>
     </main>
+    <Footer frame="shell" />
+    </>
   );
 }

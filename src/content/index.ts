@@ -40,7 +40,7 @@ export const has = {
  * to be empty would leave a hairline hanging over nothing.
  */
 export const sectionHasContent = {
-  work: has.playground || has.writing || has.snaps,
+  work: has.projects || has.experienceList || has.playground || has.writing || has.snaps,
   projects: has.projects,
   experience: has.experienceList,
   skills: stack.length > 0,

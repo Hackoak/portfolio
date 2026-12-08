@@ -11,6 +11,7 @@ function Entries({ id, title, entries }: { id: string; title: string; entries: E
         itemClassName="flex items-baseline justify-between gap-4 px-3 py-2.5 text-[14px] leading-[1.55]"
         items={entries.map((entry) => ({
           key: entry.title,
+          to: `/resume#${id}`,
           children: (
             <>
               <p>

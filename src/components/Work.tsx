@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { LazyMotion, domAnimation, m, useReducedMotion, type Variants } from "motion/react";
 import { site } from "../site.config";
 import { Section } from "./Section";
-import { has, playground, posts, snaps } from "../content";
+import { has, playground, posts, snaps, projects, experiences } from "../content";
 import type { GalleryItem } from "../lib/gallery";
 
 const spring = { type: "spring", bounce: 0.28, duration: 0.5 } as const;
@@ -166,6 +166,24 @@ type FolderEntry = { label: string; cards: ReactNode[]; to?: string; href?: stri
 /** Only the folders listed in site.workFolders that have something behind them. */
 const folders: FolderEntry[] = site.workFolders.flatMap((name): FolderEntry[] => {
   switch (name) {
+    case "projects":
+      return has.projects
+        ? [{ to: "/resume#projects", label: site.headings.projects, cards: projects.map((p) => article(p.title)) }]
+        : [];
+    case "experience":
+      return has.experience
+        ? [{ to: "/experience", label: site.pages.experience.title, cards: experiences.map((e) => article(e.company)) }]
+        : [];
+    case "resume":
+      return has.resumePage
+        ? [
+            {
+              to: "/resume",
+              label: site.pages.resume.title,
+              cards: ["Summary", "Skills", "Education"].map((title) => article(title)),
+            },
+          ]
+        : [];
     case "playground":
       return has.playground
         ? [{ to: "/playground", label: site.pages.playground.folder, cards: previews(playground) }]

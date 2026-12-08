@@ -120,7 +120,7 @@ export function Resume() {
           { heading: "Education", rows: education },
           { heading: "Awards", rows: awards },
         ].map(({ heading, rows }) => (
-          <section key={heading} className="reveal mt-12 border-t border-gray-alpha-300 pt-8">
+          <section key={heading} id={heading.toLowerCase()} className="reveal mt-12 border-t border-gray-alpha-300 pt-8">
             <h2 className="text-[12px] font-medium leading-[1.4] text-muted">{heading}</h2>
             <ul className="mt-6 flex flex-col gap-3">
               {rows.map((row) => (

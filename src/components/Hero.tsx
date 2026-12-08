@@ -6,7 +6,6 @@ import { has } from "../content";
 import { symbol } from "../lib/assets";
 import { SocialIcon } from "../lib/socialIcons";
 import { DropMenu } from "./DropMenu";
-import { LocalClock } from "./LocalClock";
 
 /**
  * The identity rail. On wide screens it stays put while the content column
@@ -14,9 +13,7 @@ import { LocalClock } from "./LocalClock";
  */
 export function Hero() {
   const [socialsOpen, setSocialsOpen] = useState(false);
-  // A dropdown holding a single icon is a detour, so one social links directly.
-  const hasSocials = site.socials.length > 1;
-  const only = site.socials.length === 1 ? site.socials[0] : null;
+  const hasSocials = site.socials.length > 0;
 
   return (
     <header id="top" className="lg:sticky lg:top-20 lg:self-start">
@@ -39,7 +36,7 @@ export function Hero() {
             {para}
           </p>
         ))}
-        {(hasSocials || only || site.resume || has.resumePage) && (
+        {(hasSocials || site.resume || has.resumePage) && (
           <div className="reveal flex flex-wrap items-center gap-[22px] text-[14px] font-normal text-gray-1000">
             {hasSocials && (
               <div
@@ -70,11 +67,6 @@ export function Hero() {
                 </DropMenu>
               </div>
             )}
-            {only && (
-              <a href={only.href} className="transition-opacity duration-100 ease-out hover:opacity-60">
-                {only.label} <span aria-hidden>↗</span>
-              </a>
-            )}
             {(site.resume || has.resumePage) && (
               <SocialLink href={site.resume ?? "/resume"}>
                 Resume{site.resume ? " ↗" : ""}
@@ -82,7 +74,6 @@ export function Hero() {
             )}
           </div>
         )}
-        <LocalClock />
       </div>
     </header>
   );

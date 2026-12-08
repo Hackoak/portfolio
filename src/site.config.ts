@@ -28,7 +28,13 @@ export type SectionName =
   | "socials";
 
 /** The folders that can appear in the "Work" row, in the order they're listed. */
-export type WorkFolderName = "playground" | "writing" | "snaps";
+export type WorkFolderName =
+  | "projects"
+  | "experience"
+  | "resume"
+  | "playground"
+  | "writing"
+  | "snaps";
 
 /**
  * Picks the icon from `src/lib/socialIcons.tsx`. Anything outside this list
@@ -67,6 +73,7 @@ export type SiteConfig = {
   socials: Social[];
   resume: string | null;
   location: { label: string; timeZone: string; abbr: string };
+  wordmark: { text: string; tagline: string | null } | null;
   sections: SectionName[];
   /** Which Work folders render, and in what order. */
   workFolders: WorkFolderName[];
@@ -131,18 +138,24 @@ export const site: SiteConfig = {
     abbr: "IST",
   },
 
+  /** Footer brand line; hovering it swaps in the tagline. */
+  wordmark: {
+    text: "Hari '26",
+    tagline: "Welcome to my space on the web.",
+  },
+
   /* ── The home page ─────────────────────────────────────────────────────── */
 
   /**
    * Which sections render in the right-hand column, and in what order.
-   * "work" (the photo folders) stays hidden until there are images to show.
+   * "work" is the folder row; photo folders join it once there are images.
    */
-  sections: ["projects", "experience", "skills", "work", "education", "awards", "socials"],
+  sections: ["work", "projects", "experience", "skills", "education", "awards", "socials"],
 
-  workFolders: ["playground", "writing", "snaps"],
+  workFolders: ["projects", "experience", "resume", "playground", "writing", "snaps"],
 
   headings: {
-    work: "Gallery",
+    work: "Explore",
     projects: "Projects",
     experience: "Experience",
     skills: "Toolbox",

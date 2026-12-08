@@ -81,7 +81,7 @@ export const experiences: Experience[] = [
     id: "ilapz",
     company: "ILapz Technologies",
     title: "Full Stack App Developer",
-    blurb: "Trivandrum · Remote",
+    blurb: "Remote, Trivandrum. Android and iOS apps with Node.js backends.",
     dates: { from: "Feb 2022", to: "Present" },
     detailed: true,
     bullets: [
@@ -97,7 +97,7 @@ export const experiences: Experience[] = [
     id: "astutex",
     company: "Astutex Technology Solutions",
     title: "Flutter Developer",
-    blurb: "Chennai",
+    blurb: "Chennai. Android, iOS and web apps built in Flutter.",
     dates: { from: "Oct 2020", to: "Jan 2022" },
     detailed: true,
     bullets: [
