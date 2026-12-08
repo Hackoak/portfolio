@@ -51,6 +51,7 @@ export const sectionHasContent = {
 /** Route path → whether it should exist. Unlisted paths always exist. */
 export const routeEnabled: Record<string, boolean> = {
   "/experience": has.experience,
+  "/projects": has.projects,
   "/playground": has.playground,
   "/snaps": has.snaps,
   "/writing": has.writing,

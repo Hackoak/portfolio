@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from "react";
 import { useReducedMotion } from "motion/react";
+import { Link } from "react-router-dom";
 import { Footer } from "../components/Footer";
 import { CapabilityIcon } from "../components/CapabilityIcon";
 import { Stack } from "../components/Stack";
@@ -13,7 +14,7 @@ import { capabilities, experiences, type Experience } from "../content/experienc
 
 /** Everything that isn't a job, listed after the roles. */
 const extras = [
-  { id: "projects", rows: projects.map((p) => ({ title: p.title, body: p.body })) },
+  { id: "projects", rows: projects.map((p) => ({ title: p.title, body: p.body, to: `/projects/${p.slug}` })) },
   { id: "awards", rows: awards.map((a) => ({ title: a.title, body: `${a.detail}, ${a.when}` })) },
   { id: "education", rows: education.map((e) => ({ title: e.title, body: `${e.detail}, ${e.when}` })) },
 ] as const;
@@ -157,7 +158,13 @@ export function ExperiencePage() {
                 <div className="mt-5 flex flex-col">
                   {rows.map((row) => (
                     <article key={row.title} className="reveal border-t border-gray-alpha-300 py-5 first:border-t-0 first:pt-1">
-                      <h3 className="text-[14px] font-medium leading-[1.4] text-gray-1000">{row.title}</h3>
+                      <h3 className="text-[14px] font-medium leading-[1.4] text-gray-1000">{"to" in row ? (
+                          <Link to={row.to} className="transition-opacity duration-150 ease-geist hover:opacity-60">
+                            {row.title} <span aria-hidden className="text-quiet">→</span>
+                          </Link>
+                        ) : (
+                          row.title
+                        )}</h3>
                       <p className="mt-1.5 text-[14px] leading-[1.65] text-muted">{row.body}</p>
                     </article>
                   ))}

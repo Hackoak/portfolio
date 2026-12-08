@@ -174,14 +174,15 @@ const TONES = [
 
 const cover = (title: string, i: number) => (
   <div className={`h-full w-full bg-gradient-to-br p-[9px] ${TONES[i % TONES.length]}`}>
-    <p className="text-[8.5px] font-semibold leading-[1.2] tracking-[-0.01em] text-white">{title}</p>
+    <p className="text-[11px] font-semibold leading-none text-white sm:hidden">{title[0]}</p>
+    <p className="hidden text-[8.5px] font-semibold leading-[1.2] tracking-[-0.01em] text-white sm:block">{title}</p>
   </div>
 );
 
-/** A folder that opens its own section on /experience. */
-function folder(id: "projects" | "awards" | "education", titles: string[]): FolderEntry[] {
+/** A folder that opens its own section on /experience, unless given a page. */
+function folder(id: "projects" | "awards" | "education", titles: string[], to = `/experience#${id}`): FolderEntry[] {
   return titles.length
-    ? [{ to: `/experience#${id}`, label: site.headings[id], cards: titles.map(cover) }]
+    ? [{ to, label: site.headings[id], cards: titles.map(cover) }]
     : [];
 }
 
@@ -189,7 +190,7 @@ function folder(id: "projects" | "awards" | "education", titles: string[]): Fold
 const folders: FolderEntry[] = site.workFolders.flatMap((name): FolderEntry[] => {
   switch (name) {
     case "projects":
-      return folder("projects", projects.map((p) => p.title));
+      return folder("projects", projects.map((p) => p.title), "/projects");
     case "awards":
       return folder("awards", awards.map((a) => a.title));
     case "education":

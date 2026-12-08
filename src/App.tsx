@@ -12,6 +12,8 @@ import { Writing } from "./pages/Writing";
 import { Article } from "./pages/Article";
 import { ExperiencePage } from "./pages/ExperiencePage";
 import { Resume } from "./pages/Resume";
+import { Projects } from "./pages/Projects";
+import { ProjectPage } from "./pages/ProjectPage";
 
 export function App() {
   const { pathname, hash } = useLocation();
@@ -42,6 +44,12 @@ export function App() {
           <Route path="/" element={<Home />} />
           {has.experience && <Route path="/experience" element={<ExperiencePage />} />}
           {has.resumePage && <Route path="/resume" element={<Resume />} />}
+          {has.projects && (
+            <>
+              <Route path="/projects" element={<Projects />} />
+              <Route path="/projects/:slug" element={<ProjectPage />} />
+            </>
+          )}
           {has.playground && <Route path="/playground" element={<Playground />} />}
           {has.snaps && <Route path="/snaps" element={<Snaps />} />}
           {has.writing && (

@@ -130,6 +130,15 @@ function SunIcon() {
   );
 }
 
+function PhoneIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="h-[18px] w-[18px]">
+      <rect x="6.5" y="2.5" width="11" height="19" rx="2.8" />
+      <path d="M10.5 18.5h3" />
+    </svg>
+  );
+}
+
 function MoonIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="h-[18px] w-[18px]">
@@ -185,6 +194,7 @@ type PageItem = {
 const PAGES: PageItem[] = (
   [
     has.experience && { to: "/experience", label: site.pages.experience.title, icon: <BriefcaseIcon /> },
+    has.projects && { to: "/projects", label: site.headings.projects, icon: <PhoneIcon /> },
     // Writing normally lives at /writing, but a site whose posts live on their
     // own domain points the same icon out to it instead of dropping the item.
     has.writing
