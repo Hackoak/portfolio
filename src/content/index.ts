@@ -7,6 +7,7 @@ import { education, awards } from "./background";
 import { stack } from "./stack";
 import { draftLife, draftNow, draftSocials } from "./drafts";
 import { playground, snaps } from "./galleries";
+import { books } from "./books";
 
 /**
  * What this site actually has to show.
@@ -19,6 +20,15 @@ import { playground, snaps } from "./galleries";
  */
 /** Real links, then (on your computer only) placeholders for the platforms still to add. */
 export const socials = [...site.socials, ...draftSocials];
+
+/** GitHub username, from the github entry in `site.socials` (a link or an @handle). */
+export const githubUser: string | null = (() => {
+  const g = site.socials.find((x) => x.kind === "github");
+  if (!g) return null;
+  const fromLink = g.href.replace(/\/+$/, "").split("/").pop();
+  const name = (fromLink || g.handle || "").replace(/^@/, "").trim();
+  return name || null;
+})();
 
 export const has = {
   playground: playground.length > 0,
@@ -48,6 +58,8 @@ export const sectionHasContent = {
   projects: has.projects,
   focus: capabilities.length > 0,
   experience: has.experienceList,
+  github: Boolean(githubUser) || import.meta.env.DEV,
+  bookshelf: books.length > 0,
   stack: stack.length > 0,
   life: has.life,
   watching: has.watching,

@@ -16,7 +16,7 @@
    you ever load the page. You shouldn't need to change them. */
 
 /** Sections of the home page, in the order they're allowed to appear. */
-export type SectionName = "work" | "focus" | "experience" | "stack" | "life" | "watching" | "socials";
+export type SectionName = "work" | "focus" | "experience" | "github" | "bookshelf" | "stack" | "life" | "watching" | "socials";
 
 /** The folders that can appear in the "Work" row, in the order they're listed. */
 export type WorkFolderName = "projects" | "awards" | "education" | "playground" | "writing" | "snaps";
@@ -85,7 +85,7 @@ export type SiteConfig = {
   /** Which Work folders render, and in what order. */
   workFolders: WorkFolderName[];
   headings: Record<
-    "work" | "focus" | "experience" | "stack" | "projects" | "awards" | "education" | "life" | "socials",
+    "work" | "focus" | "experience" | "github" | "bookshelf" | "stack" | "projects" | "awards" | "education" | "life" | "socials",
     string
   >;
   life: { paragraphs: string[] } | null;
@@ -125,11 +125,13 @@ export const site: SiteConfig = {
 
   /* ── The intro ─────────────────────────────────────────────────────────── */
 
+  /* The About text. Markup: {{flutter|Flutter}} adds a logo, *bold ink*, ~struck~, [text](link). */
   bio: [
-    "I'm Hari, a full stack developer in Trivandrum. I build Android, iOS and web apps, mostly in Flutter, along with the Node.js and NestJS backends behind them.",
-    "Since 2020 I've worked on chat, payments and e-commerce apps, real-time services with Socket.io, and Firebase. I like owning a release end to end: the architecture, the Play Store and App Store rollout, and the updates that follow.",
-    "Beyond the apps, I work on the backend side (APIs, servers on AWS and Linux, MongoDB) and in AI engineering: Python with TensorFlow and PyTorch, building and training models, and turning data into something people can use.",
-    "Security is a standing interest, from AES encryption in ArmorDef to learning how systems get attacked, so I can build ones that hold up.",
+    "*Hi, നമസ്കാരം, नमस्ते*",
+    "I'm a *Full Stack App Developer*. I love {{flutter|Flutter}}, *Backends, Real-time apps* and *AI engineering*. As well as holding an MCA from Bharathiar University, India. While building chat, payments and e-commerce apps at ILapz Technologies.",
+    "I build apps and backends that don't break ~(most days)~, mostly in {{dart|Dart}}, {{nodedotjs|Node.js}}, {{nestjs|NestJS}}, {{socketdotio|Socket.io}} and {{mongodb|MongoDB}}, with {{firebase|Firebase}} behind the apps. For models, I use {{python|Python}}, {{tensorflow|TensorFlow}} and {{pytorch|PyTorch}}.",
+    "Lately, I've been also focused on AI engineering, servers on AWS and {{linux|Linux}}, and shipping full releases to Google Play and the App Store, version after version.",
+    "Besides, I love *Cyber security, IoT* and *Automation*, from AES encryption in ArmorDef to learning how systems get attacked so I can build ones that hold up.",
   ],
 
   /* ── Where to find you ─────────────────────────────────────────────────── */
@@ -172,7 +174,7 @@ export const site: SiteConfig = {
    * Which sections render, and in what order. Drop a name to remove it.
    * The hero and footer are always present.
    */
-  sections: ["work", "focus", "experience", "stack", "life", "watching", "socials"],
+  sections: ["work", "focus", "experience", "github", "bookshelf", "stack", "life", "watching", "socials"],
 
   /** Folders in the Work row; photo folders join once there are images. */
   workFolders: ["projects", "awards", "education", "playground", "writing", "snaps"],
@@ -182,6 +184,8 @@ export const site: SiteConfig = {
     focus: "What I Do",
     experience: "Experience",
     stack: "Tools I Use",
+    github: "GitHub",
+    bookshelf: "Bookshelf",
     projects: "Projects",
     awards: "Awards",
     education: "Education",

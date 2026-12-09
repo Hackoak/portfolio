@@ -5,10 +5,15 @@ import { site } from "../site.config";
 import { has, socials } from "../content";
 import { SocialIcon } from "../lib/socialIcons";
 import { DropMenu } from "./DropMenu";
+import { Rich } from "../lib/rich";
+import { Signoff } from "./Signoff";
+import "./about.css";
 
 export function Hero() {
   const [socialsOpen, setSocialsOpen] = useState(false);
   const hasSocials = socials.length > 0;
+  const linkedin = site.socials.find((x) => x.kind === "linkedin" && x.href);
+  const mail = site.socials.find((x) => x.kind === "email" && x.href);
 
   return (
     <header id="top" className="pb-14 pt-20 sm:pb-11 sm:pt-24">
@@ -32,13 +37,24 @@ export function Hero() {
         {site.bio.map((para, i) => (
           <p
             key={i}
-            className={`reveal text-[14px] font-normal leading-[1.65] text-gray-1000 ${
-              i === site.bio.length - 1 ? "mb-8" : "mb-4"
-            }`}
+            className="reveal mb-4 text-[14px] font-normal leading-[1.65] text-gray-900"
           >
-            {para}
+            <Rich text={para} />
           </p>
         ))}
+        <p className="reveal mb-4 text-[14px] font-normal leading-[1.65] text-gray-900">
+          Open to work on app, backend or AI engineering roles. Connect on{" "}
+          {linkedin ? (
+            <a href={linkedin.href} target="_blank" rel="noreferrer" className="dashed-link">LinkedIn</a>
+          ) : (
+            <span className="text-muted">LinkedIn</span>
+          )}{" "}
+          or drop a{" "}
+          {mail ? <a href={mail.href} className="dashed-link">mail</a> : <span className="text-muted">mail</span>}.
+        </p>
+        <div className="mb-8">
+          <Signoff />
+        </div>
         {(hasSocials || site.resume || has.resumePage) && (
           <div className="reveal flex flex-wrap items-center gap-[22px] text-[14px] font-normal text-gray-1000">
             {hasSocials && (
