@@ -51,8 +51,8 @@ export function SkillsPage() {
           <p className="reveal mt-3 max-w-[520px] text-[14px] leading-[1.65] text-gray-900">{skillsSummary}</p>
 
           <div className="reveal mt-6 max-w-[520px] font-mono">
-            <label className="flex cursor-text items-center gap-2 rounded-lg border border-gray-alpha-400 px-3 py-2 text-[13px] leading-5 focus-within:border-gray-alpha-600">
-              <span aria-hidden className="select-none text-gray-700">&gt;</span>
+            <label className="group flex cursor-text items-center gap-2 border-y border-gray-alpha-400 py-2 text-[13px] leading-5 transition-colors focus-within:border-gray-alpha-600">
+              <span aria-hidden className="select-none text-gray-700">❯</span>
               <span className="flex min-w-0 flex-1 items-center">
                 <span aria-hidden className="text-gray-1000">/</span>
                 <input
@@ -68,7 +68,7 @@ export function SkillsPage() {
                 />
               </span>
             </label>
-            <div className="mt-1.5 flex items-center justify-between gap-4 px-3 text-[12px] leading-4 text-gray-700">
+            <div className="mt-1.5 flex items-center justify-between gap-4 text-[12px] leading-4 text-gray-700">
               <span>{n ? "esc to clear" : "/ to focus"}</span>
               <span className="tabular-nums">{n ? `${found} of ${skillCount}` : `${skillCount} skills`}</span>
             </div>
