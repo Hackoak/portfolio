@@ -59,3 +59,7 @@ html[data-ready] .fadein { animation-play-state: running; }
   .book[aria-pressed="false"]:hover { transform: translateY(-10px); }
 }
 #clickspark { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9999; }
+.preloader .eyes[data-open="0"] .wide { display: none; }
+.preloader .eyes[data-open="1"] .shut { display: none; }
+.preloader .steam { animation: steamup 1.2s ease-in-out infinite; }
+@keyframes steamup { 0% { transform: translateY(2px); opacity: .2; } 50% { opacity: 1; } 100% { transform: translateY(-4px); opacity: .2; } }
