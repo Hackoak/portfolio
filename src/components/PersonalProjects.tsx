@@ -64,7 +64,7 @@ export function PersonalProjects() {
       <section id="personal" className="py-9">
         <div className="col">
           <p className="ap-eyebrow">Personal projects</p>
-          <h2 className="mb-5 mt-2 text-[22px] font-medium leading-[1.2] tracking-[-0.02em] text-gray-1000">{site.headings.personal}</h2>
+          <h2 className="ap-h2 mb-5 mt-2">{site.headings.personal}</h2>
           <div className="pgrid">
             {repos.map((r) => (
               <a key={r.html_url} className="pcard" href={r.html_url} target="_blank" rel="noopener noreferrer">

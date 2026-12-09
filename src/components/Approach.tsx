@@ -77,8 +77,8 @@ export function Approach() {
     <section id="approach" className="py-9" aria-labelledby="approach-h">
       <div className="col">
         <p className="ap-eyebrow">{approach.eyebrow}</p>
-        <h2 id="approach-h" className="mb-5 mt-2 text-[22px] font-medium leading-[1.2] tracking-[-0.02em] text-gray-1000">
-          {approach.heading} <span className="text-gray-600">{approach.soft}</span>
+        <h2 id="approach-h" className="ap-h2 mb-5 mt-2">
+          {approach.heading} <span className="soft">{approach.soft}</span>
         </h2>
         <ol ref={grid} className="ap-grid reveal">
           {steps.map((s, i) => (

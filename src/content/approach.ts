@@ -18,21 +18,21 @@ export const approach = {
  */
 export const steps: Step[] = [
   {
-    title: "Rules before screens.",
-    body: "I write down every rule and edge case first, then build the flow around them.",
+    title: "List the rules first.",
+    body: "Every case and exception is written down before anything is drawn or coded, so the flow has something solid to follow.",
     link: { label: "ArmorDef", to: "/projects/armordef" },
   },
   {
-    title: "Explain, don’t hide.",
-    body: "When something can’t be done, the screen says why and offers a way forward.",
+    title: "Say why, not just no.",
+    body: "If an action isn’t allowed, the screen explains the reason and points to what to do next.",
   },
   {
-    title: "Backends that hold up.",
-    body: "Real-time and encrypted features get tested against failure before they get polish.",
+    title: "Build the backend to fail well.",
+    body: "I test the awkward cases first: bad connections, repeated taps, half-finished requests.",
   },
   {
-    title: "Prove it in code.",
-    body: "Before it ships, people use a working build with real data, not a picture of it.",
+    title: "Ship something you can tap.",
+    body: "A working build with real data goes into people’s hands early, long before launch.",
     link: { label: "All projects", to: "/projects" },
   },
 ];
