@@ -7,7 +7,6 @@ import { SocialIcon } from "../lib/socialIcons";
 import { DropMenu } from "./DropMenu";
 import { Rich } from "../lib/rich";
 import { Signoff } from "./Signoff";
-import { Glitch } from "./Glitch";
 import "./about.css";
 
 export function Hero() {
@@ -25,7 +24,7 @@ export function Hero() {
         <h1 className="reveal text-[40px] font-semibold leading-[1.05] tracking-[-0.035em] text-gray-1000 sm:text-[52px]">
           {site.name.startsWith(site.nameStrong) ? (
             <>
-              <Glitch text={site.nameStrong} />
+              {site.nameStrong}
               <span className="font-medium text-quiet">{site.name.slice(site.nameStrong.length)}</span>
             </>
           ) : (
