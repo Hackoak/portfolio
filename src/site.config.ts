@@ -68,6 +68,8 @@ export type SiteConfig = {
   location: { label: string; timeZone: string; abbr: string; lat: number; lon: number };
   /** Shown in the footer's title block and on the claimed stub. */
   domain: string | null;
+  /** The address the site is published at, like "https://example.com". The RSS feed needs it, because feed readers want full links; leave it null until you have one. */
+  url: string | null;
   /**
    * The visitor counter behind the footer's stub and world map. Deploy
    * server/visit-worker.js and paste its URL here; leave null and the stub
@@ -180,6 +182,7 @@ export const site: SiteConfig = {
   },
 
   domain: null,
+  url: null,
   visits: { endpoint: null },
   strip: null,
   /** Footer brand line; hovering it swaps in the tagline. */

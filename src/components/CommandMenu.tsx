@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { site } from "../site.config";
-import { has } from "../content";
+import { has, feedEnabled } from "../content";
 import { experiences } from "../content/experience";
 import { projects } from "../content/projects";
 import { getThemeChoice, setThemeChoice } from "../lib/theme";
@@ -54,6 +54,8 @@ export function CommandMenu() {
       ...(has.projects ? [go("Pages", site.headings.projects, "/projects")] : []),
       ...(has.writing ? [go("Pages", site.pages.writing.title, "/writing")] : []),
       ...(has.resumePage ? [go("Pages", site.pages.resume.title, "/resume")] : []),
+      ...(has.ama ? [go("Pages", "AMA", "/ama")] : []),
+      ...(feedEnabled ? [{ group: "Pages", label: "RSS feed", run: () => void window.open("/feed.xml", "_blank", "noopener") }] : []),
       ...projects.map((p) => go("Projects", p.title, `/projects/${p.slug}`)),
       ...experiences.filter((e) => e.detailed).map((e) => go("Roles", e.company, `/experience#${e.id}`)),
       {

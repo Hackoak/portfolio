@@ -11,6 +11,7 @@ import { books } from "./books";
 import { favorites } from "./favorites";
 import { skillCount } from "./skills";
 import { records } from "./records";
+import { amaRows } from "./ama";
 
 /**
  * What this site actually has to show.
@@ -40,6 +41,7 @@ export const has = {
   projects: projects.length > 0,
   favorites: favorites.length > 0,
   skills: skillCount > 0,
+  ama: amaRows.length > 0,
   /** /experience earns its page once there's something on it beyond the home list. */
   experience: capabilities.length > 0 || stack.length > 0 || experiences.some((e) => e.detailed),
   /** The home page list — a role with no detail page still belongs on it. */
@@ -83,6 +85,7 @@ export const routeEnabled: Record<string, boolean> = {
   "/experience": has.experience,
   "/favorites": has.favorites,
   "/skills": has.skills,
+  "/ama": has.ama,
   "/projects": has.projects,
   "/playground": has.playground,
   "/snaps": has.snaps,
@@ -91,3 +94,6 @@ export const routeEnabled: Record<string, boolean> = {
 };
 
 export { education, awards, experiences, capabilities, posts, projects, stack, playground, snaps };
+
+/** Whether the RSS feed exists: it needs the site's public URL to publish, and is always there while developing so you can see it. */
+export const feedEnabled = Boolean(site.url) || import.meta.env.DEV;
