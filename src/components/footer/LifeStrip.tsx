@@ -4,8 +4,8 @@ import { experiences } from "../../content/experience";
 import { education, awards } from "../../content/background";
 import { ordinal } from "./visits";
 
-/** Width of one square and its gap, in px; matches .lifeyear in footer.css. */
-const CELL = 40;
+/** Width of one square and its gap, in px; 8px square + 4px gap, as in footer.css. */
+const CELL = 12;
 
 type Cell = { key: string; year?: string; label: string; state: "lived" | "living" | "ahead"; goal: boolean };
 
@@ -137,19 +137,17 @@ export function LifeStrip() {
             tabIndex={0}
             role="img"
             aria-label={c.label}
-            className={["lifeyear", c.year && "labelled"].filter(Boolean).join(" ")}
+            className="lifeyear"
             onPointerEnter={(e) => show(i, c.label, e.currentTarget)}
             onFocus={(e) => show(i, c.label, e.currentTarget)}
             onBlur={hide}
           >
             <span className={["lifecell", c.state === "lived" && "lived", c.state === "living" && "living", c.goal && "goal"].filter(Boolean).join(" ")} />
-            {c.year && <span className="yr">{c.year}</span>}
           </span>
         ))}
         {Array.from({ length: fillers }, (_, k) => (
           <span key={`f${k}`} className="lifeyear filler" aria-hidden="true">
             <span className="lifecell" />
-            <span className="yr">&nbsp;</span>
           </span>
         ))}
       </div>

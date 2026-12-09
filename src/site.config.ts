@@ -160,8 +160,6 @@ export const site: SiteConfig = {
   domain: null,
   visits: { endpoint: null },
   strip: null,
-  // strip: { born: 2000 },
-
   /** Footer brand line; hovering it swaps in the tagline. */
   wordmark: {
     text: "Hari '26",
