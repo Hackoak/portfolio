@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
-/** How a gallery page lays its photos out: the wall, or the camera roll. */
-export type GalleryLayout = "grid" | "roll";
+/** How a gallery page lays its photos out: the wall, the camera roll, or scattered stacks. */
+export type GalleryLayout = "grid" | "roll" | "stack";
 
 let current: GalleryLayout = "grid";
 const listeners = new Set<(layout: GalleryLayout) => void>();

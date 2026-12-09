@@ -28,9 +28,18 @@ const rollRects = [
   [18, 8, 2.5, 8, 1.1],
 ] as const;
 
+/** The sixth number is a tilt in degrees, around the rectangle's own centre. */
+const stackRects = [
+  [4.5, 6, 9, 12, 1.5, -9],
+  [10.5, 6, 9, 12, 1.5, 8],
+] as const;
+
 /** A set of rounded rects, filled in as the second copy so `filled` can crossfade. */
 function Rects({ rects, filled }: { rects: readonly (readonly number[])[]; filled: boolean }) {
-  const shape = ([x, y, w, h, r]: readonly number[]) => ({ x, y, width: w, height: h, rx: r });
+  const shape = ([x, y, w, h, r, tilt = 0]: readonly number[]) => ({
+    x, y, width: w, height: h, rx: r,
+    ...(tilt ? { transform: `rotate(${tilt} ${x + w / 2} ${y + h / 2})` } : {}),
+  });
   return (
     <svg
       viewBox="0 0 24 24"
@@ -61,13 +70,14 @@ function Rects({ rects, filled }: { rects: readonly (readonly number[])[]; fille
 const OPTIONS: Option[] = [
   { id: "grid", label: "Wall", icon: (filled) => <Rects rects={wallRects} filled={filled} /> },
   { id: "roll", label: "Camera roll", icon: (filled) => <Rects rects={rollRects} filled={filled} /> },
+  { id: "stack", label: "Stack", icon: (filled) => <Rects rects={stackRects} filled={filled} /> },
 ];
 
 const GALLERY_ROUTES = ["/playground", "/snaps"];
 
 /**
  * The second dock that only exists on the gallery pages: flip between the wall
- * of photos and the camera roll. Same glass, same 40px buttons, same sliding
+ * of photos, the camera roll and the stacks. Same glass, same 40px buttons, same sliding
  * highlight and tooltip as the main dock, because it sits right beside it.
  */
 export function GalleryLayoutSwitch() {

@@ -1,0 +1,14 @@
+.stackpage { min-height: 100dvh; padding: 96px 16px 120px; }
+.stackboard { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 880px; margin: 0 auto; padding: 18px; border-radius: 18px; border: 1px solid var(--color-gray-alpha-200); background: var(--color-background-100) radial-gradient(circle, var(--color-gray-alpha-300) .8px, transparent 1.2px) 0 0 / 14px 14px; }
+@media (min-width: 720px) { .stackboard { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; padding: 28px; } }
+.stackgroup { position: relative; aspect-ratio: 1 / 1.08; }
+.stackphoto { position: absolute; padding: 4px; border: 0; border-radius: 10px; background: #fff; cursor: zoom-in; transform: rotate(var(--tilt, 0deg)); box-shadow: 0 0 0 1px rgb(0 0 0 / .05), 0 6px 14px -4px rgb(0 0 0 / .22); transition: transform .28s cubic-bezier(.22, 1, .36, 1), box-shadow .28s, z-index 0s .28s; }
+.stackphoto img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 7px; pointer-events: none; }
+@media (hover: hover) and (pointer: fine) { .stackphoto:hover { z-index: 20 !important; transform: rotate(0deg) translateY(-6px) scale(1.04); box-shadow: 0 0 0 1px rgb(0 0 0 / .06), 0 16px 26px -8px rgb(0 0 0 / .3); transition: transform .28s cubic-bezier(.22, 1, .36, 1), box-shadow .28s, z-index 0s; } }
+.stackphoto:focus-visible { outline: 2px solid var(--color-gray-1000); outline-offset: 3px; z-index: 20; }
+[data-theme="dark"] .stackphoto { background: #f4f4f0; }
+.stackdetail { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding-bottom: 100px; cursor: zoom-out; background: color-mix(in srgb, var(--color-background-100) 62%, transparent); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+.stackframe { padding: 6px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / .05), 0 24px 48px -12px rgb(0 0 0 / .35); box-sizing: content-box; will-change: transform; }
+.stackframe img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 11px; user-select: none; }
+.stackhint { position: absolute; inset: auto 0 98px; margin: 0; text-align: center; font: 11px/1 var(--font-mono, ui-monospace, monospace); letter-spacing: .08em; text-transform: uppercase; color: var(--color-gray-700); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .stackphoto { transition: none; } }

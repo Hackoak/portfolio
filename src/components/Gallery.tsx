@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, LazyMotion, domAnimation, m, useReducedMotion } from "motion/react";
 import type { GalleryItem } from "../lib/gallery";
 import { getGalleryLayout, setGalleryLayout, useGalleryLayout } from "../lib/galleryLayout";
+import { PhotoStacks } from "./PhotoStacks";
 
 const spring = { type: "spring", bounce: 0.2, duration: 0.4 } as const;
 
@@ -11,7 +12,7 @@ const THUMB = 48;
 /**
  * Shared image gallery used by Playground and Snaps.
  *
- * Two layouts, switched from the dock that appears beside the main one:
+ * Three layouts, switched from the dock that appears beside the main one:
  *
  * - **Wall** — a full-bleed CSS-columns masonry on a grey field. Tiles reserve
  *   their aspect ratio up front so `loading="lazy"` only fetches on-screen
@@ -19,6 +20,8 @@ const THUMB = 48;
  * - **Camera roll** — one photo at a time on a full-height stage, a counter, and
  *   a filmstrip of every frame that slides the active one to the centre. Arrow
  *   keys, wheel, and swipe all move through it; Escape returns to the wall.
+ * - **Stack** — photos in loose, tilted stacks on a dotted board; clicking one
+ *   opens it large over a blurred page.
  */
 export function Gallery({
   items,
@@ -236,7 +239,7 @@ export function Gallery({
             exit={{ opacity: 0 }}
             transition={{ duration: reduce ? 0 : 0.2, ease: "easeOut" }}
           >
-            {layout === "roll" ? roll : wall}
+            {layout === "roll" ? roll : layout === "stack" ? <PhotoStacks items={items} /> : wall}
           </m.div>
         </AnimatePresence>
       </LazyMotion>
