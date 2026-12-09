@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { site } from "../site.config";
 import { skillsShown, skillsSummary } from "../content/skills";
-import { SkillsList } from "../components/SkillsList";
+import { SkillsPalette } from "../components/SkillsPalette";
 import { Footer } from "../components/Footer";
 
 /** Every skill, grouped. */
@@ -15,8 +15,8 @@ export function SkillsPage() {
           </Link>
           <h1 className="reveal mt-7 text-[30px] font-medium leading-[1.12] tracking-[-0.025em] text-gray-1000">{site.headings.skills}</h1>
           <p className="reveal mt-3 text-[14px] leading-[1.65] text-gray-900">{skillsSummary}</p>
-          <div className="mt-8 flex flex-col gap-8">
-            <SkillsList groups={skillsShown} />
+          <div className="reveal mt-8">
+            <SkillsPalette groups={skillsShown} />
           </div>
         </div>
       </main>

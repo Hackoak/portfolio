@@ -1,0 +1,12 @@
+# Harikrishnan R
+
+> Full Stack App Developer. A curious builder of apps, backends and models.
+
+This site is a personal portfolio. Its pages:
+
+- /: introduction, projects, experience, GitHub activity, bookshelf, favourites, skills
+- /projects: shipped apps, each with its own case study page
+- /favorites: sites, products, typefaces, films and people worth your time
+- /skills: the agent skills installed and used while building
+- /experience: roles and what was built in each
+- /resume: the résumé as a page, with a PDF download

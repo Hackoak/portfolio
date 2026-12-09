@@ -13,13 +13,11 @@ const Out = () => (
 );
 
 /** Titled lists of skills: a dotted rule after the title, then a document icon, /name and a line. */
-export function SkillsList({ groups, limit }: { groups: SkillGroup[]; limit?: number }) {
-  let left = limit ?? Infinity;
+export function SkillsList({ groups, perGroup }: { groups: SkillGroup[]; perGroup?: number }) {
   return (
     <>
       {groups.map((g, gi) => {
-        const items = g.items.slice(0, Math.max(0, left));
-        left -= items.length;
+        const items = g.items.slice(0, perGroup ?? g.items.length);
         if (!items.length) return null;
         return (
           <div key={g.title} className="skillgroup" style={{ ["--i" as string]: gi }}>
@@ -29,7 +27,7 @@ export function SkillsList({ groups, limit }: { groups: SkillGroup[]; limit?: nu
                 const inner = (
                   <>
                     <Doc />
-                    <div><b>/{s.name}</b><small>{s.note}</small></div>
+                    <div><b>{s.name.includes(".") ? s.name : `/${s.name}`}</b><small>{s.note}</small></div>
                     {s.url && <Out />}
                   </>
                 );

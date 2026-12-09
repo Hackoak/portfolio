@@ -1,5 +1,5 @@
 export type Skill = {
-  /** The slash-command name, without the leading slash. */
+  /** The slash-command name, without the leading slash (a file like llms.txt keeps its own name). */
   name: string;
   /** One short line on what it does. */
   note: string;
@@ -18,7 +18,12 @@ export const skillsSummary = "The agent skills I keep installed and reach for wh
  * SKILL.md.
  */
 export const skillGroups: SkillGroup[] = [
-  { title: "Created Skills", items: [] },
+  {
+    title: "Created Skills",
+    items: import.meta.env.DEV
+      ? [{ name: "your-skill", note: "✎ A skill you wrote: add it here with a url to its SKILL.md. Hidden when published until you do." }]
+      : [],
+  },
   {
     title: "Installed Skills",
     items: [
@@ -33,6 +38,10 @@ export const skillGroups: SkillGroup[] = [
       { name: "mobile-native", note: "Make a web app feel native on a phone" },
       { name: "unslop", note: "Turn AI-looking UI into a designed one" },
     ],
+  },
+  {
+    title: "For Agents",
+    items: [{ name: "llms.txt", note: "A plain-text map of this site, at /llms.txt", url: "/llms.txt" }],
   },
 ];
 
