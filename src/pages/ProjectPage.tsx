@@ -60,7 +60,7 @@ export function ProjectPage() {
             <Prose blocks={project.blocks} />
             {import.meta.env.DEV && project.draft.length > 0 && (
               <div className="mt-10 rounded-2xl border border-dashed border-gray-alpha-500 p-5">
-                <p className="text-[12px] text-muted">Still to write. Visible only on your computer.</p>
+                <p className="text-[12px] text-muted">✎ Still to write. Visible only on your computer.</p>
                 <Prose blocks={project.draft} />
               </div>
             )}

@@ -5,6 +5,7 @@ import { posts } from "./writing";
 import { projects } from "./projects";
 import { education, awards } from "./background";
 import { stack } from "./stack";
+import { draftLife, draftNow } from "./drafts";
 import { playground, snaps } from "./galleries";
 
 /**
@@ -28,10 +29,10 @@ export const has = {
   resume: Boolean(site.resume),
   /** The readable CV needs roles behind it; it exists even without the PDF. */
   resumePage: experiences.length > 0,
-  life: Boolean(site.life?.paragraphs.length),
+  life: Boolean(site.life?.paragraphs.length) || draftLife.length > 0,
   socials: site.socials.length > 0,
   /** The section needs both halves: something to describe, and the file itself. */
-  watching: Boolean(site.nowPlaying) && Boolean(widget),
+  watching: (Boolean(site.nowPlaying) && Boolean(widget)) || Boolean(draftNow),
 } as const;
 
 /**

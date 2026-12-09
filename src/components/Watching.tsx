@@ -1,5 +1,7 @@
 import { site } from "../site.config";
 import { widget } from "../lib/assets";
+import { draftNow } from "../content/drafts";
+import { DraftNote } from "./DraftNote";
 
 /**
  * The wide image near the foot of the home page. Needs both halves to exist —
@@ -7,7 +9,17 @@ import { widget } from "../lib/assets";
  * one takes the section with it rather than leaving an alt-text ghost.
  */
 export function Watching() {
-  if (!site.nowPlaying || !widget) return null;
+  if (!site.nowPlaying || !widget) {
+    return draftNow ? (
+      <section id="watching" className="py-9">
+        <div className="col">
+          <DraftNote>
+            <p>{draftNow}</p>
+          </DraftNote>
+        </div>
+      </section>
+    ) : null;
+  }
 
   return (
     <section id="watching" className="py-9">

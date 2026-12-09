@@ -3,6 +3,8 @@
 // lists) without a full markdown pipeline. Inline **bold** / *emphasis* inside
 // any `text` is handled by renderInline (see lib/markdown).
 
+import { draftPosts } from "./drafts";
+
 export type Block =
   | { type: "lead"; text: string } // oversized opening paragraph
   | { type: "p"; text: string }
@@ -42,16 +44,15 @@ export function coverUrl(name?: string): string | undefined {
 
 /**
  * Your posts, newest first. `index` is the display number beside the title, and
- * `blocks` is the body: a lead paragraph, headings, quotes and lists, so a post
- * has some typographic rhythm instead of being a wall of <p>. Inline **bold**
- * and *emphasis* work inside any `text`.
+ * `blocks` is the body: a lead paragraph, headings, quotes and lists. Inline
+ * **bold** and *emphasis* work inside any `text`.
  *
- * This site publishes its writing on a separate subdomain, so there are no local
- * posts here — the Work row links out to the case studies and blogs instead.
- * The Writing page, its nav icon and its routes stay off until something is
- * added to this list.
+ * While this is empty, `npm run dev` shows a draft outline and the published
+ * site has no Writing page at all.
  */
-export const posts: Post[] = [];
+const published: Post[] = [];
+
+export const posts: Post[] = published.length ? published : draftPosts;
 
 export function postBySlug(slug?: string): Post | undefined {
   return posts.find((p) => p.slug === slug);

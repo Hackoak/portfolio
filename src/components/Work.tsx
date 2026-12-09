@@ -230,14 +230,22 @@ const folders: FolderEntry[] = site.workFolders.flatMap((name): FolderEntry[] =>
  * Column counts as literal classes — Tailwind scans source text, so a computed
  * `grid-cols-${n}` would never make it into the stylesheet.
  */
-const COLS = ["", "grid-cols-1", "grid-cols-2", "grid-cols-3", "grid-cols-4"];
+const COLS = [
+  "",
+  "grid-cols-1",
+  "grid-cols-2",
+  "grid-cols-3",
+  "grid-cols-2 sm:grid-cols-4",
+  "grid-cols-3",
+  "grid-cols-3",
+];
 
 /**
  * A short row is centered at the width three folders would have occupied, so a
  * lone folder is folder-sized rather than stretched across the whole measure.
  * (640px column − gaps) ÷ 3 ≈ 200px each.
  */
-const WIDTH = ["", "max-w-[200px]", "max-w-[420px]", "", ""];
+const WIDTH = ["", "max-w-[200px]", "max-w-[420px]", "", "", "", ""];
 
 export function Work() {
   if (folders.length === 0) return null;

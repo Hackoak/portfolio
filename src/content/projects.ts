@@ -27,8 +27,8 @@ export type Project = {
  */
 const prompts = (items: [string, string][]): Block[] =>
   items.flatMap(([heading, text]): Block[] => [
-    { type: "h2", text: heading },
-    { type: "p", text },
+    { type: "h2", text: `✎ ${heading}` },
+    { type: "p", text: `✎ ${text}` },
   ]);
 
 export const projects: Project[] = [

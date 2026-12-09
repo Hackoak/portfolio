@@ -52,6 +52,7 @@ export function CommandMenu() {
       go("Pages", "Home", "/"),
       ...(has.experience ? [go("Pages", site.pages.experience.title, "/experience")] : []),
       ...(has.projects ? [go("Pages", site.headings.projects, "/projects")] : []),
+      ...(has.writing ? [go("Pages", site.pages.writing.title, "/writing")] : []),
       ...(has.resumePage ? [go("Pages", site.pages.resume.title, "/resume")] : []),
       ...projects.map((p) => go("Projects", p.title, `/projects/${p.slug}`)),
       ...experiences.filter((e) => e.detailed).map((e) => go("Roles", e.company, `/experience#${e.id}`)),
