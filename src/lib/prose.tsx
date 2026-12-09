@@ -22,7 +22,8 @@ export function Prose({ blocks }: { blocks: Block[] }) {
             return (
               <h2
                 key={i}
-                className="reveal mt-11 mb-3 text-[19px] font-medium leading-[1.3] tracking-[-0.015em] text-gray-1000"
+                id={(b as { id?: string }).id}
+                className="reveal mt-11 scroll-mt-24 mb-3 text-[19px] font-medium leading-[1.3] tracking-[-0.015em] text-gray-1000"
               >
                 {renderInline(b.text)}
               </h2>

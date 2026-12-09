@@ -5,6 +5,10 @@ export type Project = {
   title: string;
   /** Short name under the app icon. */
   short: string;
+  /** The year, or a range like "2022–24". Leave out until you know it; a dash shows meanwhile. */
+  year?: string;
+  /** What kind of thing it is, shown in the Type column. */
+  kind: string;
   /** One line that says what it is for. */
   body: string;
   platforms: string[];
@@ -34,6 +38,7 @@ const prompts = (items: [string, string][]): Block[] =>
 export const projects: Project[] = [
   {
     slug: "armordef",
+    kind: "Password manager",
     title: "ArmorDef",
     short: "ArmorDef",
     body: "A password manager that keeps every account in one place, with double AES encryption.",
@@ -62,6 +67,7 @@ export const projects: Project[] = [
   },
   {
     slug: "ai-assistant",
+    kind: "AI assistant",
     title: "AI Personal Assistant",
     short: "Assistant",
     body: "An assistant for daily needs, from scheduling to home automation, built in Python.",

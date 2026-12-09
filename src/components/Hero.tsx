@@ -7,6 +7,8 @@ import { SocialIcon } from "../lib/socialIcons";
 import { DropMenu } from "./DropMenu";
 import { Rich } from "../lib/rich";
 import { Signoff } from "./Signoff";
+import { SayHey } from "./SayHey";
+import "./projects.css";
 import "./about.css";
 
 export function Hero() {
@@ -53,6 +55,9 @@ export function Hero() {
           or drop a{" "}
           {mail ? <a href={mail.href} className="dashed-link">mail</a> : <span className="text-muted">mail</span>}.
         </p>
+        <div className="fadein mb-5" style={{ ["--d" as string]: site.bio.length + 3 }}>
+          <SayHey />
+        </div>
         <div className="fadein mb-8" style={{ ["--d" as string]: site.bio.length + 3 }}>
           <Signoff />
         </div>

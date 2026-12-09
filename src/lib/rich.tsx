@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 import { stackIconPaths, type StackIconSlug } from "./stackIcons";
+import { FilmsCard, MusicCard } from "../components/Favorites";
 
 /**
  * A tiny markup for the About paragraphs, so the wording can carry the same
@@ -8,14 +9,17 @@ import { stackIconPaths, type StackIconSlug } from "./stackIcons";
  *   *text*                a phrase set in full-strength ink
  *   ~text~                struck through, a quiet aside
  *   [text](url)           a link with a dashed underline
+ *   <<films>> <<music>>   a word that opens a hover card (content/favorites.ts)
  */
-const TOKEN = /(\{\{[^}]+\}\}|\*[^*]+\*|~[^~]+~|\[[^\]]+\]\([^)]+\))/g;
+const TOKEN = /(<<[a-z]+>>|\{\{[^}]+\}\}|\*[^*]+\*|~[^~]+~|\[[^\]]+\]\([^)]+\))/g;
 
 export function Rich({ text }: { text: string }) {
   return (
     <>
       {text.split(TOKEN).map((part, i) => {
         if (!part) return null;
+        if (part === "<<films>>") return <FilmsCard key={i} />;
+        if (part === "<<music>>") return <MusicCard key={i} />;
         if (part.startsWith("{{")) {
           const [slug, label] = part.slice(2, -2).split("|");
           const path = stackIconPaths[slug as StackIconSlug];

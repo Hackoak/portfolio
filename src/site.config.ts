@@ -16,7 +16,7 @@
    you ever load the page. You shouldn't need to change them. */
 
 /** Sections of the home page, in the order they're allowed to appear. */
-export type SectionName = "work" | "focus" | "experience" | "github" | "bookshelf" | "stack" | "life" | "watching" | "socials";
+export type SectionName = "work" | "projects" | "focus" | "experience" | "github" | "bookshelf" | "favorites" | "stack" | "life" | "watching" | "socials";
 
 /** The folders that can appear in the "Work" row, in the order they're listed. */
 export type WorkFolderName = "projects" | "awards" | "education" | "playground" | "writing" | "snaps";
@@ -85,7 +85,7 @@ export type SiteConfig = {
   /** Which Work folders render, and in what order. */
   workFolders: WorkFolderName[];
   headings: Record<
-    "work" | "focus" | "experience" | "github" | "bookshelf" | "stack" | "projects" | "awards" | "education" | "life" | "socials",
+    "work" | "focus" | "experience" | "github" | "bookshelf" | "favorites" | "stack" | "projects" | "awards" | "education" | "life" | "socials",
     string
   >;
   life: { paragraphs: string[] } | null;
@@ -131,6 +131,7 @@ export const site: SiteConfig = {
     "I'm a *Full Stack App Developer*. I love {{flutter|Flutter}}, *Backends, Real-time apps* and *AI engineering*. As well as holding an MCA from Bharathiar University, India. While building chat, payments and e-commerce apps at ILapz Technologies.",
     "I build apps and backends that don't break ~(most days)~, mostly in {{dart|Dart}}, {{nodedotjs|Node.js}}, {{nestjs|NestJS}}, {{socketdotio|Socket.io}} and {{mongodb|MongoDB}}, with {{firebase|Firebase}} behind the apps. For models, I use {{python|Python}}, {{tensorflow|TensorFlow}} and {{pytorch|PyTorch}}.",
     "Lately, I've been also focused on AI engineering, servers on AWS and {{linux|Linux}}, and shipping full releases to Google Play and the App Store, version after version.",
+    "Off the clock, I watch <<films>> and listen to <<music>>.",
     "Besides, I love *Cyber security, IoT* and *Automation*, from AES encryption in ArmorDef to learning how systems get attacked so I can build ones that hold up.",
   ],
 
@@ -180,7 +181,7 @@ export const site: SiteConfig = {
    * Which sections render, and in what order. Drop a name to remove it.
    * The hero and footer are always present.
    */
-  sections: ["work", "focus", "experience", "github", "bookshelf", "stack", "life", "watching", "socials"],
+  sections: ["projects", "work", "focus", "experience", "github", "bookshelf", "favorites", "stack", "life", "watching", "socials"],
 
   /** Folders in the Work row; photo folders join once there are images. */
   workFolders: ["projects", "awards", "education", "playground", "writing", "snaps"],
@@ -192,6 +193,7 @@ export const site: SiteConfig = {
     stack: "Tools I Use",
     github: "GitHub",
     bookshelf: "Bookshelf",
+    favorites: "Favorites",
     projects: "Projects",
     awards: "Awards",
     education: "Education",
