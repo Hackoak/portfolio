@@ -2,6 +2,10 @@
 html.has-smooth-cursor, html.has-smooth-cursor * { cursor: none !important; }
 html.has-smooth-cursor :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select, [contenteditable=true]) { cursor: text !important; }
 .smooth-cursor { position: fixed; left: 0; top: 0; z-index: 2147483647; width: 32px; height: 32px; pointer-events: none; opacity: 0; will-change: transform; transition: opacity .22s ease; }
+.smooth-cursor { --cur: #111; --cur-halo: #fff; }
+[data-theme="dark"] .smooth-cursor { --cur: #fff; --cur-halo: #141414; }
+.smooth-cursor .tip { fill: var(--cur); stroke: var(--cur); }
+.smooth-cursor .halo { stroke: var(--cur-halo); }
 .smooth-cursor svg { display: block; transform-origin: 6px 5px; transition: scale .26s cubic-bezier(.3, 1.3, .5, 1); }
 .smooth-cursor.is-on { opacity: 1; }
 .smooth-cursor.is-on.is-hover { opacity: .35; }

@@ -79,10 +79,10 @@ export function SmoothCursor() {
   if (!site.effects.smoothCursor) return null;
   return (
     <div ref={el} className="smooth-cursor" aria-hidden="true">
-      {/* The source's own shape: a small white arrowhead with a soft dark halo, tip at (7, 6). */}
+      {/* The source's own shape, a small arrowhead with a soft halo, tip at (7, 6). Its colours follow the theme (see cursor.css). */}
       <svg viewBox="0 0 32 32" width="32" height="32">
-        <path d="M7 6 19.5 11.8 14.3 14 12.2 19.8Z" fill="none" stroke="#141414" strokeOpacity=".45" strokeWidth="3" strokeLinejoin="round" />
-        <path d="M7 6 19.5 11.8 14.3 14 12.2 19.8Z" fill="#fff" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" />
+        <path className="halo" d="M7 6 19.5 11.8 14.3 14 12.2 19.8Z" fill="none" strokeOpacity=".45" strokeWidth="3" strokeLinejoin="round" />
+        <path className="tip" d="M7 6 19.5 11.8 14.3 14 12.2 19.8Z" strokeWidth="1.6" strokeLinejoin="round" />
       </svg>
     </div>
   );
