@@ -154,7 +154,6 @@
 .lifeyear { position: relative; display: inline-flex; flex-direction: column; align-items: center; gap: 6px; outline: none; cursor: default; }
 .lifeyear::before { content: ""; position: absolute; inset: -27px -2px -10px; }
 .lifeyear .yr { font-family: var(--mono); font-size: 9.5px; letter-spacing: .06em; font-variant-numeric: tabular-nums; color: rgba(255,255,255,.6); transition: color .14s; }
-.lifeyear.filler { pointer-events: none; }
 .lifeyear:hover .yr, .lifeyear:focus-visible .yr { color: #fff; }
 .lifeyear:hover .lifecell, .lifeyear:focus-visible .lifecell { scale: 1.35; border-color: #fff; }
 .lifecell.lived { background: rgba(255,255,255,.75); border-color: transparent; }

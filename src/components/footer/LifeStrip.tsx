@@ -7,7 +7,7 @@ import { ordinal } from "./visits";
 /** Width of one square and its gap, in px; 8px square + 4px gap, as in footer.css. */
 const CELL = 12;
 
-type Cell = { key: string; year?: string; label: string; state: "lived" | "living" | "ahead"; goal: boolean };
+type Cell = { key: string; y?: number; year?: string; label: string; state: "lived" | "living" | "ahead"; goal: boolean };
 
 /** One square per year of life, with the milestones from site.config.strip. */
 function lifeCells(): { cells: Cell[]; label: string; caption: string } | null {
@@ -26,7 +26,7 @@ function lifeCells(): { cells: Cell[]; label: string; caption: string } | null {
     const year = born.getFullYear() + i;
     const state = i < age ? "lived" : i === age ? "living" : "ahead";
     const label = i === age ? `${ordinal(age + 1)} birthday in ${days} ${days === 1 ? "day" : "days"}` : g ? `${g.year} · ${g.label}` : state === "lived" ? `${year} · age ${i}` : `${year}`;
-    return { key: `y${i}`, label, state, goal: Boolean(g) };
+    return { key: `y${i}`, y: year, label, state, goal: Boolean(g) };
   });
   return { cells, label: `${age} years old`, caption: `Fig 0.5 · ${cfg.years} squares, one for each year.` };
 }
@@ -63,6 +63,7 @@ function yearCells(): { cells: Cell[]; label: string; caption: string } | null {
     const what = events.get(y);
     return {
       key: `y${y}`,
+      y,
       year: String(y),
       label: what ? `${y} · ${what.join(" · ")}` : y === now ? `${y} · this year` : `${y}`,
       state: y < now ? "lived" : y === now ? "living" : "ahead",
@@ -104,7 +105,12 @@ export function LifeStrip() {
 
   if (!strip) return null;
   const lineEnd = fit > 0 ? Math.ceil(strip.cells.length / fit) * fit : strip.cells.length;
-  const fillers = Math.max(0, lineEnd - strip.cells.length);
+  const lastY = strip.cells[strip.cells.length - 1]?.y;
+  /* The rest of the line carries on counting years, so every square has a caption. */
+  const cells: Cell[] = [
+    ...strip.cells,
+    ...(lastY === undefined ? [] : Array.from({ length: Math.max(0, lineEnd - strip.cells.length) }, (_, k): Cell => ({ key: `f${k}`, y: lastY + k + 1, label: String(lastY + k + 1), state: "ahead", goal: false }))),
+  ];
 
   const show = (i: number, text: string, el: HTMLElement) => {
     clearTimeout(timer.current);
@@ -131,7 +137,7 @@ export function LifeStrip() {
             </span>
           </span>
         )}
-        {strip.cells.map((c, i) => (
+        {cells.map((c, i) => (
           <span
             key={c.key}
             tabIndex={0}
@@ -143,11 +149,6 @@ export function LifeStrip() {
             onBlur={hide}
           >
             <span className={["lifecell", c.state === "lived" && "lived", c.state === "living" && "living", c.goal && "goal"].filter(Boolean).join(" ")} />
-          </span>
-        ))}
-        {Array.from({ length: fillers }, (_, k) => (
-          <span key={`f${k}`} className="lifeyear filler" aria-hidden="true">
-            <span className="lifecell" />
           </span>
         ))}
       </div>
