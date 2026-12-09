@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { site } from "../../site.config";
 import { experiences } from "../../content/experience";
+import { education, awards } from "../../content/background";
 import { ordinal } from "./visits";
 
 type Cell = { key: string; year?: string; label: string; state: "lived" | "living" | "ahead"; goal: boolean };
@@ -27,34 +28,45 @@ function lifeCells(): { cells: Cell[]; label: string; caption: string } | null {
   return { cells, label: `${age} years old`, caption: `Fig 0.5 · ${cfg.years} squares, one for each year.` };
 }
 
-/** One square per calendar year of working life, labelled with the year, with a ring where a role began. */
-function careerCells(): { cells: Cell[]; label: string; caption: string } | null {
-  const year = (s: string) => {
-    const d = new Date(`1 ${s}`);
-    return Number.isNaN(d.getTime()) ? null : d.getFullYear();
+/**
+ * One square per year, from the first thing in your story to a few years ahead.
+ * A year in which something happened (a course, a job, an award) becomes a
+ * circle, and hovering it lists what. Everything comes from the same content
+ * the rest of the site uses.
+ */
+function yearCells(): { cells: Cell[]; label: string; caption: string } | null {
+  const events = new Map<number, string[]>();
+  const add = (y: number, text: string) => {
+    if (Number.isFinite(y)) events.set(y, [...(events.get(y) ?? []), text]);
   };
-  const starts = experiences.map((e) => year(e.dates.from)).filter((n): n is number => n !== null);
-  if (!starts.length) return null;
-  const first = Math.min(...starts);
-  const now = new Date().getFullYear();
-  const byStart = new Map<number, (typeof experiences)[number]>();
-  for (const e of experiences) {
-    const y = year(e.dates.from);
-    if (y !== null && !byStart.has(y)) byStart.set(y, e);
+  const years = (s: string) => (s.match(/\d{4}/g) ?? []).map(Number);
+  for (const e of education) {
+    const [from, to] = years(e.when);
+    if (from) add(from, `began ${e.title}`);
+    if (to) add(to, `finished ${e.title}`);
   }
+  for (const a of awards) for (const y of years(a.when)) add(y, a.title);
+  for (const e of experiences) {
+    const [from] = years(e.dates.from);
+    const [to] = years(e.dates.to);
+    if (from) add(from, `joined ${e.company} as ${e.title}`);
+    if (to) add(to, `left ${e.company}`);
+  }
+  if (!events.size) return null;
+  const first = Math.min(...events.keys());
+  const now = new Date().getFullYear();
   const cells = Array.from({ length: now - first + 4 }, (_, i): Cell => {
     const y = first + i;
-    const role = byStart.get(y);
+    const what = events.get(y);
     return {
       key: `y${y}`,
       year: String(y),
-      label: role ? `${y} · started as ${role.title} at ${role.company}` : y === now ? `${y} · this year` : y > now ? `${y}` : `${y} · year ${i + 1} on the job`,
+      label: what ? `${y} · ${what.join(" · ")}` : y === now ? `${y} · this year` : `${y}`,
       state: y < now ? "lived" : y === now ? "living" : "ahead",
-      goal: Boolean(role),
+      goal: Boolean(what),
     };
   });
-  const n = now - first + 1;
-  return { cells, label: `${n} years of work`, caption: `Fig 0.5 · ${n} years at work since ${first}. One square is one year.` };
+  return { cells, label: `Years since ${first}`, caption: `Fig 0.5 · One square for every year since ${first}. A circle is a year something happened.` };
 }
 
 /**
@@ -62,7 +74,7 @@ function careerCells(): { cells: Cell[]; label: string; caption: string } | null
  * its caption out, a letter at a time.
  */
 export function LifeStrip() {
-  const strip = lifeCells() ?? careerCells();
+  const strip = lifeCells() ?? yearCells();
   const [tip, setTip] = useState<{ i: number; text: string; x: number } | null>(null);
   const [open, setOpen] = useState(false);
   const timer = useRef(0);
@@ -94,7 +106,7 @@ export function LifeStrip() {
       <p className="fig lifefig">{strip.caption}</p>
       <div ref={host} className="lifestrip" onPointerLeave={hide}>
         {tip && (
-          <span className={`lifetip${open ? " open" : ""}`} style={{ left: tip.x, width }}>
+          <span className={`lifetip${open ? " open" : ""}`} style={{ left: Math.max((width ?? 0) / 2, Math.min(tip.x, (host.current?.clientWidth ?? 9999) - (width ?? 0) / 2)), width }}>
             <span ref={words} key={tip.i} className="words" aria-label={tip.text}>
               {[...tip.text].map((ch, k) => (
                 <span key={k} className="ch" style={{ ["--k" as string]: k }} aria-hidden="true">{ch === " " ? " " : ch}</span>

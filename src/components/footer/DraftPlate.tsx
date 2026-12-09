@@ -34,7 +34,7 @@ const NOTES: [string, "h" | "p" | "gap"][] = [
   ["Fig 0.4 · The stub, sprung.", "p"],
 ];
 
-type Box = { W: number; H: number; cx: number; cy: number; w: number; h: number };
+type Box = { W: number; H: number; cx: number; cy: number; w: number; h: number; bb?: number };
 
 /**
  * The drafting overlay behind the stub: the dashed reach box, the aim cross
@@ -42,8 +42,8 @@ type Box = { W: number; H: number; cx: number; cy: number; w: number; h: number 
  * frame loop calls `paintPlate` each frame to move the markers.
  */
 export function DraftPlate({ box }: { box: Box }) {
-  const { W, H, cx, cy, w, h } = box;
-  const l = cx - w / 2 - REACH_PX, r = cx + w / 2 + REACH_PX, t = cy - h / 2 - REACH_PX, b = cy + h / 2 + REACH_PX;
+  const { W, H, cx, cy, w, h, bb } = box;
+  const l = cx - w / 2 - REACH_PX, r = cx + w / 2 + REACH_PX, t = cy - h / 2 - REACH_PX, b = Math.max(cy + h / 2 + REACH_PX, (bb ?? 0) + 24);
   const tick = (x: number, y: number, horizontal: boolean, key: string) =>
     horizontal ? <line key={key} x1={x - 5} y1={y} x2={x + 5} y2={y} /> : <line key={key} x1={x} y1={y - 5} x2={x} y2={y + 5} />;
 

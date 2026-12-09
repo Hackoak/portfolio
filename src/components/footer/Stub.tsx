@@ -41,7 +41,7 @@ export function Stub() {
   const [claimed, setClaimed] = useState(false);
   const [claims, setClaims] = useState<number | null>(null);
   const [toast, say] = useToast();
-  const [box, setBox] = useState<{ W: number; H: number; cx: number; cy: number; w: number; h: number } | null>(null);
+  const [box, setBox] = useState<{ W: number; H: number; cx: number; cy: number; w: number; h: number; bb?: number } | null>(null);
   const [motion, setMotion] = useState<"off" | "ask" | "on">("off");
 
   useEffect(() => {
@@ -192,7 +192,7 @@ export function Stub() {
     const measure = () =>
       setBox(
         mq.matches
-          ? { W: wrap.clientWidth, H: wrap.clientHeight, cx: el.offsetLeft + el.offsetWidth / 2, cy: el.offsetTop + el.offsetHeight / 2, w: el.offsetWidth, h: el.offsetHeight }
+          ? { W: wrap.clientWidth, H: wrap.clientHeight, cx: el.offsetLeft + el.offsetWidth / 2, cy: el.offsetTop + el.offsetHeight / 2, w: el.offsetWidth, h: el.offsetHeight, bb: (() => { const last = wrap.querySelector(".stubtoast")?.previousElementSibling as HTMLElement | null; return last ? last.offsetTop + last.offsetHeight : 0; })() }
           : null,
       );
     measure();

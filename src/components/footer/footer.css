@@ -89,7 +89,7 @@
 .visittop .count { min-width: 4.5ch; text-align: right; font-variant-numeric: tabular-nums; }
 
 /* The stub */
-.stubwrap { position: relative; margin: 0; padding: 104px 0 96px; justify-content: center; border-top: 1px solid rgba(255,255,255,.22); perspective: 800px; overflow: hidden; --gx: 0; --gy: 0; display: flex; flex-direction: column; align-items: center; }
+.stubwrap { position: relative; margin: 0; padding: 176px 0 80px; justify-content: center; border-top: 1px solid rgba(255,255,255,.22); perspective: 800px; overflow: hidden; --gx: 0; --gy: 0; display: flex; flex-direction: column; align-items: center; }
 .stubwrap::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(to bottom, rgba(255,255,255,.07) 0 1px, transparent 1px 4px); background-position: 0 calc(var(--gy) * -3px); }
 .stubwrap::after { content: ""; position: absolute; left: 50%; top: 50%; width: 620px; height: 620px; pointer-events: none; opacity: calc(.28 + var(--tilt, 0) * .5); translate: calc(-50% - var(--gx) * 26px) calc(-50% - var(--gy) * 26px); rotate: calc(var(--gx) * 9deg); scale: calc(1 + var(--tilt, 0) * .04); border-radius: 50%; border: 1px solid rgba(255,255,255,.5); box-shadow: 0 0 0 36px transparent, inset 0 0 0 56px transparent, 0 0 0 1px rgba(255,255,255,.2); -webkit-mask: radial-gradient(circle 190px at calc(50% + var(--gx) * 40%) calc(50% + var(--gy) * 40%), #000, rgba(0,0,0,.85) 40%, rgba(0,0,0,.3) 100%); mask: radial-gradient(circle 190px at calc(50% + var(--gx) * 40%) calc(50% + var(--gy) * 40%), #000, rgba(0,0,0,.85) 40%, rgba(0,0,0,.3) 100%); }
 .stubwrap > * { position: relative; z-index: 1; }

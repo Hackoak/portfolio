@@ -104,6 +104,37 @@ function tzPlace(): { c?: string; k?: string } {
   return { c: city || undefined };
 }
 
+/**
+ * Where this visit comes from, worked out from the connection's IP address by a
+ * lookup service (the original does the same on its own server). Nothing is
+ * asked of the visitor. Cached for a day; rounded to a degree; null if it fails.
+ */
+async function ipPlace(): Promise<{ c?: string; k?: string; la: number; lo: number } | null> {
+  try {
+    const cached = JSON.parse(localStorage.getItem("ip-place") ?? "null");
+    if (cached && Date.now() - cached.at < 864e5) return cached.p;
+  } catch {
+    /* ignore */
+  }
+  try {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 4000);
+    const res = await fetch("https://ipwho.is/?fields=success,city,country_code,latitude,longitude", { signal: ctl.signal });
+    clearTimeout(timer);
+    const j = await res.json();
+    if (!j?.success || typeof j.latitude !== "number") return null;
+    const p = { c: j.city || undefined, k: j.country_code || undefined, la: Math.round(j.latitude), lo: Math.round(j.longitude) };
+    try {
+      localStorage.setItem("ip-place", JSON.stringify({ at: Date.now(), p }));
+    } catch {
+      /* ignore */
+    }
+    return p;
+  } catch {
+    return null;
+  }
+}
+
 function localVisits(): number {
   try {
     const seen = sessionStorage.getItem("visit-counted");
@@ -187,7 +218,8 @@ function load(): Promise<VisitData> {
     }
 
     const times = localVisits();
-    const you: Visitor = { no: stored?.you?.no ?? times, ...tzPlace(), d: detectDevice(), t: Math.floor(Date.now() / 1000) };
+    const ip = await ipPlace();
+    const you: Visitor = { no: stored?.you?.no ?? times, ...(ip ?? tzPlace()), d: detectDevice(), t: Math.floor(Date.now() / 1000) };
     if (import.meta.env.DEV) return sample(you, times);
     return { you, times, places: [], last: null, now: you.t, devices: {}, recent: {}, claims: null, source: "local" };
   })();
@@ -219,28 +251,7 @@ export async function recordClaim(): Promise<number | null> {
   }
 }
 
-/**
- * Where the viewer is, for the green marker. Uses the counter's own guess when it
- * has one, then the browser's location if this site was already allowed to see it
- * (never prompts), otherwise asks once. Rounded to a degree; never sent anywhere.
- */
+/** Where the viewer is, for the green marker: the IP-derived place on their own visitor record. */
 export function useViewerSpot(you?: Visitor): { la: number; lo: number } | null {
-  const [spot, setSpot] = useState<{ la: number; lo: number } | null>(null);
-  useEffect(() => {
-    if (you?.la != null && you?.lo != null) {
-      setSpot({ la: you.la, lo: you.lo });
-      return;
-    }
-    if (!you || typeof navigator === "undefined" || !navigator.geolocation) return;
-    let alive = true;
-    navigator.geolocation.getCurrentPosition(
-      (p) => alive && setSpot({ la: Math.round(p.coords.latitude), lo: Math.round(p.coords.longitude) }),
-      () => {},
-      { maximumAge: 3_600_000, timeout: 8000 },
-    );
-    return () => {
-      alive = false;
-    };
-  }, [you?.la, you?.lo, !!you]);
-  return spot;
+  return you?.la != null && you?.lo != null ? { la: you.la, lo: you.lo } : null;
 }
