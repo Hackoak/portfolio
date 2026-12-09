@@ -3,6 +3,7 @@ import { experiences } from "../content/experience";
 import { has } from "../content";
 import { HighlightList } from "./HighlightList";
 import { bannerProps } from "../lib/banner";
+import { PixelBar } from "./PixelBar";
 
 export function Experience() {
   if (!has.experienceList) return null;
@@ -27,7 +28,8 @@ export function Experience() {
                 </span>
                 <h3>
                   <span className="text-gray-1000">{e.title}</span>
-                  <span className="text-muted"> / {e.company}</span>
+                  <span className="text-muted"> / <span className="uline">{e.company}</span></span>
+                  <PixelBar />
                   {/* Only the linked rows get the arrow, so it reads as the
                       affordance it is rather than decoration. */}
                   {e.detailed && (

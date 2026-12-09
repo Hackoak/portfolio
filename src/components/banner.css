@@ -11,3 +11,15 @@ html[data-banner-on] .contents[data-banner]:not([data-on]) > * { opacity: .4; }
 .pixelbanner-dock { position: fixed; top: 14px; left: 50%; z-index: 60; width: min(320px, 72vw); margin: 0; border-radius: 18px; pointer-events: none; opacity: 0; translate: -50% -8px; transition: opacity .18s ease, translate .22s cubic-bezier(.22,1,.36,1); }
 .pixelbanner-dock[data-show="true"] { opacity: 1; translate: -50% 0; }
 @media (prefers-reduced-motion: reduce) { .pixelbanner-dock { transition: opacity .15s; translate: -50% 0; } }
+
+/* The pixel bar beside a hovered row, and the dotted underline that travels under its name */
+.pixelbar { display: inline-block; height: .62em; margin-left: 10px; vertical-align: baseline; color: var(--color-gray-1000); }
+@keyframes pixel-underline { to { background-position-x: 3px; } }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ptable-row:hover .uline, .group:hover .uline, .ptable-row:focus-visible .uline, .group:focus-visible .uline {
+    background-image: radial-gradient(circle at 2px 1px, currentColor .65px, transparent 1px);
+    background-size: 3px 2px; background-repeat: repeat-x; background-position: left bottom; padding-bottom: 2px;
+    animation: pixel-underline .4s linear infinite;
+  }
+}
+.ptable-row > .pixelbar { align-self: center; margin: 0 12px 0 0; }
