@@ -17,6 +17,15 @@ export function setBanner(card: BannerCard | null) {
   document.dispatchEvent(new Event("banner:change"));
 }
 
+let mainOnScreen = true;
+export const setBannerOnScreen = (v: boolean) => {
+  if (v === mainOnScreen) return;
+  mainOnScreen = v;
+  subs.forEach((f) => f());
+};
+/** True when a card is showing but the main banner has scrolled out of view: time for the docked copy. */
+export const useBannerDocked = () => useSyncExternalStore((f) => (subs.add(f), () => subs.delete(f)), () => Boolean(current) && !mainOnScreen, () => false);
+
 /** Put on a row's inner wrapper: hovering or focusing it swaps the banner to this card. */
 export const bannerProps = (card: BannerCard) => ({ "data-banner": JSON.stringify(card) });
 

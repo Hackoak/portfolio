@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { site } from "../site.config";
 import { projects, screenshots, type Project } from "../content/projects";
 import { AppGlyph } from "./Phone";
+import { bannerProps, toneHex } from "../lib/banner";
 import { HighlightList } from "./HighlightList";
 import "./projects.css";
 
@@ -55,7 +56,7 @@ export function ProjectsTable() {
               key: p.slug,
               to: `/projects/${p.slug}`,
               children: (
-                <span className="contents" onMouseEnter={() => setHot(p)}>
+                <span className="contents" onMouseEnter={() => setHot(p)} {...bannerProps({ key: `project:${p.slug}`, title: p.title, sub: p.kind, color: toneHex(p.tone) })}>
                   <span className="y">{p.year ?? "—"}</span>
                   <span className="s" aria-hidden="true">/</span>
                   <span className="n">{p.title}</span>

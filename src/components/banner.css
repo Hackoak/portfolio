@@ -1,3 +1,13 @@
 .pixelbanner { position: relative; aspect-ratio: 2.7; margin-bottom: 28px; overflow: hidden; border-radius: clamp(1.4rem, 5vw, 2rem); background: #141414; box-shadow: 0 0 0 1px rgb(255 255 255 / .06), 0 10px 28px -14px rgb(0 0 0 / .45); isolation: isolate; touch-action: pan-y; }
 .pixelbanner canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; -webkit-mask-image: linear-gradient(transparent, #000 9%); mask-image: linear-gradient(transparent, #000 9%); }
 .pixelbanner::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: linear-gradient(90deg, rgb(0 0 0 / .28), transparent 7% 93%, rgb(0 0 0 / .28)); }
+
+/* While a row is hovered, the rest of its list steps back */
+.contents[data-banner] > * { transition: opacity .22s ease; }
+html[data-banner-on] .contents[data-banner]:not([data-on]) > * { opacity: .4; }
+@media (prefers-reduced-motion: reduce) { .contents[data-banner] > * { transition: none; } }
+
+/* The docked copy: pinned to the top of the screen while a card shows and the real banner is out of view */
+.pixelbanner-dock { position: fixed; top: 14px; left: 50%; z-index: 60; width: min(320px, 72vw); margin: 0; border-radius: 18px; pointer-events: none; opacity: 0; translate: -50% -8px; transition: opacity .18s ease, translate .22s cubic-bezier(.22,1,.36,1); }
+.pixelbanner-dock[data-show="true"] { opacity: 1; translate: -50% 0; }
+@media (prefers-reduced-motion: reduce) { .pixelbanner-dock { transition: opacity .15s; translate: -50% 0; } }

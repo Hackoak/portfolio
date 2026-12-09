@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { getBanner, watchBannerTargets, type BannerCard } from "../lib/banner";
+import { getBanner, setBannerOnScreen, useBannerDocked, watchBannerTargets, type BannerCard } from "../lib/banner";
 import "./banner.css";
 
 const CELL = 4; // CSS px per grid cell
@@ -127,7 +127,8 @@ type Spark = { x: number; y: number; vx: number; vy: number; life: number; col: 
  * (off screen, tab hidden, or a card fully showing) and never runs under
  * reduced motion, which gets one still frame.
  */
-export function PixelBanner() {
+export function PixelBanner({ dock = false }: { dock?: boolean }) {
+  const docked = useBannerDocked();
   const wrap = useRef<HTMLDivElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
 
@@ -153,10 +154,11 @@ export function PixelBanner() {
       const r = box.getBoundingClientRect();
       if (!r.width || !r.height) return false;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
-      pitch = CELL * dpr;
-      dot = DOT * dpr;
-      cols = Math.floor(r.width / CELL);
-      rows = Math.floor(r.height / CELL);
+      const cell = dock ? 3 : CELL;
+      pitch = cell * dpr;
+      dot = (dock ? 2 : DOT) * dpr;
+      cols = Math.floor(r.width / cell);
+      rows = Math.floor(r.height / cell);
       canvas.width = Math.round(r.width * dpr);
       canvas.height = Math.round(r.height * dpr);
       scene = buildScene(cols, rows);
@@ -167,7 +169,7 @@ export function PixelBanner() {
     const card = () => getBanner();
     const wantsMix = () => (card() ? 1 : 0);
     const settled = () => Math.abs(mix - wantsMix()) < 0.001;
-    const idle = () => (settled() && mix === 1 && !sparks.length) || reduce.matches || !visible || document.hidden;
+    const idle = () => (settled() && mix === 1 && !sparks.length) || (dock && settled() && mix === 0) || reduce.matches || !visible || document.hidden;
 
     const spark = (c: number, r: number) => {
       const pal = ["#ffd678", "#ff78aa", "#96dcff", "#ffffff", "#96ffaa", "#ff965a"];
@@ -321,6 +323,7 @@ export function PixelBanner() {
     ro.observe(box);
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
+      if (!dock) setBannerOnScreen(visible);
       if (visible) kick();
     });
     io.observe(box);
@@ -348,7 +351,7 @@ export function PixelBanner() {
     box.addEventListener("pointerdown", click);
     const vis = () => !document.hidden && kick();
     document.addEventListener("visibilitychange", vis);
-    const unwatch = watchBannerTargets();
+    const unwatch = dock ? () => {} : watchBannerTargets();
     const unsub = (() => {
       const f = () => kick();
       document.addEventListener("banner:change", f);
@@ -366,10 +369,10 @@ export function PixelBanner() {
       unwatch();
       unsub();
     };
-  }, []);
+  }, [dock]);
 
   return (
-    <div ref={wrap} className="pixelbanner reveal" aria-hidden="true">
+    <div ref={wrap} className={dock ? "pixelbanner pixelbanner-dock" : "pixelbanner reveal"} data-show={dock ? String(docked) : undefined} aria-hidden="true">
       <canvas ref={cv} />
     </div>
   );

@@ -2,6 +2,7 @@ import { site } from "../site.config";
 import { experiences } from "../content/experience";
 import { has } from "../content";
 import { HighlightList } from "./HighlightList";
+import { bannerProps } from "../lib/banner";
 
 export function Experience() {
   if (!has.experienceList) return null;
@@ -20,7 +21,7 @@ export function Experience() {
             // Roles with a section on /experience open it at their own heading.
             to: e.detailed ? `/experience#${e.id}` : undefined,
             children: (
-              <>
+              <span className="contents" {...bannerProps({ key: `role:${e.id ?? e.company}`, title: e.company, sub: e.title, color: "#3f3f46" })}>
                 <span className="w-[140px] shrink-0 whitespace-nowrap text-muted">
                   {e.dates.from} – {e.dates.to}
                 </span>
@@ -52,7 +53,7 @@ export function Experience() {
                     </div>
                   </div>
                 )}
-              </>
+              </span>
             ),
           }))}
         />
