@@ -11,6 +11,8 @@ import { ProjectsTable } from "../components/ProjectsTable";
 import { FavoritesSection } from "../components/FavoritesSection";
 import { SkillsSection } from "../components/SkillsSection";
 import { PixelBanner } from "../components/PixelBanner";
+import { HandNote } from "../components/HandNote";
+import { notes } from "../content/notes";
 import { Bookshelf } from "../components/Bookshelf";
 import { Experience } from "../components/Experience";
 import { MyLife } from "../components/MyLife";
@@ -56,6 +58,7 @@ export function Home() {
         {shown.map((name) => (
           <Fragment key={name}>
             {SECTIONS[name].rule && <Divider />}
+            <HandNote note={notes[name]} />
             {SECTIONS[name].node}
           </Fragment>
         ))}

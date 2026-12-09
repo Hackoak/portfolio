@@ -98,6 +98,8 @@ export type SiteConfig = {
     pixelBar: boolean;
     /** The trailing arrow that replaces the system cursor with a mouse. Touch screens and reduced motion keep the normal cursor either way. */
     smoothCursor: boolean;
+    /** The handwritten notes with hand-drawn arrows in the margins beside each home section (wide screens only). */
+    handNotes: boolean;
   };
   pages: {
     experience: { title: string; dek?: string };
@@ -216,9 +218,10 @@ export const site: SiteConfig = {
   nowPlaying: null,
 
   effects: {
-    topBanner: true,
+    topBanner: false,
     pixelBar: true,
     smoothCursor: true,
+    handNotes: true,
   },
 
   /* ── Sub-pages ─────────────────────────────────────────────────────────── */
