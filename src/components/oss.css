@@ -1,0 +1,11 @@
+.osstable { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.osstable th { padding: 8px 0; text-align: left; font-size: 11px; font-weight: 500; line-height: 1.4; color: var(--color-gray-700); border-bottom: 1px solid var(--color-gray-alpha-300); }
+.osstable .num { width: 4.75rem; text-align: right; white-space: nowrap; }
+.osstable td { border-bottom: 1px solid var(--color-gray-alpha-200); }
+.osstable td.repo a { display: flex; align-items: center; gap: 6px; padding: 9px 8px 9px 0; font-size: 14px; font-weight: 500; line-height: 1.45; color: var(--color-gray-1000); overflow-wrap: anywhere; }
+.osstable .owner { color: var(--color-gray-700); font-weight: 400; }
+.osstable td.repo svg { flex: none; width: 12px; height: 12px; color: var(--color-gray-700); opacity: 0; transition: opacity .15s; }
+.osstable td.repo a:is(:hover, :focus-visible) svg { opacity: 1; }
+.osstable .repo-label { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .2s ease-out; }
+.osstable td.repo a:is(:hover, :focus-visible) .repo-label { background-size: 100% 1px; }
+.osstable td.num { font: 12px/1.4 var(--font-mono, ui-monospace, monospace); font-variant-numeric: tabular-nums; color: var(--color-gray-800); }

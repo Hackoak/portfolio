@@ -12,6 +12,7 @@ import { FavoritesSection } from "../components/FavoritesSection";
 import { SkillsSection } from "../components/SkillsSection";
 import { PixelBanner } from "../components/PixelBanner";
 import { HandNote } from "../components/HandNote";
+import { OpenSource } from "../components/OpenSource";
 import { notes } from "../content/notes";
 import { Bookshelf } from "../components/Bookshelf";
 import { Experience } from "../components/Experience";
@@ -30,10 +31,12 @@ import { Footer } from "../components/Footer";
  * about rhythm rather than a preference, which is why it lives here and not in
  * the config — and it holds for whichever sections you keep.
  */
-const SECTIONS: Record<SectionName, { node: ReactNode; rule: boolean }> = {
+const SECTIONS: Record<SectionName, { node: ReactNode; rule: boolean; self?: boolean }> = {
   projects: { node: <ProjectsTable />, rule: true },
   favorites: { node: <FavoritesSection />, rule: true },
   skills: { node: <SkillsSection />, rule: true },
+  /* Reads live data, so it draws its own rule and note, and only when there is something to show. */
+  oss: { node: <OpenSource />, rule: false, self: true },
   work: { node: <Work />, rule: true },
   focus: { node: <Focus />, rule: true },
   experience: { node: <Experience />, rule: true },
@@ -58,7 +61,7 @@ export function Home() {
         {shown.map((name) => (
           <Fragment key={name}>
             {SECTIONS[name].rule && <Divider />}
-            <HandNote note={notes[name]} />
+            {!SECTIONS[name].self && <HandNote note={notes[name]} />}
             {SECTIONS[name].node}
           </Fragment>
         ))}

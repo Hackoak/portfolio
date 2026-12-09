@@ -62,6 +62,7 @@ export const sectionHasContent = {
   projects: has.projects,
   favorites: has.favorites,
   skills: has.skills,
+  oss: Boolean(githubUser),
   focus: capabilities.length > 0,
   experience: has.experienceList,
   github: Boolean(githubUser) || import.meta.env.DEV,
