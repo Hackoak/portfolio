@@ -39,7 +39,7 @@ type From = { x: number; y: number; w: number; h: number };
  * of where it sat. Click anywhere, or press Escape, to close; the arrow keys
  * move to the neighbouring photo.
  */
-export function PhotoStacks({ items }: { items: GalleryItem[] }) {
+export function PhotoStacks({ items, embedded = false }: { items: GalleryItem[]; embedded?: boolean }) {
   const reduce = useReducedMotion();
   const groups = useMemo(() => chunk(items), [items]);
   const [open, setOpen] = useState<number | null>(null);
@@ -87,7 +87,7 @@ export function PhotoStacks({ items }: { items: GalleryItem[] }) {
   let index = -1;
   return (
     <LazyMotion features={domAnimation} strict>
-      <div className="stackpage">
+      <div className={embedded ? "stackpage stackpage--embedded" : "stackpage"}>
         <div className="stackboard">
           {groups.map((g, gi) => (
             <div key={g[0].id} className="stackgroup" aria-label={`Stack ${gi + 1}`}>

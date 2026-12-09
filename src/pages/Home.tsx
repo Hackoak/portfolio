@@ -16,6 +16,7 @@ import { OpenSource } from "../components/OpenSource";
 import { Contact } from "../components/Contact";
 import { Approach } from "../components/Approach";
 import { OnRotation } from "../components/OnRotation";
+import { PhotosSection } from "../components/PhotosSection";
 import { PersonalProjects } from "../components/PersonalProjects";
 import { QuoteGlobe } from "../components/QuoteGlobe";
 import { notes } from "../content/notes";
@@ -44,6 +45,7 @@ const SECTIONS: Record<SectionName, { node: ReactNode; rule: boolean; self?: boo
   oss: { node: <OpenSource />, rule: false, self: true },
   approach: { node: <Approach />, rule: true },
   rotation: { node: <OnRotation />, rule: true },
+  photos: { node: <PhotosSection />, rule: true },
   personal: { node: <PersonalProjects />, rule: false, self: true },
   work: { node: <Work />, rule: true },
   focus: { node: <Focus />, rule: true },
