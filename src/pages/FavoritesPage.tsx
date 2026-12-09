@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { site } from "../site.config";
 import { favorites, favoriteKinds, favoritesSummary, type FavKind } from "../content/favorites";
@@ -13,6 +13,10 @@ const sorts: Sort[] = ["Latest", "Oldest", "A–Z"];
 
 /** Every favourite: search, filter by kind, sort. */
 export function FavoritesPage() {
+  useEffect(() => {
+    document.documentElement.classList.add("fav-page");
+    return () => document.documentElement.classList.remove("fav-page");
+  }, []);
   const [q, setQ] = useState("");
   const [kind, setKind] = useState<FavKind | "All">("All");
   const [sort, setSort] = useState<Sort>("Latest");
