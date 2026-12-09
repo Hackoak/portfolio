@@ -10,13 +10,13 @@ const ready = () => document.documentElement.setAttribute("data-ready", "");
 /**
  * The curtain before the page: a small battery character that plugs in and
  * charges to full while the page settles, then the whole panel slides up and
- * away. Plays on every page load (not on in-site navigation), and not at all for
+ * away. Plays only when the home page itself is what loads (not on sub-pages such as /favorites, nor on in-site navigation), and not at all for
  * people who've asked for reduced motion. The drawing is a plain SVG driven by
  * one number, so there is no image to download first.
  */
 export function Preloader() {
   const [state, setState] = useState<"on" | "leaving" | "gone">(() =>
-    (typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches) ? "gone" : "on",
+    (typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches) || location.pathname !== "/" ? "gone" : "on",
   );
   const battery = useRef<SVGRectElement>(null);
   const pct = useRef<SVGTextElement>(null);
