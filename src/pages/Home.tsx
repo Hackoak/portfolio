@@ -9,6 +9,7 @@ import { Tools } from "../components/Tools";
 import { GithubActivity } from "../components/GithubActivity";
 import { ProjectsTable } from "../components/ProjectsTable";
 import { FavoritesSection } from "../components/FavoritesSection";
+import { SkillsSection } from "../components/SkillsSection";
 import { Bookshelf } from "../components/Bookshelf";
 import { Experience } from "../components/Experience";
 import { MyLife } from "../components/MyLife";
@@ -29,6 +30,7 @@ import { Footer } from "../components/Footer";
 const SECTIONS: Record<SectionName, { node: ReactNode; rule: boolean }> = {
   projects: { node: <ProjectsTable />, rule: true },
   favorites: { node: <FavoritesSection />, rule: true },
+  skills: { node: <SkillsSection />, rule: true },
   work: { node: <Work />, rule: true },
   focus: { node: <Focus />, rule: true },
   experience: { node: <Experience />, rule: true },

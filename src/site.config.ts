@@ -16,7 +16,7 @@
    you ever load the page. You shouldn't need to change them. */
 
 /** Sections of the home page, in the order they're allowed to appear. */
-export type SectionName = "work" | "projects" | "focus" | "experience" | "github" | "bookshelf" | "favorites" | "stack" | "life" | "watching" | "socials";
+export type SectionName = "work" | "projects" | "focus" | "experience" | "github" | "bookshelf" | "favorites" | "skills" | "stack" | "life" | "watching" | "socials";
 
 /** The folders that can appear in the "Work" row, in the order they're listed. */
 export type WorkFolderName = "projects" | "awards" | "education" | "playground" | "writing" | "snaps";
@@ -85,7 +85,7 @@ export type SiteConfig = {
   /** Which Work folders render, and in what order. */
   workFolders: WorkFolderName[];
   headings: Record<
-    "work" | "focus" | "experience" | "github" | "bookshelf" | "favorites" | "stack" | "projects" | "awards" | "education" | "life" | "socials",
+    "work" | "focus" | "experience" | "github" | "bookshelf" | "favorites" | "skills" | "stack" | "projects" | "awards" | "education" | "life" | "socials",
     string
   >;
   life: { paragraphs: string[] } | null;
@@ -181,7 +181,7 @@ export const site: SiteConfig = {
    * Which sections render, and in what order. Drop a name to remove it.
    * The hero and footer are always present.
    */
-  sections: ["projects", "work", "focus", "experience", "github", "bookshelf", "favorites", "stack", "life", "watching", "socials"],
+  sections: ["projects", "work", "focus", "experience", "github", "bookshelf", "favorites", "skills", "stack", "life", "watching", "socials"],
 
   /** Folders in the Work row; photo folders join once there are images. */
   workFolders: ["projects", "awards", "education", "playground", "writing", "snaps"],
@@ -194,6 +194,7 @@ export const site: SiteConfig = {
     github: "GitHub",
     bookshelf: "Bookshelf",
     favorites: "Favorites",
+    skills: "Skills",
     projects: "Projects",
     awards: "Awards",
     education: "Education",

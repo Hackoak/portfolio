@@ -9,6 +9,7 @@ import { draftLife, draftNow, draftSocials } from "./drafts";
 import { playground, snaps } from "./galleries";
 import { books } from "./books";
 import { favorites } from "./favorites";
+import { skillCount } from "./skills";
 
 /**
  * What this site actually has to show.
@@ -37,6 +38,7 @@ export const has = {
   writing: posts.length > 0,
   projects: projects.length > 0,
   favorites: favorites.length > 0,
+  skills: skillCount > 0,
   /** /experience earns its page once there's something on it beyond the home list. */
   experience: capabilities.length > 0 || stack.length > 0 || experiences.some((e) => e.detailed),
   /** The home page list — a role with no detail page still belongs on it. */
@@ -59,6 +61,7 @@ export const sectionHasContent = {
   work: has.projects || education.length > 0 || awards.length > 0 || has.playground || has.writing || has.snaps,
   projects: has.projects,
   favorites: has.favorites,
+  skills: has.skills,
   focus: capabilities.length > 0,
   experience: has.experienceList,
   github: Boolean(githubUser) || import.meta.env.DEV,
@@ -73,6 +76,7 @@ export const sectionHasContent = {
 export const routeEnabled: Record<string, boolean> = {
   "/experience": has.experience,
   "/favorites": has.favorites,
+  "/skills": has.skills,
   "/projects": has.projects,
   "/playground": has.playground,
   "/snaps": has.snaps,

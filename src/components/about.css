@@ -13,18 +13,15 @@
 /* GitHub bars */
 .ghbars { display: flex; align-items: center; gap: 3px; min-height: 20px; }
 .ghslot { position: relative; flex: 1; height: 20px; display: flex; align-items: center; }
-.ghfill { width: 100%; height: 20px; border-radius: 3px; background: #e5e5e5; transition: height 100ms ease; }
+.ghfill { width: 100%; height: 20px; border-radius: 3px; background: #e5e5e5; }
 [data-theme="dark"] .ghfill { background: #262626; }
-.ghfill[data-level="1"] { background: #bbf7d0; } .ghfill[data-level="2"] { background: #4ade80; }
-.ghfill[data-level="3"] { background: #22c55e; } .ghfill[data-level="4"] { background: #16a34a; }
+.ghfill[data-level="1"] { background: #86efac; } .ghfill[data-level="2"] { background: #22c55e; }
+.ghfill[data-level="3"] { background: #16a34a; } .ghfill[data-level="4"] { background: #166534; }
 [data-theme="dark"] .ghfill[data-level="1"] { background: #14532d; } [data-theme="dark"] .ghfill[data-level="2"] { background: #15803d; }
-[data-theme="dark"] .ghfill[data-level="3"] { background: #16a34a; } [data-theme="dark"] .ghfill[data-level="4"] { background: #22c55e; }
-.ghslot.hot .ghfill { height: 12px; transition: height 150ms cubic-bezier(.215,.61,.355,1); }
-.ghslot.near .ghfill { height: 16px; transition: height 150ms cubic-bezier(.215,.61,.355,1); }
-.ghtip { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%) translateY(4px); z-index: 50; pointer-events: none; opacity: 0; background: #171717; color: #fff; font-size: 11px; line-height: 1.35; border-radius: 6px; padding: 5px 9px; white-space: nowrap; box-shadow: 0 10px 24px -8px rgba(0,0,0,.35); transition: opacity 100ms ease, transform 100ms ease; }
+[data-theme="dark"] .ghfill[data-level="3"] { background: #22c55e; } [data-theme="dark"] .ghfill[data-level="4"] { background: #4ade80; }
+.ghtip { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%) translateY(4px); z-index: 50; pointer-events: none; opacity: 0; background: #171717; color: #fff; font-size: 12px; line-height: 16px; border-radius: 6px; padding: 6px 10px; white-space: nowrap; box-shadow: 0 10px 15px -3px rgb(0 0 0 / .1), 0 4px 6px -4px rgb(0 0 0 / .1); }
 [data-theme="dark"] .ghtip { background: #27272a; border: 1px solid #3f3f46; }
-.ghtip small { display: block; font-size: 11px; color: #a3a3a3; }
-.ghslot.hot .ghtip { opacity: 1; transform: translateX(-50%) translateY(0); transition: opacity 150ms cubic-bezier(.215,.61,.355,1), transform 150ms cubic-bezier(.215,.61,.355,1); }
+.ghtip small { display: block; font-size: 12px; color: #d4d4d4; }
 @media (max-width: 640px) { .ghbars { gap: 2px; } .ghfill { border-radius: 2px; } }
 
 /* Bookshelf */

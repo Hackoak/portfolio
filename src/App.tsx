@@ -18,6 +18,7 @@ import { Resume } from "./pages/Resume";
 import { Projects } from "./pages/Projects";
 import { ProjectPage } from "./pages/ProjectPage";
 import { FavoritesPage } from "./pages/FavoritesPage";
+import { SkillsPage } from "./pages/SkillsPage";
 
 export function App() {
   const { pathname, hash } = useLocation();
@@ -57,6 +58,7 @@ export function App() {
             </>
           )}
           {has.favorites && <Route path="/favorites" element={<FavoritesPage />} />}
+          {has.skills && <Route path="/skills" element={<SkillsPage />} />}
           {has.playground && <Route path="/playground" element={<Playground />} />}
           {has.snaps && <Route path="/snaps" element={<Snaps />} />}
           {has.writing && (
