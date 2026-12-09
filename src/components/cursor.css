@@ -1,0 +1,11 @@
+/* The system cursor is hidden only once the drawn one has started following the mouse. */
+html.has-smooth-cursor, html.has-smooth-cursor * { cursor: none !important; }
+html.has-smooth-cursor :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select, [contenteditable=true]) { cursor: text !important; }
+.smooth-cursor { --cur-fill: #111; --cur-edge: #fff; position: fixed; left: 0; top: 0; z-index: 2147483647; width: 32px; height: 32px; pointer-events: none; opacity: 0; will-change: transform; transition: opacity .22s; }
+[data-theme="dark"] .smooth-cursor { --cur-fill: #f4f4f0; --cur-edge: #111; }
+.smooth-cursor svg { display: block; fill: var(--cur-fill); stroke: var(--cur-edge); transform-origin: 6px 5px; transition: scale .26s cubic-bezier(.3, 1.3, .5, 1); filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / .25)); }
+.smooth-cursor.is-on { opacity: 1; }
+.smooth-cursor.is-on.is-hover { opacity: .35; }
+.smooth-cursor.is-hover svg { scale: .6; }
+.smooth-cursor.is-down svg { scale: .88; transition-duration: .12s; }
+.smooth-cursor.is-down.is-hover svg { scale: .5; }
