@@ -1,57 +1,134 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { projects } from "../content/projects";
+import type { Block } from "../content/writing";
 import { Phone, Screens } from "../components/Phone";
-import { Prose } from "../lib/prose";
-import { Footer } from "../components/Footer";
-import { getThemeChoice, setThemeChoice } from "../lib/theme";
-import "../components/projects.css";
+import { renderInline } from "../lib/markdown";
+import { getThemeChoice, setThemeChoice, type ThemeChoice } from "../lib/theme";
+import { useReadAlong } from "../hooks/useReadAlong";
+import "../components/casepage.css";
 
-const quiet = "transition-opacity duration-150 ease-geist hover:opacity-60";
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-const plain = (s: string) => s.replace(/\*\*|\*|`|\[([^\]]+)\]\([^)]*\)/g, "$1");
+const plain = (s: string) => s.replace(/\*\*|\*|`/g, "");
+const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+
+const Play = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 4.1c0-.78.85-1.26 1.52-.86l6.17 3.9c.62.39.62 1.3 0 1.7l-6.17 3.9C5.85 13.15 5 12.67 5 11.9V4.1Z" /></svg>
+);
+const Pause = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="4.5" y="3.5" width="2.5" height="9" rx=".8" /><rect x="9" y="3.5" width="2.5" height="9" rx=".8" /></svg>
+);
+
+/** The back link: a chevron that turns into a little house with a smoking chimney on hover. */
+function BackLink({ mobile }: { mobile?: boolean }) {
+  const [on, setOn] = useState(false);
+  return (
+    <Link to="/" className={`cs-back${mobile ? " cs-back-m" : ""}`} onPointerEnter={() => setOn(true)} onPointerLeave={() => setOn(false)} onFocus={() => setOn(true)} onBlur={() => setOn(false)}>
+      <svg className="hm" data-active={on} width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path className="wall" pathLength="1" d="M4.5 7V12.5H8" />
+        <path className="wall" pathLength="1" d="M11.5 7V12.5H8" />
+        <g fill="currentColor" stroke="none">{[0.9, 0.75, 1, 0.8].map((r, i) => <circle key={i} className="puff" cx="10.5" cy="3.4" r={r} />)}</g>
+        <path className="chimney" d="M10.5 6V3.6" />
+        <path className="roof" d="M9.5 4L5.5 8L9.5 12" />
+      </svg>
+      <span>Back to home</span>
+    </Link>
+  );
+}
+
+/** Light and dark as two slots with a sliding thumb. */
+function ThemeSwitch() {
+  const [t, setT] = useState<ThemeChoice>(getThemeChoice);
+  const flip = () => {
+    const to = t === "dark" ? "light" : "dark";
+    setThemeChoice(to);
+    setT(to);
+  };
+  return (
+    <button type="button" className="cs-switch" onClick={flip} role="switch" aria-checked={t === "dark"} aria-label="Dark mode">
+      <span className="ind" />
+      <span className="slot" data-on={t === "light" || undefined}>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><circle cx="8" cy="8" r="2.75" /><path d="M8 1.5v1.4M8 13.1v1.4M1.5 8h1.4M13.1 8h1.4M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1" /></svg>
+      </span>
+      <span className="slot" data-on={t === "dark" || undefined}>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M13 9.6A5.5 5.5 0 0 1 6.4 3 5.5 5.5 0 1 0 13 9.6Z" /></svg>
+      </span>
+    </button>
+  );
+}
+
+function renderBlock(b: Block, i: number, id?: string) {
+  switch (b.type) {
+    case "lead":
+    case "p":
+      return <p key={i} data-read className="cs-text">{renderInline(b.text)}</p>;
+    case "h2":
+      return <h2 key={i} id={id} data-read className="cs-text">{renderInline(b.text)}</h2>;
+    case "quote":
+      return (
+        <blockquote key={i} data-read className="cs-text">
+          {renderInline(b.text)}
+          {b.cite && <cite>— {b.cite}</cite>}
+        </blockquote>
+      );
+    case "ul":
+      return <ul key={i} className="cs-text">{b.items.map((it, j) => <li key={j} data-read>{renderInline(it)}</li>)}</ul>;
+    case "ol":
+      return <ol key={i} className="cs-text">{b.items.map((it, j) => <li key={j} data-read>{renderInline(it)}</li>)}</ol>;
+    default:
+      return null;
+  }
+}
 
 /**
- * One project as a case study: a quiet back link, date, centred title and
- * subtitle, a Listen / Share / theme bar, the work shown wide, then the story
- * with a table of contents that follows you down the margin.
+ * One project, laid out like the reference's case study: back link and section
+ * rail on the left, a centred header with Listen / Share / theme, the work shown
+ * wide, then the story. Listening reads it aloud and follows along.
  */
 export function ProjectPage() {
   const { slug } = useParams();
   const index = projects.findIndex((p) => p.slug === slug);
   const project = projects[index];
 
-  const [speaking, setSpeaking] = useState(false);
+  const prose = useRef<HTMLDivElement>(null);
+  const inline = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
-  const [dark, setDark] = useState(() => getThemeChoice() === "dark");
   const [active, setActive] = useState("");
+  const [inView, setInView] = useState(true);
+  const read = useReadAlong(prose);
+
+  // This page has its own paper colour; give it to the whole document while it's open.
+  useEffect(() => {
+    document.documentElement.classList.add("case-page");
+    return () => document.documentElement.classList.remove("case-page");
+  }, []);
 
   const sections = useMemo(
-    () => (project ? project.blocks.filter((b) => b.type === "h2").map((b) => ({ id: slugify(plain(b.text)), text: plain(b.text) })) : []),
+    () => (project ? project.blocks.filter((b): b is Extract<Block, { type: "h2" }> => b.type === "h2").map((b) => ({ id: slugify(plain(b.text)), text: plain(b.text) })) : []),
     [project],
   );
-  const text = useMemo(
-    () =>
-      project
-        ? [project.title, project.body, ...project.blocks.map((b) => ("text" in b ? plain(b.text) : "items" in b ? b.items.map(plain).join(". ") : ""))]
-            .filter(Boolean)
-            .join(". ")
-        : "",
+  const chars = useMemo(
+    () => (project ? project.blocks.reduce((n, b) => n + ("text" in b ? b.text.length : b.items.join(" ").length), 0) : 0),
     [project],
   );
-  const minutes = Math.max(1, Math.round(text.split(/\s+/).length / 200));
-  const canSpeak = typeof window !== "undefined" && "speechSynthesis" in window;
 
-  useEffect(() => () => void (canSpeak && window.speechSynthesis.cancel()), [canSpeak, slug]);
+  useEffect(() => {
+    const el = inline.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { rootMargin: "-40px 0px -40px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [slug]);
 
-  // The heading nearest the top of the screen is the one the rail marks.
   useEffect(() => {
     if (!sections.length) return;
-    const hs = sections.map((s) => document.getElementById(s.id)).filter(Boolean) as HTMLElement[];
     const onScroll = () => {
       let cur = "";
-      for (const h of hs) if (h.getBoundingClientRect().top < window.innerHeight * 0.35) cur = h.id;
-      setActive(cur);
+      for (const s of sections) {
+        const h = document.getElementById(s.id);
+        if (h && h.getBoundingClientRect().top < window.innerHeight * 0.35) cur = s.id;
+      }
+      setActive(cur || sections[0].id);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -61,23 +138,10 @@ export function ProjectPage() {
   if (!project) return <Navigate to="/" replace />;
   const next = projects.length > 1 ? projects[(index + 1) % projects.length] : undefined;
 
-  const listen = () => {
-    if (!canSpeak) return;
-    const s = window.speechSynthesis;
-    if (speaking) {
-      s.cancel();
-      setSpeaking(false);
-      return;
-    }
-    const u = new SpeechSynthesisUtterance(text);
-    u.onend = u.onerror = () => setSpeaking(false);
-    s.speak(u);
-    setSpeaking(true);
-  };
   const share = async () => {
     const url = window.location.href;
     try {
-      if (navigator.share) await navigator.share({ title: project.title, url });
+      if (navigator.share && matchMedia("(pointer: coarse)").matches) await navigator.share({ title: project.title, url });
       else {
         await navigator.clipboard.writeText(url);
         setCopied(true);
@@ -87,97 +151,130 @@ export function ProjectPage() {
       /* dismissed */
     }
   };
-  const flip = () => {
-    const to = dark ? "light" : "dark";
-    setThemeChoice(to);
-    setDark(to === "dark");
-  };
 
+  const playing = read.state === "playing";
+  const label = playing ? "Pause" : read.state === "paused" ? "Resume" : "Listen";
+  const time = read.state === "idle" ? `${read.estimate(chars)} min` : `${mmss(read.left)} left`;
+  const C = 2 * Math.PI * 17;
   let h2 = -1;
+
   return (
-    <>
-      <main id="main" className="pb-20 pt-24 sm:pt-20">
-        <div className="col">
-          <Link to="/" className={`reveal inline-flex items-center gap-1.5 text-[13px] text-muted ${quiet}`}>
-            <span aria-hidden>←</span> Back to home
-          </Link>
-
-          <header className="mt-10 text-center">
-            <p className="reveal text-[13px] text-muted">{[project.year, project.kind].filter(Boolean).join(" · ")}</p>
-            <h1 className="reveal mt-3 break-words text-[34px] font-medium leading-[1.1] tracking-[-0.03em] text-gray-1000 sm:text-[40px]">
-              {project.title}
-            </h1>
-            <p className="reveal mx-auto mt-4 max-w-[34rem] text-[16px] leading-[1.55] text-muted">{project.body}</p>
-
-            <div className="reveal mt-6 inline-flex items-center gap-1 rounded-full border border-gray-alpha-300 p-1 text-[13px] text-gray-1000">
-              {canSpeak && (
-                <button type="button" onClick={listen} aria-pressed={speaking} className="rounded-full px-3 py-1 transition-colors hover:bg-gray-alpha-200">
-                  {speaking ? "■ Stop" : `▶ Listen · ${minutes} min`}
-                </button>
-              )}
-              <button type="button" onClick={share} className="rounded-full px-3 py-1 transition-colors hover:bg-gray-alpha-200">
-                {copied ? "Link copied" : "Share"}
-              </button>
-              <button type="button" onClick={flip} aria-label="Switch theme" className="rounded-full px-3 py-1 transition-colors hover:bg-gray-alpha-200">
-                {dark ? "☀" : "☾"}
-              </button>
-            </div>
-
-            {project.links?.length ? (
-              <div className="reveal mt-5 flex flex-wrap justify-center gap-[22px] text-[14px] text-gray-1000">
-                {project.links.map((l) => (
-                  <a key={l.href} href={l.href} target="_blank" rel="noopener" className={quiet}>
-                    {l.label} <span aria-hidden>↗</span>
+    <div className="case">
+      <div className="case-fade" data-side="top" aria-hidden="true" />
+      <div className="case-fade" data-side="bottom" aria-hidden="true" />
+      <main id="main" className="cs-frame">
+        <aside className="cs-left" aria-label="Section navigation">
+          <div className="cs-left-inner">
+            <BackLink />
+            {sections.length > 1 && (
+              <nav className="cs-toc" aria-label="Page sections">
+                {sections.map((s) => (
+                  <a
+                    key={s.id}
+                    href={`#${s.id}`}
+                    data-on={active === s.id}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      document.getElementById(s.id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    }}
+                  >
+                    <span className="rule" aria-hidden="true" />
+                    <span className="lab">{s.text}</span>
                   </a>
                 ))}
+              </nav>
+            )}
+          </div>
+        </aside>
+
+        <section className="cs-col">
+          <BackLink mobile />
+          <header className="cs-head">
+            <div className="cs-titles">
+              <p className="cs-date">{[project.year, project.kind].filter(Boolean).join(" · ")}</p>
+              <h1 className="cs-title">{project.title}</h1>
+              <p className="cs-sub">{project.body}</p>
+            </div>
+            <div className="cs-meta">
+              <div ref={inline} className="cs-inline">
+                {read.supported && (
+                  <button type="button" className="cs-listen" data-playing={playing || undefined} aria-label="Listen to article" onClick={read.toggle}>
+                    <span className="i">{playing ? <Pause /> : <Play />}</span>
+                    <span>{label}</span>
+                    <span className="t" aria-hidden="true">{time}</span>
+                  </button>
+                )}
+                {read.state !== "idle" && (
+                  <button type="button" className="cs-rate" onClick={read.cycleRate} aria-label="Playback speed">{read.rate}×</button>
+                )}
               </div>
-            ) : null}
+              <div className="cs-actions">
+                <button type="button" className="cs-share" data-copied={copied || undefined} aria-live="polite" onClick={share}>
+                  <span className="i">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6.75 9.25L9.25 6.75" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /><path d="M10.5 9.5L12 8C13.1 6.9 13.1 5.1 12 4C10.9 2.9 9.1 2.9 8 4L6.5 5.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /><path d="M5.5 6.5L4 8C2.9 9.1 2.9 10.9 4 12C5.1 13.1 6.9 13.1 8 12L9.5 10.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
+                  </span>
+                  <span>{copied ? "Copied" : "Share"}</span>
+                </button>
+                <ThemeSwitch />
+              </div>
+            </div>
           </header>
 
-          <figure className="reveal mt-10">
-            <div className={`rounded-3xl px-6 py-10 ${project.tone}`}>
-              <Phone>
-                <div className="absolute inset-0">
-                  <Screens project={project} />
+          <div className="cs-body">
+            <div ref={prose} className="cs-prose" style={{ position: "relative" }}>
+              <figure className="cs-figure">
+                <div className="cs-media">
+                  <Phone>
+                    <div className="absolute inset-0">
+                      <Screens project={project} />
+                    </div>
+                  </Phone>
                 </div>
-              </Phone>
+                <figcaption>{[...project.platforms, ...project.tags].join(" · ")}</figcaption>
+              </figure>
+              {project.links?.length ? (
+                <p className="cs-text">
+                  {project.links.map((l, i) => (
+                    <span key={l.href}>
+                      {i > 0 && " · "}
+                      <a href={l.href} target="_blank" rel="noopener">{l.label} ↗</a>
+                    </span>
+                  ))}
+                </p>
+              ) : null}
+              {project.blocks.map((b, i) => renderBlock(b, i, b.type === "h2" ? sections[++h2]?.id : undefined))}
             </div>
-            <figcaption className="mt-3 text-center text-[13px] text-muted">{[...project.platforms, ...project.tags].join(" · ")}</figcaption>
-          </figure>
-
-          {sections.length > 1 && (
-            <nav aria-label="On this page" className="toc">
-              {sections.map((s) => (
-                <a key={s.id} href={`#${s.id}`} data-on={active === s.id} onClick={(e) => { e.preventDefault(); document.getElementById(s.id)?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
-                  {s.text}
-                </a>
-              ))}
-            </nav>
-          )}
-
-          <article className="mt-10">
-            <Prose
-              blocks={project.blocks.map((b) => (b.type === "h2" ? { ...b, id: sections[++h2]?.id } : b)) as typeof project.blocks}
-            />
             {import.meta.env.DEV && project.draft.length > 0 && (
-              <div className="mt-10 rounded-2xl border border-dashed border-gray-alpha-500 p-5">
-                <p className="text-[12px] text-muted">✎ Still to write. Visible only on your computer.</p>
-                <Prose blocks={project.draft} />
+              <div className="cs-text draft">
+                <p style={{ color: "var(--muted)" }}>✎ Still to write. Visible only on your computer.</p>
+                {project.draft.map((b, i) => renderBlock(b, i))}
               </div>
             )}
-          </article>
+          </div>
 
           {next && (
-            <nav aria-label="More projects" className="mt-14 border-t border-gray-alpha-300 pt-8">
-              <Link to={`/projects/${next.slug}`} className={`block text-right ${quiet}`}>
-                <span className="block text-[12px] text-faint">Next project</span>
-                <span className="mt-1 block text-[14px] text-gray-1000">{next.title}</span>
+            <nav aria-label="More projects" className="cs-next">
+              <Link to={`/projects/${next.slug}`}>
+                <small>Next project</small>
+                {next.title}
               </Link>
             </nav>
           )}
-        </div>
+        </section>
       </main>
-      <Footer />
-    </>
+
+      {read.state !== "idle" && !inView && (
+        <div className="cs-float" role="group" aria-label="Reading controls">
+          <button type="button" className="play" onClick={read.toggle} aria-label={playing ? "Pause" : "Resume"}>
+            <svg className="cs-ring" viewBox="0 0 36 36" aria-hidden="true">
+              <circle className="cs-track" cx="18" cy="18" r="17" />
+              <circle className="cs-val" cx="18" cy="18" r="17" strokeDasharray={C} strokeDashoffset={C * (1 - read.progress)} />
+            </svg>
+            {playing ? <Pause /> : <Play />}
+          </button>
+          <button type="button" className="rate" onClick={read.cycleRate} aria-label="Playback speed">{read.rate}×</button>
+        </div>
+      )}
+    </div>
   );
 }

@@ -1,26 +1,66 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { site } from "../site.config";
-import { favorites, favoriteKinds, type FavKind } from "../content/favorites";
+import { favorites, favoriteKinds, favoritesSummary, type FavKind } from "../content/favorites";
 import { FavoritesList } from "../components/FavoritesList";
 import { Footer } from "../components/Footer";
+import "../components/favorites.css";
 
-type Sort = "latest" | "oldest" | "az";
-const chip = "rounded-full border px-2.5 py-0.5 text-[12px] transition-colors duration-150";
+type Sort = "Latest" | "Oldest" | "A–Z";
+const sorts: Sort[] = ["Latest", "Oldest", "A–Z"];
 
-/** Every favourite: search, filter by kind, sort. */
+const Chevron = () => (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M4.5 6.5 8 10l3.5-3.5" /></svg>
+);
+
+/** A text button that opens a small menu, like the source's Latest / All pickers. */
+function Drop<T extends string>({ value, options, onChange, label, lead }: { value: T; options: readonly T[]; onChange: (v: T) => void; label: string; lead?: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const off = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", off);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("pointerdown", off);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+  return (
+    <div ref={box} className="fdrop">
+      <button type="button" aria-label={label} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        {lead}
+        {value}
+        <Chevron />
+      </button>
+      {open && (
+        <div className="fmenu" role="menu">
+          {options.map((o) => (
+            <button key={o} type="button" role="menuitem" aria-current={o === value} onClick={() => { onChange(o); setOpen(false); }}>
+              {o}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Every favourite: a summary, search, sort and category pickers, then the list. */
 export function FavoritesPage() {
   const [q, setQ] = useState("");
   const [kind, setKind] = useState<FavKind | "All">("All");
-  const [sort, setSort] = useState<Sort>("latest");
+  const [sort, setSort] = useState<Sort>("Latest");
 
   const shown = useMemo(() => {
     const n = q.trim().toLowerCase();
     const list = favorites.filter(
-      (f) => (kind === "All" || f.kind === kind) && (!n || `${f.name} ${f.note}`.toLowerCase().includes(n)),
+      (f) => (kind === "All" || f.kind === kind) && (!n || `${f.name} ${f.note} ${f.url}`.toLowerCase().includes(n)),
     );
-    if (sort === "oldest") return [...list].reverse();
-    if (sort === "az") return [...list].sort((a, b) => a.name.localeCompare(b.name));
+    if (sort === "Oldest") return [...list].reverse();
+    if (sort === "A–Z") return [...list].sort((a, b) => a.name.localeCompare(b.name));
     return list;
   }, [q, kind, sort]);
 
@@ -32,41 +72,18 @@ export function FavoritesPage() {
             <span aria-hidden>←</span> Home
           </Link>
           <h1 className="reveal mt-7 text-[30px] font-medium leading-[1.12] tracking-[-0.025em] text-gray-1000">{site.headings.favorites}</h1>
-          <p className="reveal mt-3 text-[14px] text-muted">Sites, apps, people and things worth your time. {favorites.length} and counting.</p>
+          <p className="reveal mt-3 text-[14px] leading-[1.65] text-gray-900">{favoritesSummary}</p>
 
-          <input
-            type="search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Search"
-            aria-label="Search favourites"
-            className="reveal mt-6 h-9 w-full rounded-lg border border-gray-alpha-300 bg-transparent px-3 text-[14px] text-gray-1000 outline-none placeholder:text-faint focus:border-gray-alpha-500"
-          />
-          <div className="reveal mt-3 flex flex-wrap items-center gap-2">
-            {(["All", ...favoriteKinds] as const).map((k) => (
-              <button
-                key={k}
-                type="button"
-                onClick={() => setKind(k)}
-                aria-pressed={kind === k}
-                className={`${chip} ${kind === k ? "border-gray-1000 text-gray-1000" : "border-gray-alpha-300 text-muted"}`}
-              >
-                {k}
-              </button>
-            ))}
-            <select
-              value={sort}
-              onChange={(e) => setSort(e.target.value as Sort)}
-              aria-label="Sort"
-              className="ml-auto h-7 rounded-md border border-gray-alpha-300 bg-transparent px-2 text-[12px] text-muted"
-            >
-              <option value="latest">Latest</option>
-              <option value="oldest">Oldest</option>
-              <option value="az">A–Z</option>
-            </select>
+          <div className="reveal mt-6 flex items-center gap-4">
+            <label className="fsearch min-w-0 flex-1">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><circle cx="7" cy="7" r="4.25" /><path d="m10.5 10.5 3 3" /></svg>
+              <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search links" aria-label="Search favourites" />
+            </label>
+            <Drop value={sort} options={sorts} onChange={setSort} label="Sort" lead={<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 13V3M2.5 5.5 5 3l2.5 2.5M11 3v10M8.5 10.5 11 13l2.5-2.5" /></svg>} />
+            <Drop value={kind} options={["All", ...favoriteKinds] as const} onChange={setKind} label="Category" />
           </div>
 
-          <div className="mt-6">
+          <div className="reveal mt-5">
             {shown.length ? <FavoritesList items={shown} /> : <p className="text-[14px] text-muted">Nothing matches.</p>}
           </div>
         </div>
