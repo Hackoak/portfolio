@@ -14,6 +14,8 @@ import { PixelBanner } from "../components/PixelBanner";
 import { HandNote } from "../components/HandNote";
 import { OpenSource } from "../components/OpenSource";
 import { Contact } from "../components/Contact";
+import { Approach } from "../components/Approach";
+import { PersonalProjects } from "../components/PersonalProjects";
 import { QuoteGlobe } from "../components/QuoteGlobe";
 import { notes } from "../content/notes";
 import { Bookshelf } from "../components/Bookshelf";
@@ -39,6 +41,8 @@ const SECTIONS: Record<SectionName, { node: ReactNode; rule: boolean; self?: boo
   skills: { node: <SkillsSection />, rule: true },
   /* Reads live data, so it draws its own rule and note, and only when there is something to show. */
   oss: { node: <OpenSource />, rule: false, self: true },
+  approach: { node: <Approach />, rule: true },
+  personal: { node: <PersonalProjects />, rule: false, self: true },
   work: { node: <Work />, rule: true },
   focus: { node: <Focus />, rule: true },
   experience: { node: <Experience />, rule: true },

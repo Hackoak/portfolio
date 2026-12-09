@@ -1,0 +1,37 @@
+.ap-eyebrow { font: 500 .75rem/1 var(--font-mono, ui-monospace, monospace); letter-spacing: .08em; text-transform: uppercase; color: var(--color-gray-700); }
+.ap-grid { --ink: var(--color-gray-1000); --soft: var(--color-gray-200); --ac: #6e5b47; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--color-gray-alpha-300); }
+[data-theme="dark"] .ap-grid { --soft: var(--color-gray-300); --ac: #c9b49a; }
+.ap-item { display: flex; flex-direction: column; padding: 1.75rem 1.25rem 1.5rem; border-left: 1px solid var(--color-gray-alpha-300); }
+.ap-item:nth-child(odd) { border-left: 0; padding-left: 0; }
+.ap-item:nth-child(even) { padding-right: 0; }
+.ap-item:nth-child(n+3) { border-top: 1px solid var(--color-gray-alpha-300); }
+.ap-vis { display: block; height: 104px; width: auto; max-width: 100%; aspect-ratio: 320 / 160; overflow: visible; }
+.ap-vis .s { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.ap-vis .f { fill: var(--soft); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
+.ap-vis .a { fill: none; stroke: var(--ac); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.ap-vis .ad { fill: none; stroke: var(--ac); stroke-width: 1.5; stroke-dasharray: 4 4; stroke-linecap: round; }
+.ap-vis .d { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 4 4; stroke-linecap: round; }
+.ap-vis .af { fill: var(--ac); }
+.ap-vis text { font: 500 11px/1 var(--font-mono, ui-monospace, monospace); fill: var(--color-gray-700); }
+.ap-vis text.ac { fill: var(--ac); }
+.ap-vis text.on { fill: #fff; font-weight: 600; }
+.ap-n { margin-top: 1.25rem; font: 500 .8125rem/1 var(--font-mono, ui-monospace, monospace); color: var(--ac, #6e5b47); }
+.ap-grid .ap-n { color: var(--ac); }
+.ap-t { margin-top: .6rem; font-size: 1.05rem; font-weight: 500; line-height: 1.25; letter-spacing: -.01em; color: var(--color-gray-1000); }
+.ap-p { margin-top: .45rem; font-size: 14px; line-height: 1.55; color: var(--color-gray-800); }
+.ap-link { margin-top: auto; padding-top: .9rem; align-self: flex-start; font-size: 13px; font-weight: 500; color: var(--color-gray-1000); text-decoration: none; }
+.ap-link span { display: inline-block; color: var(--ac); transition: transform .3s cubic-bezier(.16, 1, .3, 1); }
+.ap-link:hover span { transform: translateX(3px); }
+.ap-link:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--color-gray-alpha-400); }
+/* the drawings trace themselves in once, when the grid first comes into view */
+.ap-grid .ap-vis .s, .ap-grid .ap-vis .a { stroke-dasharray: 600; stroke-dashoffset: 600; transition: stroke-dashoffset 1.4s cubic-bezier(.16, 1, .3, 1); }
+.ap-grid.in .ap-vis .s, .ap-grid.in .ap-vis .a { stroke-dashoffset: 0; }
+.ap-grid .ap-item:nth-child(2) .ap-vis * { transition-delay: .12s; }
+.ap-grid .ap-item:nth-child(3) .ap-vis * { transition-delay: .24s; }
+.ap-grid .ap-item:nth-child(4) .ap-vis * { transition-delay: .36s; }
+@media (prefers-reduced-motion: reduce) { .ap-grid .ap-vis .s, .ap-grid .ap-vis .a { stroke-dasharray: none; stroke-dashoffset: 0; transition: none; } }
+@media (max-width: 460px) {
+  .ap-grid { grid-template-columns: 1fr; }
+  .ap-item, .ap-item:nth-child(n) { border-left: 0; padding: 1.5rem 0; }
+  .ap-item + .ap-item { border-top: 1px solid var(--color-gray-alpha-300); }
+}

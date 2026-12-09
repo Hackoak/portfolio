@@ -80,14 +80,14 @@ export function OpenSource() {
             <h2 className="text-[16px] font-medium leading-[1.2] tracking-[-0.015em] text-gray-1000">{site.headings.oss}</h2>
             <span className="font-mono text-[12px] text-gray-600">receipts included</span>
           </div>
-          <p className="reveal mb-5 text-[14px] leading-[1.65] text-gray-900">
+          <p className="mb-5 text-[14px] leading-[1.65] text-gray-900">
             Pull requests merged into other people&rsquo;s projects:{" "}
             <b className="font-medium text-gray-1000">
               {data.total} across {data.rows.length} {data.rows.length === 1 ? "repo" : "repos"}
             </b>
             . Every row links to the actual merged pull requests.
           </p>
-          <table className="osstable reveal" aria-label="Merged pull requests by repository">
+          <table className="osstable" aria-label="Merged pull requests by repository">
             <thead>
               <tr>
                 <th scope="col">repo</th>

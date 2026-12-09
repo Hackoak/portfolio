@@ -16,7 +16,7 @@
    you ever load the page. You shouldn't need to change them. */
 
 /** Sections of the home page, in the order they're allowed to appear. */
-export type SectionName = "work" | "projects" | "focus" | "experience" | "github" | "bookshelf" | "favorites" | "skills" | "oss" | "stack" | "life" | "watching" | "contact" | "socials";
+export type SectionName = "work" | "projects" | "focus" | "experience" | "github" | "bookshelf" | "favorites" | "skills" | "oss" | "approach" | "personal" | "stack" | "life" | "watching" | "contact" | "socials";
 
 /** The folders that can appear in the "Work" row, in the order they're listed. */
 export type WorkFolderName = "projects" | "awards" | "education" | "playground" | "writing" | "snaps";
@@ -85,7 +85,7 @@ export type SiteConfig = {
   /** Which Work folders render, and in what order. */
   workFolders: WorkFolderName[];
   headings: Record<
-    "work" | "focus" | "experience" | "github" | "bookshelf" | "favorites" | "skills" | "oss" | "stack" | "projects" | "awards" | "education" | "life" | "contact" | "socials",
+    "work" | "focus" | "experience" | "github" | "bookshelf" | "favorites" | "skills" | "oss" | "approach" | "personal" | "stack" | "projects" | "awards" | "education" | "life" | "contact" | "socials",
     string
   >;
   life: { paragraphs: string[] } | null;
@@ -194,7 +194,7 @@ export const site: SiteConfig = {
    * Which sections render, and in what order. Drop a name to remove it.
    * The hero and footer are always present.
    */
-  sections: ["projects", "work", "focus", "experience", "github", "bookshelf", "favorites", "skills", "oss", "stack", "life", "watching", "contact", "socials"],
+  sections: ["projects", "approach", "work", "focus", "experience", "github", "oss", "personal", "bookshelf", "favorites", "skills", "stack", "life", "watching", "contact", "socials"],
 
   /** Folders in the Work row; photo folders join once there are images. */
   workFolders: ["projects", "awards", "education", "playground", "writing", "snaps"],
@@ -209,6 +209,8 @@ export const site: SiteConfig = {
     favorites: "Favorites",
     skills: "Skills",
     oss: "Open source",
+    approach: "How I work",
+    personal: "Off the clock",
     contact: "Contact",
     projects: "Projects",
     awards: "Awards",
