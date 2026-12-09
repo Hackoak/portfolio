@@ -114,14 +114,15 @@ export function GithubActivity() {
       <section id="github" className="py-9">
         <div className="col">
           <DraftNote>
-            <p>✎ Your GitHub activity will show here as thirty bars, one per day, with last-30-days and year-to-date totals. Add your GitHub username in site.config.ts (the github entry in socials).</p>
+            <p>✎ Your GitHub activity will show here as thirty bars, one per day, with a year-to-date total. Add your GitHub username in site.config.ts (the github entry in socials).</p>
           </DraftNote>
         </div>
       </section>
     );
   }
 
-  const last30 = days ? days.reduce((n, d) => n + d.count, 0) : null;
+  const ym = new Date().toISOString().slice(0, 7);
+  const month = all ? all.filter((d) => d.date.startsWith(ym)).reduce((n, d) => n + d.count, 0) : null;
   const year = all ? all[all.length - 1].date.slice(0, 4) : null;
   const ytd = all && year ? all.filter((d) => d.date.startsWith(year)).reduce((n, d) => n + d.count, 0) : null;
   const num = (n: number | null) => (n === null ? "—" : noun(n));
@@ -134,6 +135,7 @@ export function GithubActivity() {
             <SocialIcon kind="github" />
             <span>github.com/{user}</span>
           </a>
+          <span className="font-mono text-[11.5px] text-muted">{month !== null ? `${month} contributions this month` : "30d activity"}</span>
         </div>
         <div ref={bars} className="ghbars" onMouseLeave={out}>
           {shown.map((d, i) => {
@@ -170,11 +172,6 @@ export function GithubActivity() {
             );
           })}
         </div>
-        <div className="flex items-center justify-between text-[12px] text-muted">
-          <span>Last 30 days</span>
-          <span className="tabular-nums">{num(last30)}</span>
-        </div>
-        <div className="border-t border-dotted border-gray-alpha-400" />
         <div className="flex items-center justify-between text-[12px] text-muted">
           <span>Year to date</span>
           <span className="tabular-nums">{num(ytd)}</span>
