@@ -81,16 +81,21 @@ const article = (heading: string) => (
   </div>
 );
 
-function Folder({
+export function Folder({
   to,
   href,
   label,
   cards,
+  onSelect,
+  selected,
 }: {
   to?: string;
   href?: string;
   label: string;
   cards: ReactNode[];
+  /** Makes the folder a button that picks something on the same page. */
+  onSelect?: () => void;
+  selected?: boolean;
 }) {
   const reduce = useReducedMotion();
   const shown = cards.slice(0, 4);
@@ -132,12 +137,19 @@ function Folder({
         {/* Frosted pocket front — sits above the cards so they blur behind it. */}
         <div className="folder-glass pointer-events-none absolute inset-x-0 bottom-0 z-30 h-[62%] rounded-[16px] border border-white/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_10px_28px_-12px_rgba(0,0,0,0.22)] dark:border-white/[0.08] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_10px_28px_-12px_rgba(0,0,0,0.55)]" />
       </m.div>
-      <span className="mt-3 block text-center text-[13px] font-normal text-gray-1000 transition-opacity duration-150 ease-geist group-hover:opacity-60">
+      <span className={`mt-3 block text-center text-[13px] text-gray-1000 transition-opacity duration-150 ease-geist group-hover:opacity-60 ${selected === undefined ? "font-normal" : selected ? "font-medium" : "font-normal opacity-60"}`}>
         {label}
       </span>
     </>
   );
 
+  if (onSelect) {
+    return (
+      <button type="button" onClick={onSelect} aria-pressed={selected} className={`${className} w-full cursor-pointer`} aria-label={label}>
+        {body}
+      </button>
+    );
+  }
   return href ? (
     <a href={href} target="_blank" rel="noopener" className={className} aria-label={label}>
       {body}
@@ -168,7 +180,7 @@ type FolderEntry = { label: string; cards: ReactNode[]; to?: string; href?: stri
  * the Writing previews: a small title over a few faux lines. No colour fills, so
  * the frosted pocket reads against the page rather than a gradient.
  */
-const cover = (title: string, detail?: string) => (
+export const cover = (title: string, detail?: string) => (
   <div className="flex h-full w-full flex-col bg-background-100 p-[9px]">
     <div className="mb-[5px] h-[3px] w-6 rounded-full bg-gray-300" />
     <p className="mb-[3px] text-[7.5px] font-semibold leading-[1.2] tracking-[-0.01em] text-gray-1000">{title}</p>
