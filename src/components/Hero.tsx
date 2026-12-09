@@ -17,9 +17,13 @@ export function Hero() {
             light, then a one-line tagline. */}
         <p className="reveal mb-1 text-[14px] font-normal leading-[1.4] text-gray-1000">Hello, I'm</p>
         <h1 className="reveal text-[40px] font-semibold leading-[1.05] tracking-[-0.035em] text-gray-1000 sm:text-[52px]">
-          {site.name.split(" ")[0]}
-          {site.name.includes(" ") && (
-            <span className="font-medium text-quiet"> {site.name.split(" ").slice(1).join(" ")}</span>
+          {site.name.startsWith(site.nameStrong) ? (
+            <>
+              {site.nameStrong}
+              <span className="font-medium text-quiet">{site.name.slice(site.nameStrong.length)}</span>
+            </>
+          ) : (
+            site.name
           )}
         </h1>
         <p className="reveal mb-7 mt-2 text-[14px] font-normal leading-[1.5] text-muted">{site.tagline}</p>

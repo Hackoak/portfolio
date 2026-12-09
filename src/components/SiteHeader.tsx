@@ -1,5 +1,4 @@
 import { site } from "../site.config";
-import { symbol } from "../lib/assets";
 import { SocialIcon } from "../lib/socialIcons";
 import { useClock, useWeather } from "../lib/place";
 import { Place } from "./Place";
@@ -30,7 +29,6 @@ export function SiteHeader() {
   const weather = useWeather();
   const email = site.socials.find((s) => s.kind === "email");
   const others = site.socials.filter((s) => s.kind !== "email" && s.href);
-  const first = site.name.split(" ")[0];
 
   const link =
     "inline-flex items-center gap-1.5 text-gray-1000 no-underline transition-opacity duration-100 ease-out hover:opacity-60 focus-visible:opacity-60";
@@ -38,13 +36,8 @@ export function SiteHeader() {
   return (
     <div className="reveal pt-6">
       <div className="mx-auto flex max-w-[860px] items-center justify-between gap-4 px-6 text-[13px] font-normal text-muted">
-        <a href="#top" className="inline-flex items-center gap-2 text-gray-1000 no-underline">
-          {symbol ? (
-            <img src={symbol} alt="" aria-hidden className="h-4 w-4 rounded-[4px]" />
-          ) : (
-            <span aria-hidden className="h-3.5 w-3.5 rounded-[4px] bg-gray-1000" />
-          )}
-          <span className="font-medium">{first}</span>
+        <a href="#top" aria-label={site.name} className="text-[20px] font-semibold leading-none tracking-[-0.03em] text-gray-1000 no-underline">
+          {site.name[0]}
         </a>
         <div className="flex items-center gap-4">
           <span className="hidden items-center gap-1.5 sm:inline-flex">

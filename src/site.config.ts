@@ -60,11 +60,26 @@ export type SiteConfig = {
   role: string;
   /** The short line under your name in the hero. */
   tagline: string;
+  nameStrong: string;
   meta: { title?: string; description: string; themeColor: string; lang: string };
   bio: string[];
   socials: Social[];
   resume: string | null;
   location: { label: string; timeZone: string; abbr: string; lat: number; lon: number };
+  /** Shown in the footer's title block and on the claimed stub. */
+  domain: string | null;
+  /**
+   * The visitor counter behind the footer's stub and world map. Deploy
+   * server/visit-worker.js and paste its URL here; leave null and the stub
+   * counts this browser's own visits and the map stays hidden.
+   */
+  visits: { endpoint: string | null };
+  /**
+   * The strip of squares in the footer. With `born`, one square per year of
+   * your life with `milestones` marked and typed out on hover; without it, one
+   * square per month of working life, drawn from content/experience.ts.
+   */
+  strip: { born: string; years: number; milestones: { year: number; label: string }[] } | null;
   wordmark: { text: string; tagline: string | null } | null;
   sections: SectionName[];
   /** Which Work folders render, and in what order. */
@@ -94,6 +109,8 @@ export const site: SiteConfig = {
   role: "Full Stack App Developer",
   /** The short line under your name in the hero. */
   tagline: "A curious builder of apps, backends and models",
+  /** The part of your name set in bold; the rest is set in grey. */
+  nameStrong: "Hari",
 
   /** Browser tab + search results. `title` falls back to "name · role". */
   meta: {
@@ -139,6 +156,10 @@ export const site: SiteConfig = {
     lat: 8.5241,
     lon: 76.9366,
   },
+
+  domain: null,
+  visits: { endpoint: null },
+  strip: null,
 
   /** Footer brand line; hovering it swaps in the tagline. */
   wordmark: {

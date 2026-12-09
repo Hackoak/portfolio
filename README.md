@@ -41,3 +41,15 @@ Build command `npm run build`, output `dist/`. `vercel.json` handles page refres
 
 Before publishing, note that `public/resume.pdf` is downloadable by anyone,
 including whatever contact details it contains.
+
+## The footer's visitor counter
+
+The footer shows a stub with the visitor's number and a world map of where visits come from. With no setup, the stub counts visits from that browser only and the map stays hidden. To count everyone:
+
+1. Create a Cloudflare Worker from `server/visit-worker.js` and bind a KV namespace to it as `VISITS`.
+2. Set the `ALLOW_ORIGIN` variable to your site's address.
+3. Put the Worker's URL in `visits.endpoint` in `src/site.config.ts`.
+
+Open your own site once with `?me=1` so your visits are not counted (`?me=0` undoes it). Only a rounded location and a device type are stored; no addresses.
+
+For the strip of squares, set `strip` in `site.config.ts` with your date of birth and milestones; without it the strip shows months of working life. `node scripts/build-map.mjs` redraws the world map from public-domain Natural Earth data.
