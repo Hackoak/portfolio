@@ -1,15 +1,12 @@
-.favs { position: relative; display: flex; flex-direction: column; gap: 6px; }
-.fav { display: flex; align-items: center; gap: 16px; font-size: 14px; line-height: 20px; transition: opacity .2s; }
-.favs[data-hovering="true"] .fav { opacity: .45; }
-.favs[data-hovering="true"] .fav[data-active="true"] { opacity: 1; }
-.fav .ic { position: relative; flex: 0 0 20px; width: 20px; height: 20px; border-radius: 5px; overflow: hidden; }
-.fav .ic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.fav .nm { flex: 0 0 auto; font-weight: 600; color: var(--color-gray-1000); white-space: nowrap; text-underline-offset: 4px; }
-.fav:hover .nm, .fav:focus-visible .nm { text-decoration: underline; }
-.fav .sl { flex: 0 0 auto; margin: 0 -8px 0 -8px; font-size: 12px; color: var(--color-gray-700, #8f8f8f); }
-.fav .nt { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-gray-700, #8f8f8f); }
-.fav .dm { flex: 0 0 auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; color: var(--color-gray-600, #a8a8a8); white-space: nowrap; }
-@media (max-width: 640px) { .fav .dm { display: none; } .fav { gap: 12px; } }
+.fav-row { display: flex; align-items: center; gap: 12px; padding: 6px 12px; cursor: pointer; transition: opacity .2s; }
+.fav-row .ic { position: relative; flex: 0 0 20px; width: 20px; height: 20px; border-radius: 5px; overflow: hidden; }
+.fav-row .ic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.fav-row .k { width: 5.5rem; flex-shrink: 0; color: var(--color-gray-700, #8f8f8f); font-size: 13px; }
+.fav-row .n { color: var(--color-gray-1000); }
+.fav-row .d { flex: 1 1 0; min-width: 0; color: var(--color-gray-700, #8f8f8f); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color .15s; }
+.fav-row:hover .d { color: var(--color-gray-1000); }
+.favs[data-hovering="true"] .fav-row:not(:hover):not(:focus-visible) { opacity: .45; }
+@media (max-width: 560px) { .fav-row .d { display: none; } .fav-row .k { width: 4.5rem; } }
 
 .favcard { position: absolute; left: 0; top: 0; z-index: 30; width: 232px; height: 131px; border-radius: 8px; overflow: hidden; background: var(--color-gray-200, #eee); box-shadow: 0 0 0 .5px rgba(0,0,0,.14), 0 10px 28px -8px rgba(0,0,0,.3); pointer-events: none; opacity: 0; transition: opacity .15s linear; }
 .favcard[data-glide="true"] { transition: opacity .15s linear, transform .22s cubic-bezier(.2,.8,.2,1); }
@@ -18,15 +15,3 @@
 .favcard .blank { display: flex; width: 100%; height: 100%; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--color-gray-900); }
 .favcard .blank img { border-radius: 6px; }
 @media (hover: none) { .favcard { display: none; } }
-
-.fsearch { position: relative; }
-.fsearch svg { position: absolute; left: 0; top: 50%; translate: 0 -50%; width: 14px; height: 14px; color: var(--color-gray-700, #8f8f8f); pointer-events: none; }
-.fsearch input { width: 100%; height: 28px; padding: 0 0 0 22px; background: transparent; border: 0; outline: 0; font-size: 14px; color: var(--color-gray-1000); }
-.fsearch input::placeholder { color: var(--color-gray-700, #8f8f8f); }
-.fdrop { position: relative; }
-.fdrop > button { display: inline-flex; align-items: center; gap: 4px; height: 28px; font-size: 14px; color: var(--color-gray-1000); }
-.fdrop svg { width: 14px; height: 14px; }
-.fmenu { position: absolute; right: 0; top: 100%; margin-top: 6px; z-index: 50; min-width: 8rem; padding: 4px 0; border-radius: 8px; background: var(--color-background-100, #fff); box-shadow: 0 0 0 .5px rgba(0,0,0,.16), 0 10px 28px -8px rgba(0,0,0,.25); }
-.fmenu button { display: block; width: 100%; text-align: left; padding: 8px 16px; font-size: 14px; color: var(--color-gray-700, #8f8f8f); transition: color .15s, background-color .15s; }
-.fmenu button:hover { color: var(--color-gray-1000); background: var(--color-gray-alpha-200, rgba(0,0,0,.05)); }
-.fmenu button[aria-current="true"] { color: var(--color-gray-1000); font-weight: 500; background: var(--color-gray-alpha-200, rgba(0,0,0,.05)); }
