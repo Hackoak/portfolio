@@ -89,7 +89,7 @@ export type SiteConfig = {
     string
   >;
   life: { paragraphs: string[] } | null;
-  nowPlaying: { alt: string; caption?: string } | null;
+  nowPlaying: { alt: string; title?: string; caption?: string } | null;
   /** A closing quote above the footer, over a slowly turning pixel Earth. Set to null to leave it out. */
   quote: { text: string; by: string } | null;
   /** Visual extras that can each be switched off; off restores the page as it was without them. */
@@ -117,7 +117,7 @@ export type SiteConfig = {
 
 export const site: SiteConfig = {
   /** Shown as the <h1> on the home page. */
-  name: "Harikrishnan R",
+  name: "Hari Krishnan R",
   /** The line under your name. */
   role: "Full Stack App Developer",
   /** The short line under your name in the hero. */
@@ -194,7 +194,7 @@ export const site: SiteConfig = {
    * Which sections render, and in what order. Drop a name to remove it.
    * The hero and footer are always present.
    */
-  sections: ["projects", "approach", "work", "focus", "experience", "github", "oss", "personal", "bookshelf", "favorites", "skills", "stack", "life", "watching", "contact", "socials"],
+  sections: ["projects", "approach", "work", "focus", "experience", "github", "oss", "personal", "bookshelf", "favorites", "skills", "stack", "life", "contact", "socials"],
 
   /** Folders in the Work row; photo folders join once there are images. */
   workFolders: ["projects", "awards", "education", "playground", "writing", "snaps"],
@@ -221,7 +221,8 @@ export const site: SiteConfig = {
 
   life: null,
 
-  nowPlaying: null,
+  /** The TV in the intro: the image is src/assets/widget.png. */
+  nowPlaying: { alt: "Steve Jobs, on a small retro TV", title: "My objective principle", caption: "“Make something wonderful and put it out there”" },
 
   quote: { text: "the hottest new programming language is english", by: "andrej karpathy" },
 
