@@ -1,10 +1,11 @@
 # What to send
 
-Fill in what you have; skip what you don't. Anything left empty stays hidden.
+Fill in what you have; skip what you don't. On the published site, anything left
+empty stays hidden. On your computer you'll see ✎ prompts where it will go.
 
 ## About you
 - A photo (replaces "HR" in the bottom bar)
-- GitHub, LinkedIn and any other links
+- GitHub username (also fills an "On GitHub" list), LinkedIn and any other links
 - Current job title and company, if your résumé is out of date
 - An up-to-date résumé PDF
 - Two or three sentences about you in your own words

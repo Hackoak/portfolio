@@ -9,6 +9,8 @@ import { useActiveSection } from "../hooks/useActiveSection";
 import { renderInline } from "../lib/markdown";
 import { site } from "../site.config";
 import { projects } from "../content/projects";
+import { repos } from "../content/github";
+import { HighlightList } from "../components/HighlightList";
 import { awards, education } from "../content/background";
 import { capabilities, experiences, type Experience } from "../content/experience";
 
@@ -34,6 +36,7 @@ const toc: TocNode[] = [
     children: capabilities.map((c) => ({ id: c.id, label: c.title })),
   },
   { id: "stack", label: "Stack" },
+  ...(repos.length ? [{ id: "github", label: "On GitHub" }] : []),
   ...companies.map((e) => ({
     id: e.id,
     label: e.company,
@@ -142,6 +145,35 @@ export function ExperiencePage() {
                 <Stack />
               </div>
             </section>
+
+            {repos.length > 0 && (
+              <section className="mt-16 border-t border-gray-alpha-300 pt-10">
+                <h2
+                  id="github"
+                  className={`reveal ${ANCHOR} text-[16px] font-medium leading-[1.2] tracking-[-0.015em] text-gray-1000`}
+                >
+                  On GitHub
+                </h2>
+                <HighlightList
+                  className="reveal -mx-3 mt-4 flex flex-col"
+                  itemClassName="block px-3 py-3 text-[14px] leading-[1.55]"
+                  items={repos.map((r) => ({
+                    key: r.url,
+                    href: r.url,
+                    external: true,
+                    children: (
+                      <>
+                        <span className="flex items-baseline justify-between gap-4">
+                          <h3 className="min-w-0 break-words text-gray-1000">{r.name}</h3>
+                          {r.language && <span className="shrink-0 text-[12px] text-faint">{r.language}</span>}
+                        </span>
+                        {r.description && <p className="break-words text-muted">{r.description}</p>}
+                      </>
+                    ),
+                  }))}
+                />
+              </section>
+            )}
 
             {companies.map((e) => (
               <Company key={e.id} experience={e} />
