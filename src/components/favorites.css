@@ -10,7 +10,7 @@
 
 .favcard { position: absolute; left: 0; top: 0; z-index: 50; width: 240px; pointer-events: none; }
 .favcard[data-glide="true"] { transition: transform .22s cubic-bezier(.2,.8,.2,1); }
-.favcard .fc-in { --card: #fff; --panel: rgb(244 244 240); --ring: rgb(0 0 0 / .06); --drop: rgb(0 0 0 / .18); box-sizing: border-box; padding: 4px; border-radius: 12px; background: var(--card); box-shadow: 0 0 0 1px var(--ring), 0 8px 24px -6px var(--drop); transform-origin: right center; opacity: 0; scale: .95; filter: blur(6px); transition: opacity .15s ease-out, scale .15s ease-out, filter .15s ease-out, height .3s ease-out; }
+.favcard .fc-in { --card: #fff; --panel: rgb(244 244 240); --ring: rgb(0 0 0 / .11); --drop: rgb(0 0 0 / .22); box-sizing: border-box; padding: 4px; border-radius: 12px; background: var(--card); box-shadow: 0 0 0 1px var(--ring), 0 1px 3px rgb(0 0 0 / .08), 0 8px 24px -6px var(--drop); transform-origin: right center; opacity: 0; scale: .95; filter: blur(6px); transition: opacity .15s ease-out, scale .15s ease-out, filter .15s ease-out, height .3s ease-out; }
 .favcard[data-side="cursor"] .fc-in { transform-origin: center; }
 .favcard .fc-in[data-on="true"] { opacity: 1; scale: 1; filter: none; transition: opacity .3s ease-out, scale .3s ease-out, filter .3s ease-out, height .3s ease-out; }
 [data-theme="dark"] .favcard .fc-in { --card: rgb(29 29 22); --panel: rgb(43 43 34); --ring: rgb(255 255 255 / .1); --drop: rgb(0 0 0 / .5); }
@@ -23,12 +23,13 @@
 
 .sortmenu { --m-bg: #fff; --m-border: rgb(232 232 227); --m-ink: rgb(43 43 34); --m-quiet: rgb(124 124 103); --m-sel: rgb(244 244 240); --m-shadow: 0 10px 15px -3px rgb(0 0 0 / .1), 0 4px 6px -4px rgb(0 0 0 / .1); position: relative; z-index: 50; }
 [data-theme="dark"] .sortmenu { --m-bg: rgb(12 12 9); --m-border: rgb(71 71 57); --m-ink: rgb(244 244 240); --m-quiet: rgb(124 124 103); --m-sel: rgb(43 43 34); }
-.sortbtn { display: flex; align-items: center; justify-content: center; gap: 4px; margin: -4px -8px; padding: 4px 8px; font-size: 14px; line-height: 20px; color: var(--m-ink); background: none; cursor: pointer; transition: opacity .15s; }
+.sortbtn { display: flex; align-items: center; justify-content: center; gap: 4px; margin: -4px -8px; padding: 4px 8px; font-size: 12px; line-height: 16px; color: var(--m-ink); background: none; cursor: pointer; transition: opacity .15s; }
 .sortbtn:hover { opacity: .7; }
 .sortbtn span { font-weight: 500; white-space: pre; }
-.sortbtn svg { display: block; flex: 0 0 auto; width: 14px; height: 14px; }
-.sortbtn svg:last-child { width: 16px; height: 16px; }
-.sortpop { position: absolute; right: 0; top: 100%; z-index: 50; margin-top: 8px; min-width: 8rem; padding: 4px 0; border: 1px solid var(--m-border); border-radius: 8px; background: var(--m-bg); box-shadow: var(--m-shadow); }
-.sortpop button { display: block; width: 100%; padding: 8px 16px; text-align: left; font-size: 14px; line-height: 20px; color: var(--m-quiet); background: none; cursor: pointer; transition: color .15s, background-color .15s; }
-.sortpop button:hover { color: var(--m-ink); background: color-mix(in srgb, var(--m-sel) 50%, transparent); }
+.sortbtn svg { display: block; flex: 0 0 auto; width: 12px; height: 12px; }
+.sortbtn svg:last-child { width: 14px; height: 14px; }
+.sortpop { position: absolute; right: 0; top: 100%; z-index: 50; margin-top: 8px; min-width: 6.5rem; padding: 4px; border: 1px solid var(--m-border); border-radius: 10px; background: var(--m-bg); box-shadow: var(--m-shadow); }
+.sortpop button { display: block; width: 100%; padding: 4px 8px; border-radius: 6px; text-align: left; font-size: 12px; line-height: 16px; color: var(--m-quiet); background: none; cursor: pointer; transition: color .15s, background-color .15s; }
+.sortpop button + button { margin-top: 1px; }
+.sortpop button:hover { color: var(--m-ink); background: color-mix(in srgb, var(--m-sel) 55%, transparent); }
 .sortpop button[aria-current="true"] { font-weight: 500; color: var(--m-ink); background: var(--m-sel); }
