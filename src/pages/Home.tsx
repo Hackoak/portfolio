@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 import { site, type SectionName } from "../site.config";
 import { sectionHasContent } from "../content";
+import { SiteHeader } from "../components/SiteHeader";
 import { Hero } from "../components/Hero";
 import { Work } from "../components/Work";
 import { Focus } from "../components/Focus";
@@ -39,6 +40,7 @@ export function Home() {
   return (
     <>
       <main id="main">
+        <SiteHeader />
         <Hero />
         {shown.map((name) => (
           <Fragment key={name}>

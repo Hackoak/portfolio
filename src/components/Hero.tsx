@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { LazyMotion, domAnimation, m, useReducedMotion } from "motion/react";
 import { site } from "../site.config";
 import { has, socials } from "../content";
-import { symbol } from "../lib/assets";
 import { SocialIcon } from "../lib/socialIcons";
 import { DropMenu } from "./DropMenu";
 
@@ -12,14 +11,18 @@ export function Hero() {
   const hasSocials = socials.length > 0;
 
   return (
-    <header id="top" className="pt-28 pb-14 md:pt-28 md:pb-14 sm:pt-20 sm:pb-11">
+    <header id="top" className="pb-14 pt-20 sm:pb-11 sm:pt-24">
       <div className="col">
-        {/* Optional — with no src/assets/symbol.*, the hero opens on the name. */}
-        {symbol && <img src={symbol} alt="" aria-hidden className="reveal mb-5 block h-auto w-[5%]" />}
-        <h1 className="reveal mb-1.5 text-[16px] font-medium leading-[1.2] tracking-[-0.015em] text-gray-1000">
-          {site.name}
+        {/* The name block: a quiet greeting, the first name heavy and the rest
+            light, then a one-line tagline. */}
+        <p className="reveal mb-1 text-[14px] font-normal leading-[1.4] text-gray-1000">Hello, I'm</p>
+        <h1 className="reveal text-[40px] font-semibold leading-[1.05] tracking-[-0.035em] text-gray-1000 sm:text-[52px]">
+          {site.name.split(" ")[0]}
+          {site.name.includes(" ") && (
+            <span className="font-medium text-quiet"> {site.name.split(" ").slice(1).join(" ")}</span>
+          )}
         </h1>
-        <p className="reveal mb-6 text-[14px] font-medium leading-[1.5] text-muted">{site.role}</p>
+        <p className="reveal mb-7 mt-2 text-[14px] font-normal leading-[1.5] text-muted">{site.tagline}</p>
         {/* However many paragraphs you wrote; the last carries the wider gap
             down to the links. */}
         {site.bio.map((para, i) => (

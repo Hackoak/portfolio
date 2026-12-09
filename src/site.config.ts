@@ -58,11 +58,13 @@ export type Social = {
 export type SiteConfig = {
   name: string;
   role: string;
+  /** The short line under your name in the hero. */
+  tagline: string;
   meta: { title?: string; description: string; themeColor: string; lang: string };
   bio: string[];
   socials: Social[];
   resume: string | null;
-  location: { label: string; timeZone: string; abbr: string };
+  location: { label: string; timeZone: string; abbr: string; lat: number; lon: number };
   wordmark: { text: string; tagline: string | null } | null;
   sections: SectionName[];
   /** Which Work folders render, and in what order. */
@@ -90,6 +92,8 @@ export const site: SiteConfig = {
   name: "Harikrishnan R",
   /** The line under your name. */
   role: "Full Stack App Developer",
+  /** The short line under your name in the hero. */
+  tagline: "A curious builder of apps, backends and models",
 
   /** Browser tab + search results. `title` falls back to "name · role". */
   meta: {
@@ -131,6 +135,9 @@ export const site: SiteConfig = {
     label: "Trivandrum, India",
     timeZone: "Asia/Kolkata",
     abbr: "IST",
+    /** Powers the coordinates tooltip and the weather reading. */
+    lat: 8.5241,
+    lon: 76.9366,
   },
 
   /** Footer brand line; hovering it swaps in the tagline. */
