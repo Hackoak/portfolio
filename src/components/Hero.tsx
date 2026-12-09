@@ -9,7 +9,6 @@ import { Rich } from "../lib/rich";
 import { Signoff } from "./Signoff";
 import { SayHey } from "./SayHey";
 import { PixelBanner } from "./PixelBanner";
-import { TvWidget } from "./TvWidget";
 import "./projects.css";
 import "./about.css";
 
@@ -48,8 +47,7 @@ export function Hero() {
             <Rich text={para} />
           </p>
         ))}
-        <TvWidget delay={site.bio.length + 2} />
-        <p className="fadein mb-4 text-[14px] font-normal leading-[1.65] text-gray-900" style={{ ["--d" as string]: site.bio.length + 3 }}>
+        <p className="fadein mb-4 text-[14px] font-normal leading-[1.65] text-gray-900" style={{ ["--d" as string]: site.bio.length + 2 }}>
           Open to work on app, backend or AI engineering roles. Connect on{" "}
           {linkedin ? (
             <a href={linkedin.href} target="_blank" rel="noreferrer" className="dashed-link">LinkedIn</a>

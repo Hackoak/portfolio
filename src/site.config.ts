@@ -197,7 +197,7 @@ export const site: SiteConfig = {
    * Which sections render, and in what order. Drop a name to remove it.
    * The hero and footer are always present.
    */
-  sections: ["projects", "approach", "work", "focus", "experience", "github", "oss", "personal", "bookshelf", "rotation", "favorites", "skills", "stack", "life", "contact", "socials"],
+  sections: ["projects", "approach", "work", "focus", "experience", "github", "oss", "personal", "bookshelf", "rotation", "favorites", "skills", "stack", "life", "watching", "contact", "socials"],
 
   /** Folders in the Work row; photo folders join once there are images. */
   workFolders: ["projects", "awards", "education", "playground", "writing", "snaps"],
