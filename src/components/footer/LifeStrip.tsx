@@ -4,6 +4,9 @@ import { experiences } from "../../content/experience";
 import { education, awards } from "../../content/background";
 import { ordinal } from "./visits";
 
+/** Width of one square and its gap, in px; matches .lifeyear in footer.css. */
+const CELL = 40;
+
 type Cell = { key: string; year?: string; label: string; state: "lived" | "living" | "ahead"; goal: boolean };
 
 /** One square per year of life, with the milestones from site.config.strip. */
@@ -81,13 +84,27 @@ export function LifeStrip() {
   const host = useRef<HTMLDivElement>(null);
   const words = useRef<HTMLSpanElement>(null);
   const [width, setWidth] = useState<number | undefined>();
+  const [fit, setFit] = useState(0);
 
   useEffect(() => () => clearTimeout(timer.current), []);
   useLayoutEffect(() => {
     if (words.current) setWidth(Math.ceil(words.current.scrollWidth) + 16);
   }, [tip?.i]);
 
+  /* How many squares fit on a line, so the last line can be filled with empty ones. */
+  useLayoutEffect(() => {
+    const el = host.current;
+    if (!el) return;
+    const measure = () => setFit(Math.floor((el.clientWidth + 1) / CELL));
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [!!strip]);
+
   if (!strip) return null;
+  const lineEnd = fit > 0 ? Math.ceil(strip.cells.length / fit) * fit : strip.cells.length;
+  const fillers = Math.max(0, lineEnd - strip.cells.length);
 
   const show = (i: number, text: string, el: HTMLElement) => {
     clearTimeout(timer.current);
@@ -127,6 +144,12 @@ export function LifeStrip() {
           >
             <span className={["lifecell", c.state === "lived" && "lived", c.state === "living" && "living", c.goal && "goal"].filter(Boolean).join(" ")} />
             {c.year && <span className="yr">{c.year}</span>}
+          </span>
+        ))}
+        {Array.from({ length: fillers }, (_, k) => (
+          <span key={`f${k}`} className="lifeyear filler" aria-hidden="true">
+            <span className="lifecell" />
+            <span className="yr">&nbsp;</span>
           </span>
         ))}
       </div>
