@@ -8,6 +8,7 @@ import { DropMenu } from "./DropMenu";
 import { Rich } from "../lib/rich";
 import { Signoff } from "./Signoff";
 import { SayHey } from "./SayHey";
+import { PixelBanner } from "./PixelBanner";
 import "./projects.css";
 import "./about.css";
 
@@ -20,6 +21,7 @@ export function Hero() {
   return (
     <header id="top" className="pb-14 pt-20 sm:pb-11 sm:pt-24">
       <div className="col">
+        <PixelBanner />
         {/* The name block: a quiet greeting, the first name heavy and the rest
             light, then a one-line tagline. */}
         <p className="reveal mb-1 text-[14px] font-normal leading-[1.4] text-gray-1000">Hello, I'm</p>

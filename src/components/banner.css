@@ -1,0 +1,3 @@
+.pixelbanner { position: relative; aspect-ratio: 2.7; margin-bottom: 28px; overflow: hidden; border-radius: clamp(1.4rem, 5vw, 2rem); background: #141414; box-shadow: 0 0 0 1px rgb(255 255 255 / .06), 0 10px 28px -14px rgb(0 0 0 / .45); isolation: isolate; touch-action: pan-y; }
+.pixelbanner canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; -webkit-mask-image: linear-gradient(transparent, #000 9%); mask-image: linear-gradient(transparent, #000 9%); }
+.pixelbanner::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: linear-gradient(90deg, rgb(0 0 0 / .28), transparent 7% 93%, rgb(0 0 0 / .28)); }

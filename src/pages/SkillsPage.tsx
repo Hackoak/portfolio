@@ -20,6 +20,7 @@ export function SkillsPage() {
       if (e.key === "/" && !/INPUT|TEXTAREA/.test((e.target as HTMLElement).tagName) && !e.metaKey && !e.ctrlKey) {
         e.preventDefault();
         input.current?.focus();
+        setQ("/")
       }
     };
     window.addEventListener("keydown", onKey);
@@ -51,16 +52,17 @@ export function SkillsPage() {
           <p className="reveal mt-3 max-w-[520px] text-[14px] leading-[1.65] text-gray-900">{skillsSummary}</p>
 
           <div className="reveal mt-6 max-w-[520px] font-mono">
-            <label className="group flex cursor-text items-center gap-2 border-y border-gray-alpha-400 py-2 text-[13px] leading-5 transition-colors focus-within:border-gray-alpha-600">
+            <label className="group flex cursor-text items-center gap-2 border-y border-gray-alpha-600 py-2 text-[13px] leading-5 transition-colors focus-within:border-gray-alpha-900">
               <span aria-hidden className="select-none text-gray-700">❯</span>
               <span className="flex min-w-0 flex-1 items-center">
-                <span aria-hidden className="text-gray-1000">/</span>
+                {(q.length > 0 && !q.startsWith("/"))? <span aria-hidden className="text-gray-1000">/</span>: <p></p>}
+                
                 <input
                   ref={input}
                   value={q}
-                  onChange={(e) => setQ(e.target.value.replace(/^\//, ""))}
+                  onChange={(e) => setQ(e.target.value.replace(/^\//, "/"))}
                   onKeyDown={(e) => e.key === "Escape" && setQ("")}
-                  placeholder="filter skills"
+                  placeholder="/filter skills"
                   aria-label="Filter skills"
                   spellCheck={false}
                   autoComplete="off"
