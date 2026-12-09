@@ -50,21 +50,29 @@ export function SkillsPage() {
           <h1 className="reveal mt-7 text-[30px] font-medium leading-[1.12] tracking-[-0.025em] text-gray-1000">{site.headings.skills}</h1>
           <p className="reveal mt-3 max-w-[520px] text-[14px] leading-[1.65] text-gray-900">{skillsSummary}</p>
 
-          <label className="reveal mt-6 flex h-[34px] max-w-[520px] cursor-text items-center gap-2 rounded-lg border border-gray-alpha-300 px-3 focus-within:border-gray-alpha-500">
-            <span aria-hidden className="font-mono text-[14px] text-gray-700">/</span>
-            <input
-              ref={input}
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              onKeyDown={(e) => e.key === "Escape" && setQ("")}
-              placeholder="Filter skills"
-              aria-label="Filter skills"
-              spellCheck={false}
-              autoComplete="off"
-              className="h-full min-w-0 flex-1 bg-transparent text-[14px] text-gray-1000 outline-none placeholder:text-faint"
-            />
-            <span className="text-[12px] tabular-nums text-gray-700">{n ? `${found} of ${skillCount}` : `${skillCount} skills`}</span>
-          </label>
+          <div className="reveal mt-6 max-w-[520px] font-mono">
+            <label className="flex cursor-text items-center gap-2 rounded-lg border border-gray-alpha-400 px-3 py-2 text-[13px] leading-5 focus-within:border-gray-alpha-600">
+              <span aria-hidden className="select-none text-gray-700">&gt;</span>
+              <span className="flex min-w-0 flex-1 items-center">
+                <span aria-hidden className="text-gray-1000">/</span>
+                <input
+                  ref={input}
+                  value={q}
+                  onChange={(e) => setQ(e.target.value.replace(/^\//, ""))}
+                  onKeyDown={(e) => e.key === "Escape" && setQ("")}
+                  placeholder="filter skills"
+                  aria-label="Filter skills"
+                  spellCheck={false}
+                  autoComplete="off"
+                  className="min-w-0 flex-1 bg-transparent text-gray-1000 outline-none placeholder:text-gray-600"
+                />
+              </span>
+            </label>
+            <div className="mt-1.5 flex items-center justify-between gap-4 px-3 text-[12px] leading-4 text-gray-700">
+              <span>{n ? "esc to clear" : "/ to focus"}</span>
+              <span className="tabular-nums">{n ? `${found} of ${skillCount}` : `${skillCount} skills`}</span>
+            </div>
+          </div>
 
           {found === 0 ? (
             <p className="mt-10 text-[14px] text-muted">No skill matches “{q.trim()}”. Press Escape to clear the filter.</p>
