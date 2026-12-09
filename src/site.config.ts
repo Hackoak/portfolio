@@ -104,6 +104,8 @@ export type SiteConfig = {
     smoothCursor: boolean;
     /** The handwritten notes with hand-drawn arrows in the margins beside each home section (wide screens only). */
     handNotes: boolean;
+    /** The "On rotation" record shelf on the home page. */
+    onRotation: boolean;
   };
   pages: {
     experience: { title: string; dek?: string };
@@ -235,6 +237,7 @@ export const site: SiteConfig = {
     pixelBar: true,
     smoothCursor: true,
     handNotes: true,
+    onRotation: true,
   },
 
   /* ── Sub-pages ─────────────────────────────────────────────────────────── */

@@ -61,7 +61,10 @@ export function Socials() {
               ? [{ key: "ama", to: "/ama", children: <Row icon={<AmaIcon />} label="AMA / ask me anything" /> }]
               : []),
             ...(feedEnabled
-              ? [{ key: "rss", href: "/feed.xml", external: true, children: <Row icon={<RssIcon />} label="RSS / feed.xml" arrow /> }]
+              ? [
+                  { key: "rss", href: "/feed.xml", external: true, children: <Row icon={<RssIcon />} label="RSS / feed.xml" arrow /> },
+                  { key: "jsonfeed", href: "/feed.json", external: true, children: <Row icon={<RssIcon />} label="JSON Feed / feed.json" arrow /> },
+                ]
               : []),
           ]}
         />

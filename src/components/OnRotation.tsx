@@ -43,7 +43,7 @@ function Sleeve({ r }: { r: RecordItem }) {
 export function OnRotation() {
   const [at, setAt] = useState(Math.min(7, records.length - 1));
   const list = useRef<HTMLUListElement>(null);
-  if (!records.length) return null;
+  if (!records.length || !site.effects.onRotation) return null;
   const cur = records[at];
 
   const key = (e: React.KeyboardEvent) => {

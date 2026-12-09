@@ -68,7 +68,7 @@ export const sectionHasContent = {
   oss: Boolean(githubUser),
   approach: true,
   personal: Boolean(githubUser),
-  rotation: records.length > 0,
+  rotation: records.length > 0 && site.effects.onRotation,
   contact: site.socials.some((s) => s.kind === "email" && Boolean(s.href)),
   focus: capabilities.length > 0,
   experience: has.experienceList,

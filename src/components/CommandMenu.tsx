@@ -55,7 +55,12 @@ export function CommandMenu() {
       ...(has.writing ? [go("Pages", site.pages.writing.title, "/writing")] : []),
       ...(has.resumePage ? [go("Pages", site.pages.resume.title, "/resume")] : []),
       ...(has.ama ? [go("Pages", "AMA", "/ama")] : []),
-      ...(feedEnabled ? [{ group: "Pages", label: "RSS feed", run: () => void window.open("/feed.xml", "_blank", "noopener") }] : []),
+      ...(feedEnabled
+        ? [
+            { group: "Pages", label: "RSS feed", run: () => void window.open("/feed.xml", "_blank", "noopener") },
+            { group: "Pages", label: "JSON feed", run: () => void window.open("/feed.json", "_blank", "noopener") },
+          ]
+        : []),
       ...projects.map((p) => go("Projects", p.title, `/projects/${p.slug}`)),
       ...experiences.filter((e) => e.detailed).map((e) => go("Roles", e.company, `/experience#${e.id}`)),
       {

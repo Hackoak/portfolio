@@ -33,47 +33,144 @@ function htmlFromConfig(): Plugin {
 
 const xml = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-type FeedPost = { slug: string; title: string; dek?: string; date: string };
-type FeedProject = { slug: string; title: string; body: string };
+type Block = { type: string; text?: string; items?: string[]; cite?: string };
+type FeedPost = { slug: string; title: string; dek?: string; date: string; tags: string[]; blocks: Block[] };
+type FeedProject = { slug: string; title: string; kind: string; body: string; platforms: string[]; tags: string[]; links?: { label: string; href: string }[]; blocks: Block[] };
+type FeedItem = { id: string; url: string; title: string; summary: string; html: string; date?: Date; tags: string[] };
 
-/** The feed as RSS 2.0: posts first, then each project, with links under `origin`. */
-async function buildFeed(origin: string, load: (id: string) => Promise<Record<string, unknown>>): Promise<string> {
+/** Inline **bold** and *emphasis* from the content files, as HTML. */
+const inline = (t: string) =>
+  xml(t)
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*(.+?)\*/g, "<em>$1</em>")
+    .replace(/~(.+?)~/g, "<s>$1</s>");
+
+/** A body (an array of typed blocks) as HTML, so feed readers show the whole thing. */
+function blocksToHtml(blocks: Block[]): string {
+  return blocks
+    .map((b) => {
+      if (b.type === "ul" || b.type === "ol") return `<${b.type}>${(b.items ?? []).map((i) => `<li>${inline(i)}</li>`).join("")}</${b.type}>`;
+      if (b.type === "h2") return `<h2>${inline(b.text ?? "")}</h2>`;
+      if (b.type === "quote") return `<blockquote><p>${inline(b.text ?? "")}</p>${b.cite ? `<p>${inline(b.cite)}</p>` : ""}</blockquote>`;
+      return `<p>${inline(b.text ?? "")}</p>`;
+    })
+    .join("\n");
+}
+
+/** Posts first (newest), then each project, as items that both feeds share. */
+async function feedItems(base: string, load: (id: string) => Promise<Record<string, unknown>>): Promise<FeedItem[]> {
   const { posts } = (await load("/src/content/writing.ts")) as { posts: FeedPost[] };
   const { projects } = (await load("/src/content/projects.ts")) as { projects: FeedProject[] };
-  const base = origin.replace(/\/+$/, "");
-  const item = (title: string, link: string, description: string, date?: string) => {
-    const t = date ? new Date(date) : null;
-    return [
-      "    <item>",
-      `      <title>${xml(title)}</title>`,
-      `      <link>${xml(link)}</link>`,
-      `      <guid isPermaLink="true">${xml(link)}</guid>`,
-      description ? `      <description>${xml(description)}</description>` : "",
-      t && !Number.isNaN(+t) ? `      <pubDate>${t.toUTCString()}</pubDate>` : "",
-      "    </item>",
-    ]
-      .filter(Boolean)
-      .join("\n");
+  const when = (label: string) => {
+    const d = new Date(label);
+    return Number.isNaN(+d) ? undefined : d;
   };
   return [
+    ...posts.map((p) => ({
+      id: `${base}/writing/${p.slug}`,
+      url: `${base}/writing/${p.slug}`,
+      title: p.title,
+      summary: p.dek ?? "",
+      html: blocksToHtml(p.blocks),
+      date: when(p.date),
+      tags: p.tags,
+    })),
+    ...projects.map((p) => ({
+      id: `${base}/projects/${p.slug}`,
+      url: `${base}/projects/${p.slug}`,
+      title: p.title,
+      summary: p.body,
+      html: [
+        `<p>${inline(p.body)}</p>`,
+        `<p>${xml(p.kind)} · ${xml([...p.platforms, ...p.tags].join(" · "))}</p>`,
+        blocksToHtml(p.blocks),
+        p.links?.length ? `<p>${p.links.map((l) => `<a href="${xml(l.href)}">${xml(l.label)}</a>`).join(" · ")}</p>` : "",
+      ]
+        .filter(Boolean)
+        .join("\n"),
+      tags: [p.kind, ...p.platforms, ...p.tags],
+    })),
+  ];
+}
+
+/** RSS 2.0 with the full body in each item, categories, and the channel's image and build date. */
+function rssXml(base: string, items: FeedItem[]): string {
+  const cdata = (v: string) => `<![CDATA[${v.replace(/]]>/g, "]]]]><![CDATA[>")}]]>`;
+  const newest = items.map((i) => i.date).filter((d): d is Date => Boolean(d)).sort((a, b) => +b - +a)[0];
+  return [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">',
     "  <channel>",
     `    <title>${xml(site.name)}</title>`,
     `    <link>${xml(base)}/</link>`,
     `    <description>${xml(site.meta.description)}</description>`,
     `    <language>${xml(site.meta.lang)}</language>`,
+    `    <lastBuildDate>${(newest ?? new Date()).toUTCString()}</lastBuildDate>`,
+    "    <ttl>1440</ttl>",
+    "    <generator>portfolio-template</generator>",
+    "    <image>",
+    `      <url>${xml(base)}/favicon-512.png</url>`,
+    `      <title>${xml(site.name)}</title>`,
+    `      <link>${xml(base)}/</link>`,
+    "    </image>",
     `    <atom:link href="${xml(base)}/feed.xml" rel="self" type="application/rss+xml" />`,
-    ...posts.map((p) => item(p.title, `${base}/writing/${p.slug}`, p.dek ?? "", p.date)),
-    ...projects.map((p) => item(p.title, `${base}/projects/${p.slug}`, p.body)),
+    ...items.map((i) =>
+      [
+        "    <item>",
+        `      <title>${xml(i.title)}</title>`,
+        `      <link>${xml(i.url)}</link>`,
+        `      <guid isPermaLink="true">${xml(i.id)}</guid>`,
+        `      <dc:creator>${xml(site.name)}</dc:creator>`,
+        i.summary ? `      <description>${xml(i.summary)}</description>` : "",
+        i.html ? `      <content:encoded>${cdata(i.html)}</content:encoded>` : "",
+        ...[...new Set(i.tags)].map((t) => `      <category>${xml(t)}</category>`),
+        i.date ? `      <pubDate>${i.date.toUTCString()}</pubDate>` : "",
+        "    </item>",
+      ]
+        .filter(Boolean)
+        .join("\n"),
+    ),
     "  </channel>",
     "</rss>",
     "",
   ].join("\n");
 }
 
+/** The same items as a JSON Feed 1.1, which many newer readers prefer. */
+function jsonFeed(base: string, items: FeedItem[]): string {
+  return JSON.stringify(
+    {
+      version: "https://jsonfeed.org/version/1.1",
+      title: site.name,
+      home_page_url: `${base}/`,
+      feed_url: `${base}/feed.json`,
+      description: site.meta.description,
+      language: site.meta.lang,
+      icon: `${base}/favicon-512.png`,
+      authors: [{ name: site.name, url: `${base}/` }],
+      items: items.map((i) => ({
+        id: i.id,
+        url: i.url,
+        title: i.title,
+        summary: i.summary,
+        content_html: i.html,
+        ...(i.date ? { date_published: i.date.toISOString() } : {}),
+        tags: [...new Set(i.tags)],
+      })),
+    },
+    null,
+    2,
+  );
+}
+
+async function buildFeeds(origin: string, load: (id: string) => Promise<Record<string, unknown>>) {
+  const base = origin.replace(/\/+$/, "");
+  const items = await feedItems(base, load);
+  return { rss: rssXml(base, items), json: jsonFeed(base, items) };
+}
+
 /**
- * /feed.xml: an RSS feed of your posts and projects. While developing it is
+ * /feed.xml and /feed.json: RSS and JSON feeds of your posts and projects, each with its full text. While developing it is
  * served from whatever address you are browsing; the published build writes it
  * only when `site.url` is set (feed readers need full links), and links to it
  * from the page <head>.
@@ -82,15 +179,21 @@ function rssFeed(): Plugin {
   return {
     name: "rss-feed",
     configureServer(server) {
-      server.middlewares.use("/feed.xml", async (req, res) => {
-        const host = (req as { headers?: Record<string, string | undefined> }).headers?.host;
-        const origin = `http://${host ?? "localhost"}`;
-        res.setHeader("Content-Type", "application/rss+xml; charset=utf-8");
-        res.end(await buildFeed(origin, (id) => server.ssrLoadModule(id)));
-      });
+      for (const [path, kind, type] of [["/feed.xml", "rss", "application/rss+xml"], ["/feed.json", "json", "application/feed+json"]] as const) {
+        server.middlewares.use(path, async (req, res) => {
+          const host = (req as { headers?: Record<string, string | undefined> }).headers?.host;
+          res.setHeader("Content-Type", `${type}; charset=utf-8`);
+          res.end((await buildFeeds(`http://${host ?? "localhost"}`, (id) => server.ssrLoadModule(id)))[kind]);
+        });
+      }
     },
     transformIndexHtml(html) {
-      return site.url ? html.replace("</head>", `    <link rel="alternate" type="application/rss+xml" title="${xml(site.name)}" href="/feed.xml" />\n  </head>`) : html;
+      return site.url
+        ? html.replace(
+            "</head>",
+            `    <link rel="alternate" type="application/rss+xml" title="${xml(site.name)}" href="/feed.xml" />\n    <link rel="alternate" type="application/feed+json" title="${xml(site.name)}" href="/feed.json" />\n  </head>`,
+          )
+        : html;
     },
     async generateBundle() {
       if (!site.url) {
@@ -100,7 +203,9 @@ function rssFeed(): Plugin {
       // A throwaway server just to read the typed content files the same way the app does. Production mode keeps the dev-only drafts out.
       const server = await createServer({ configFile: false, mode: "production", appType: "custom", logLevel: "silent", server: { middlewareMode: true } });
       try {
-        this.emitFile({ type: "asset", fileName: "feed.xml", source: await buildFeed(site.url, (id) => server.ssrLoadModule(id)) });
+        const feeds = await buildFeeds(site.url, (id) => server.ssrLoadModule(id));
+        this.emitFile({ type: "asset", fileName: "feed.xml", source: feeds.rss });
+        this.emitFile({ type: "asset", fileName: "feed.json", source: feeds.json });
       } finally {
         await server.close();
       }
