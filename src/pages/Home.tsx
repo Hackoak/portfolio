@@ -13,6 +13,8 @@ import { SkillsSection } from "../components/SkillsSection";
 import { PixelBanner } from "../components/PixelBanner";
 import { HandNote } from "../components/HandNote";
 import { OpenSource } from "../components/OpenSource";
+import { Contact } from "../components/Contact";
+import { QuoteGlobe } from "../components/QuoteGlobe";
 import { notes } from "../content/notes";
 import { Bookshelf } from "../components/Bookshelf";
 import { Experience } from "../components/Experience";
@@ -45,6 +47,7 @@ const SECTIONS: Record<SectionName, { node: ReactNode; rule: boolean; self?: boo
   stack: { node: <Tools />, rule: true },
   life: { node: <MyLife />, rule: true },
   watching: { node: <Watching />, rule: false },
+  contact: { node: <Contact />, rule: true },
   socials: { node: <Socials />, rule: false },
 };
 
@@ -67,6 +70,7 @@ export function Home() {
         ))}
       </main>
       {site.effects.topBanner && <PixelBanner dock />}
+      <QuoteGlobe />
       <Footer />
     </>
   );

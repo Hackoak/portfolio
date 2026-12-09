@@ -63,6 +63,7 @@ export const sectionHasContent = {
   favorites: has.favorites,
   skills: has.skills,
   oss: Boolean(githubUser),
+  contact: site.socials.some((s) => s.kind === "email" && Boolean(s.href)),
   focus: capabilities.length > 0,
   experience: has.experienceList,
   github: Boolean(githubUser) || import.meta.env.DEV,

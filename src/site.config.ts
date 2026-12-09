@@ -16,7 +16,7 @@
    you ever load the page. You shouldn't need to change them. */
 
 /** Sections of the home page, in the order they're allowed to appear. */
-export type SectionName = "work" | "projects" | "focus" | "experience" | "github" | "bookshelf" | "favorites" | "skills" | "oss" | "stack" | "life" | "watching" | "socials";
+export type SectionName = "work" | "projects" | "focus" | "experience" | "github" | "bookshelf" | "favorites" | "skills" | "oss" | "stack" | "life" | "watching" | "contact" | "socials";
 
 /** The folders that can appear in the "Work" row, in the order they're listed. */
 export type WorkFolderName = "projects" | "awards" | "education" | "playground" | "writing" | "snaps";
@@ -85,11 +85,13 @@ export type SiteConfig = {
   /** Which Work folders render, and in what order. */
   workFolders: WorkFolderName[];
   headings: Record<
-    "work" | "focus" | "experience" | "github" | "bookshelf" | "favorites" | "skills" | "oss" | "stack" | "projects" | "awards" | "education" | "life" | "socials",
+    "work" | "focus" | "experience" | "github" | "bookshelf" | "favorites" | "skills" | "oss" | "stack" | "projects" | "awards" | "education" | "life" | "contact" | "socials",
     string
   >;
   life: { paragraphs: string[] } | null;
   nowPlaying: { alt: string; caption?: string } | null;
+  /** A closing quote above the footer, over a slowly turning pixel Earth. Set to null to leave it out. */
+  quote: { text: string; by: string } | null;
   /** Visual extras that can each be switched off; off restores the page as it was without them. */
   effects: {
     /** The dot-matrix banner above the intro, and the title card it changes to when a project or experience row is hovered. */
@@ -192,7 +194,7 @@ export const site: SiteConfig = {
    * Which sections render, and in what order. Drop a name to remove it.
    * The hero and footer are always present.
    */
-  sections: ["projects", "work", "focus", "experience", "github", "bookshelf", "favorites", "skills", "oss", "stack", "life", "watching", "socials"],
+  sections: ["projects", "work", "focus", "experience", "github", "bookshelf", "favorites", "skills", "oss", "stack", "life", "watching", "contact", "socials"],
 
   /** Folders in the Work row; photo folders join once there are images. */
   workFolders: ["projects", "awards", "education", "playground", "writing", "snaps"],
@@ -207,6 +209,7 @@ export const site: SiteConfig = {
     favorites: "Favorites",
     skills: "Skills",
     oss: "Open source",
+    contact: "Contact",
     projects: "Projects",
     awards: "Awards",
     education: "Education",
@@ -217,6 +220,8 @@ export const site: SiteConfig = {
   life: null,
 
   nowPlaying: null,
+
+  quote: { text: "the hottest new programming language is english", by: "andrej karpathy" },
 
   effects: {
     topBanner: false,
