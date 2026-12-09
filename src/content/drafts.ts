@@ -1,4 +1,5 @@
 import type { Post } from "./writing";
+import type { Social } from "../site.config";
 
 /**
  * Writing prompts for sections that are still waiting for your words.
@@ -41,4 +42,28 @@ export const draftLife: string[] = import.meta.env.DEV
 
 export const draftNow: string = import.meta.env.DEV
   ? "✎ Now: one image (a book, a show, something you're building) and a short caption. Save it as src/assets/widget.png and fill in nowPlaying in site.config.ts."
+  : "";
+
+/**
+ * Platforms to fill in. Each shows as a dashed placeholder on your computer; a
+ * platform with no `href` is never a link, and none ship in the build. To go
+ * live, add the real entry to `site.socials` in site.config.ts.
+ */
+export const draftSocials: Social[] = import.meta.env.DEV
+  ? [
+      { kind: "github", label: "GitHub", handle: "✎ username", href: "" },
+      { kind: "linkedin", label: "LinkedIn", handle: "✎ profile", href: "" },
+      { kind: "x", label: "X", handle: "✎ @handle", href: "" },
+      { kind: "instagram", label: "Instagram", handle: "✎ @handle", href: "" },
+      { kind: "youtube", label: "YouTube", handle: "✎ channel", href: "" },
+      { kind: "kaggle", label: "Kaggle", handle: "✎ username", href: "" },
+      { kind: "huggingface", label: "Hugging Face", handle: "✎ username", href: "" },
+      { kind: "medium", label: "Medium", handle: "✎ @handle", href: "" },
+      { kind: "stackoverflow", label: "Stack Overflow", handle: "✎ profile", href: "" },
+    ]
+  : [];
+
+/** Tools to confirm, so the Tools I Use section reflects your real daily work. */
+export const draftTools: string = import.meta.env.DEV
+  ? "✎ Add the backend and AI tools you actually use (databases, queues, Docker, ML libraries, cloud services) to src/content/stack.ts."
   : "";

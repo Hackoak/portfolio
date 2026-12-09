@@ -2,14 +2,14 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { LazyMotion, domAnimation, m, useReducedMotion } from "motion/react";
 import { site } from "../site.config";
-import { has } from "../content";
+import { has, socials } from "../content";
 import { symbol } from "../lib/assets";
 import { SocialIcon } from "../lib/socialIcons";
 import { DropMenu } from "./DropMenu";
 
 export function Hero() {
   const [socialsOpen, setSocialsOpen] = useState(false);
-  const hasSocials = site.socials.length > 0;
+  const hasSocials = socials.length > 0;
 
   return (
     <header id="top" className="pt-28 pb-14 md:pt-28 md:pb-14 sm:pt-20 sm:pb-11">
@@ -103,7 +103,7 @@ function SocialsDock() {
   return (
     <LazyMotion features={domAnimation} strict>
       <ul
-        className="glass-nav relative isolate flex items-center rounded-2xl border-[0.5px] border-gray-alpha-400 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.6),0_1px_1px_rgba(0,0,0,0.02),0_8px_16px_-4px_rgba(0,0,0,0.04),0_24px_32px_-8px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_1px_1px_rgba(0,0,0,0.3),0_8px_16px_-4px_rgba(0,0,0,0.5),0_24px_32px_-8px_rgba(0,0,0,0.6)]"
+        className="glass-nav relative isolate flex max-w-[calc(100vw-2rem)] flex-wrap items-center rounded-2xl border-[0.5px] border-gray-alpha-400 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.6),0_1px_1px_rgba(0,0,0,0.02),0_8px_16px_-4px_rgba(0,0,0,0.04),0_24px_32px_-8px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_1px_1px_rgba(0,0,0,0.3),0_8px_16px_-4px_rgba(0,0,0,0.5),0_24px_32px_-8px_rgba(0,0,0,0.6)]"
         onMouseLeave={() => setHovered(null)}
       >
         {/* Sliding name tooltip, below the dock */}
@@ -130,16 +130,19 @@ function SocialsDock() {
           transition={spring}
         />
 
-        {site.socials.map((s) => (
+        {socials.map((s) => (
           <li key={s.label}>
             <a
-              href={s.href}
-              target="_blank"
-              rel="noopener"
+              href={s.href || undefined}
+              role={s.href ? undefined : "img"}
+              target={s.href ? "_blank" : undefined}
+              rel={s.href ? "noopener" : undefined}
               aria-label={s.label}
               onMouseEnter={(e) => enter(e.currentTarget, s.label)}
               onFocus={(e) => enter(e.currentTarget, s.label)}
-              className="relative flex h-10 w-10 items-center justify-center rounded-[12px] text-quiet transition-colors duration-150 ease-geist hover:text-gray-1000 focus-visible:text-gray-1000"
+              className={`relative flex h-10 w-10 items-center justify-center rounded-[12px] transition-colors duration-150 ease-geist ${
+                s.href ? "text-quiet hover:text-gray-1000 focus-visible:text-gray-1000" : "text-quiet/40"
+              }`}
             >
               <SocialIcon kind={s.kind} />
             </a>

@@ -48,7 +48,7 @@ export function ProjectPage() {
             </div>
           ) : null}
 
-          <div className={`reveal mt-8 rounded-3xl bg-gradient-to-br px-6 py-10 ${project.tone}`}>
+          <div className={`reveal mt-8 rounded-3xl px-6 py-10 ${project.tone}`}>
             <Phone>
               <div className="absolute inset-0">
                 <Screens project={project} />

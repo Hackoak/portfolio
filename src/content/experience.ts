@@ -55,28 +55,28 @@ export type Experience = {
 export const capabilities: Capability[] = [
   {
     id: "build",
-    title: "Apps",
-    body: "Android, iOS and web apps, mostly in Flutter, including chat, payments and e-commerce.",
+    title: "Mobile and web apps",
+    body: "Android, iOS and web apps, mostly in Flutter and Dart, including chat, payments and e-commerce. State, offline behaviour and release builds are part of the job, not an afterthought.",
   },
   {
     id: "domains",
-    title: "Backends",
-    body: "Node.js, NestJS and Socket.io services for real-time chat and notifications, plus Firebase.",
+    title: "Backend and APIs",
+    body: "Node.js, NestJS and Socket.io services for real-time chat and notifications, Firebase (Firestore, Auth, Cloud Functions, Messaging) and MongoDB behind them. I design the API with the app that will call it.",
   },
   {
-    id: "product",
-    title: "Releases",
-    body: "Full rollouts on Google Play and the Apple App Store: store policies, versioning and updates.",
-  },
-  {
-    id: "data",
-    title: "Data and ML",
-    body: "Python with TensorFlow and PyTorch to extract insights from data.",
+    id: "ai",
+    title: "AI engineering and models",
+    body: "Python with TensorFlow and PyTorch: preparing data, building and training models, and turning the results into something an app or a service can use.",
   },
   {
     id: "cloud",
     title: "Cloud and servers",
-    body: "AWS, server setup and Linux, with MongoDB behind the services.",
+    body: "AWS, server setup and Linux, so what I build has somewhere solid to run.",
+  },
+  {
+    id: "product",
+    title: "Releases",
+    body: "Full rollouts on Google Play and the Apple App Store: store policies, versioning and smooth updates for existing users.",
   },
   {
     id: "security",

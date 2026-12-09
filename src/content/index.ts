@@ -5,7 +5,7 @@ import { posts } from "./writing";
 import { projects } from "./projects";
 import { education, awards } from "./background";
 import { stack } from "./stack";
-import { draftLife, draftNow } from "./drafts";
+import { draftLife, draftNow, draftSocials } from "./drafts";
 import { playground, snaps } from "./galleries";
 
 /**
@@ -17,6 +17,9 @@ import { playground, snaps } from "./galleries";
  * no `/writing` route, without deleting a line of code. One source of truth is
  * the point: three separate `posts.length > 0` checks would eventually disagree.
  */
+/** Real links, then (on your computer only) placeholders for the platforms still to add. */
+export const socials = [...site.socials, ...draftSocials];
+
 export const has = {
   playground: playground.length > 0,
   snaps: snaps.length > 0,
@@ -30,7 +33,7 @@ export const has = {
   /** The readable CV needs roles behind it; it exists even without the PDF. */
   resumePage: experiences.length > 0,
   life: Boolean(site.life?.paragraphs.length) || draftLife.length > 0,
-  socials: site.socials.length > 0,
+  socials: socials.length > 0,
   /** The section needs both halves: something to describe, and the file itself. */
   watching: (Boolean(site.nowPlaying) && Boolean(widget)) || Boolean(draftNow),
 } as const;
@@ -43,7 +46,9 @@ export const has = {
 export const sectionHasContent = {
   work: has.projects || education.length > 0 || awards.length > 0 || has.playground || has.writing || has.snaps,
   projects: has.projects,
+  focus: capabilities.length > 0,
   experience: has.experienceList,
+  stack: stack.length > 0,
   life: has.life,
   watching: has.watching,
   socials: has.socials,

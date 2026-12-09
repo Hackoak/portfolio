@@ -3,6 +3,8 @@ import { site, type SectionName } from "../site.config";
 import { sectionHasContent } from "../content";
 import { Hero } from "../components/Hero";
 import { Work } from "../components/Work";
+import { Focus } from "../components/Focus";
+import { Tools } from "../components/Tools";
 import { Experience } from "../components/Experience";
 import { MyLife } from "../components/MyLife";
 import { Watching } from "../components/Watching";
@@ -21,7 +23,9 @@ import { Footer } from "../components/Footer";
  */
 const SECTIONS: Record<SectionName, { node: ReactNode; rule: boolean }> = {
   work: { node: <Work />, rule: true },
+  focus: { node: <Focus />, rule: true },
   experience: { node: <Experience />, rule: true },
+  stack: { node: <Tools />, rule: true },
   life: { node: <MyLife />, rule: true },
   watching: { node: <Watching />, rule: false },
   socials: { node: <Socials />, rule: false },

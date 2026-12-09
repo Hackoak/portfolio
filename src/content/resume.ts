@@ -8,7 +8,7 @@ export type SkillGroup = {
 };
 
 export const summary =
-  "Full stack app developer working across Android, iOS and web. I build backends with Node.js, NestJS and Socket.io, ship apps to Google Play and the App Store, and integrate Firebase.";
+  "Full stack app developer working across Android, iOS and web. I build backends with Node.js, NestJS and Socket.io, ship apps to Google Play and the App Store, integrate Firebase, and work in AI engineering with Python, TensorFlow and PyTorch.";
 
 /** Left off the public page on purpose; set a string to show it. */
 export const phone: string | null = null;

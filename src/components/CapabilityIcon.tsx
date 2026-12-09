@@ -38,6 +38,15 @@ const PATHS: Record<string, ReactNode> = {
     </>
   ),
   data: <path d="M4 20V11M10 20V4M16 20v-6M22 20H2" />,
+  ai: (
+    <>
+      <circle cx="5" cy="6" r="2" />
+      <circle cx="5" cy="18" r="2" />
+      <circle cx="12" cy="12" r="2" />
+      <circle cx="19" cy="12" r="2" />
+      <path d="M7 6.8l3.2 4M7 17.2l3.2-4M14 12h3" />
+    </>
+  ),
   cloud: <path d="M7 18.5h10a4.2 4.2 0 0 0 .6-8.4A5.8 5.8 0 0 0 6.4 9.4 4.6 4.6 0 0 0 7 18.5Z" />,
   security: <path d="M12 2.8 4.5 5.8v5.4c0 4.7 3.2 8.4 7.5 10 4.3-1.6 7.5-5.3 7.5-10V5.8L12 2.8Z" />,
   domains: (

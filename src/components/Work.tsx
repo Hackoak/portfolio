@@ -164,45 +164,49 @@ function previews(items: GalleryItem[], stride = 1): ReactNode[] {
 type FolderEntry = { label: string; cards: ReactNode[]; to?: string; href?: string };
 
 /**
- * Colourful covers for the folders that have no photos: the frosted pocket
- * needs something with colour behind it for the glass to read.
+ * Plain paper covers for the folders with no photos, in the same quiet style as
+ * the Writing previews: a small title over a few faux lines. No colour fills, so
+ * the frosted pocket reads against the page rather than a gradient.
  */
-const TONES = [
-  "from-teal-700 to-blue-600",
-  "from-indigo-700 to-fuchsia-600",
-  "from-amber-600 to-rose-600",
-];
-
-const cover = (title: string, i: number) => (
-  <div className={`h-full w-full bg-gradient-to-br p-[9px] ${TONES[i % TONES.length]}`}>
-    <p className="text-[11px] font-semibold leading-none text-white sm:hidden">{title[0]}</p>
-    <p className="hidden text-[8.5px] font-semibold leading-[1.2] tracking-[-0.01em] text-white sm:block">{title}</p>
+const cover = (title: string, detail?: string) => (
+  <div className="flex h-full w-full flex-col bg-background-100 p-[9px]">
+    <div className="mb-[5px] h-[3px] w-6 rounded-full bg-gray-300" />
+    <p className="mb-[3px] text-[7.5px] font-semibold leading-[1.2] tracking-[-0.01em] text-gray-1000">{title}</p>
+    {detail && <p className="mb-[6px] text-[6px] leading-[1.3] text-muted">{detail}</p>}
+    <div className="flex flex-col gap-[3px]">
+      <div className="h-[2.5px] w-full rounded-full bg-gray-200" />
+      <div className="h-[2.5px] w-4/5 rounded-full bg-gray-200" />
+      <div className="h-[2.5px] w-3/5 rounded-full bg-gray-200" />
+    </div>
   </div>
 );
 
 /** A folder that opens its own section on /experience, unless given a page. */
-function folder(id: "projects" | "awards" | "education", titles: string[], to = `/experience#${id}`): FolderEntry[] {
-  return titles.length
-    ? [{ to, label: site.headings[id], cards: titles.map(cover) }]
-    : [];
+function folder(id: "projects" | "awards" | "education", titles: ReactNode[], to = `/experience#${id}`): FolderEntry[] {
+  return titles.length ? [{ to, label: site.headings[id], cards: titles }] : [];
 }
 
 /** Only the folders listed in site.workFolders that have something behind them. */
 const folders: FolderEntry[] = site.workFolders.flatMap((name): FolderEntry[] => {
   switch (name) {
     case "projects":
-      return folder("projects", projects.map((p) => p.title), "/projects").map((f) => ({
-        ...f,
-        cards: projects.map((p) => (
-          <div className={`flex h-full w-full items-start bg-gradient-to-br p-[7px] text-white sm:p-[9px] ${p.tone}`}>
-            <AppGlyph name={p.icon} className="h-3.5 w-3.5 sm:h-5 sm:w-5" />
+      return folder(
+        "projects",
+        projects.map((p) => (
+          <div key={p.slug} className="flex h-full w-full flex-col bg-background-100 p-[9px]">
+            <span className={`mb-[6px] flex h-[18px] w-[18px] items-center justify-center rounded-[5px] text-white ${p.tone}`}>
+              <AppGlyph name={p.icon} className="h-[11px] w-[11px]" />
+            </span>
+            <p className="text-[7.5px] font-semibold leading-[1.2] tracking-[-0.01em] text-gray-1000">{p.title}</p>
+            <p className="mt-[3px] line-clamp-3 text-[6px] leading-[1.35] text-muted">{p.short}</p>
           </div>
         )),
-      }));
+        "/projects"
+      );
     case "awards":
-      return folder("awards", awards.map((a) => a.title));
+      return folder("awards", awards.map((a) => cover(a.title, a.when)));
     case "education":
-      return folder("education", education.map((e) => e.title));
+      return folder("education", education.map((e) => cover(e.title, e.when)));
     case "playground":
       return has.playground
         ? [{ to: "/playground", label: site.pages.playground.folder, cards: previews(playground) }]

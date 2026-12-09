@@ -16,7 +16,7 @@
    you ever load the page. You shouldn't need to change them. */
 
 /** Sections of the home page, in the order they're allowed to appear. */
-export type SectionName = "work" | "experience" | "life" | "watching" | "socials";
+export type SectionName = "work" | "focus" | "experience" | "stack" | "life" | "watching" | "socials";
 
 /** The folders that can appear in the "Work" row, in the order they're listed. */
 export type WorkFolderName = "projects" | "awards" | "education" | "playground" | "writing" | "snaps";
@@ -39,6 +39,10 @@ export type SocialKind =
   | "figma"
   | "threads"
   | "mastodon"
+  | "kaggle"
+  | "huggingface"
+  | "medium"
+  | "stackoverflow"
   | "website";
 
 export type Social = {
@@ -47,6 +51,7 @@ export type Social = {
   label: string;
   /** Display text in the "Where to Find Me?" list. Omit to show the label alone. */
   handle?: string;
+  /** Leave empty for a dev-only placeholder (see content/drafts.ts). */
   href: string;
 };
 
@@ -62,7 +67,10 @@ export type SiteConfig = {
   sections: SectionName[];
   /** Which Work folders render, and in what order. */
   workFolders: WorkFolderName[];
-  headings: Record<"work" | "experience" | "projects" | "awards" | "education" | "life" | "socials", string>;
+  headings: Record<
+    "work" | "focus" | "experience" | "stack" | "projects" | "awards" | "education" | "life" | "socials",
+    string
+  >;
   life: { paragraphs: string[] } | null;
   nowPlaying: { alt: string; caption?: string } | null;
   pages: {
@@ -97,8 +105,10 @@ export const site: SiteConfig = {
   /* ── The intro ─────────────────────────────────────────────────────────── */
 
   bio: [
-    "I build Android, iOS and web apps, along with the Node.js and NestJS backends behind them.",
-    "I like owning a release end to end, from architecture to the Play Store and App Store.",
+    "I'm Hari, a full stack developer in Trivandrum. I build Android, iOS and web apps, mostly in Flutter, along with the Node.js and NestJS backends behind them.",
+    "Since 2020 I've worked on chat, payments and e-commerce apps, real-time services with Socket.io, and Firebase. I like owning a release end to end: the architecture, the Play Store and App Store rollout, and the updates that follow.",
+    "Beyond the apps, I work on the backend side (APIs, servers on AWS and Linux, MongoDB) and in AI engineering: Python with TensorFlow and PyTorch, building and training models, and turning data into something people can use.",
+    "Security is a standing interest, from AES encryption in ArmorDef to learning how systems get attacked, so I can build ones that hold up.",
   ],
 
   /* ── Where to find you ─────────────────────────────────────────────────── */
@@ -135,14 +145,16 @@ export const site: SiteConfig = {
    * Which sections render, and in what order. Drop a name to remove it.
    * The hero and footer are always present.
    */
-  sections: ["work", "experience", "life", "watching", "socials"],
+  sections: ["work", "focus", "experience", "stack", "life", "watching", "socials"],
 
   /** Folders in the Work row; photo folders join once there are images. */
   workFolders: ["projects", "awards", "education", "playground", "writing", "snaps"],
 
   headings: {
     work: "Things I've Done",
+    focus: "What I Do",
     experience: "Experience",
+    stack: "Tools I Use",
     projects: "Projects",
     awards: "Awards",
     education: "Education",

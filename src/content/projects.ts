@@ -9,7 +9,7 @@ export type Project = {
   body: string;
   platforms: string[];
   tags: string[];
-  /** Tailwind gradient for the icon and the screen placeholder. */
+  /** Flat Tailwind background for the icon and the screen placeholder. */
   tone: string;
   icon: "lock" | "spark";
   /** Store, repo or live links. Leave out until there is a real one. */
@@ -39,7 +39,7 @@ export const projects: Project[] = [
     body: "A password manager that keeps every account in one place, with double AES encryption.",
     platforms: ["Android", "iOS", "Web"],
     tags: ["Flutter", "AES encryption"],
-    tone: "from-teal-700 to-blue-600",
+    tone: "bg-teal-700",
     icon: "lock",
     blocks: [
       { type: "h2", text: "What it does" },
@@ -67,7 +67,7 @@ export const projects: Project[] = [
     body: "An assistant for daily needs, from scheduling to home automation, built in Python.",
     platforms: ["Python"],
     tags: ["AI", "Voice", "Face detection"],
-    tone: "from-indigo-700 to-fuchsia-600",
+    tone: "bg-indigo-700",
     icon: "spark",
     blocks: [
       { type: "h2", text: "What it does" },

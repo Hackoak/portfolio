@@ -1,4 +1,6 @@
 import { site } from "../site.config";
+import { socials } from "../content";
+import { SocialIcon } from "../lib/socialIcons";
 import { HighlightList } from "./HighlightList";
 import { CopyEmail } from "./CopyEmail";
 
@@ -14,15 +16,22 @@ export function Socials() {
         <HighlightList
           className="reveal -mx-3 flex flex-col"
           itemClassName="flex items-center justify-between px-3 py-2.5 text-[14px] font-normal text-gray-1000 no-underline"
-          items={site.socials.map((s) => ({
+          items={socials.map((s) => ({
             key: s.label,
-            href: s.href,
+            href: s.href || undefined,
             external: s.href.startsWith("http"),
             children: (
               <>
                 {/* A link with no handle stands on its label alone. */}
-                <span>{s.handle ? `${s.label} / ${s.handle}` : s.label}</span>
-                <span aria-hidden>↗</span>
+                <span className="flex items-center gap-3">
+                  <span className="text-quiet">
+                    <SocialIcon kind={s.kind} />
+                  </span>
+                  <span className={s.href ? "" : "text-muted"}>
+                    {s.handle ? `${s.label} / ${s.handle}` : s.label}
+                  </span>
+                </span>
+                {s.href && <span aria-hidden>↗</span>}
               </>
             ),
           }))}

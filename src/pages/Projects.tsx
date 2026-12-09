@@ -62,7 +62,7 @@ export function Projects() {
           <p className="reveal mt-2 text-[14px] leading-[1.55] text-muted">Tap an app to open it.</p>
 
           <Phone className="reveal mt-10">
-            <div ref={screen} className="absolute inset-0 flex flex-col bg-gradient-to-b from-slate-700 via-slate-800 to-slate-950 px-5 pb-6 pt-16">
+            <div ref={screen} className="absolute inset-0 flex flex-col bg-slate-900 px-5 pb-6 pt-16">
               {/* Hidden from the keyboard while an app covers it. */}
               <div className="flex flex-1 flex-col" inert={Boolean(open)}>
                 <ul className="grid grid-cols-3 gap-x-3 gap-y-5">
@@ -72,7 +72,7 @@ export function Projects() {
                         type="button"
                         aria-label={`Open ${p.title}`}
                         onClick={(e) => launch(p, e.currentTarget)}
-                        className={`mx-auto flex h-14 w-14 items-center justify-center rounded-[15px] bg-gradient-to-br text-white shadow-lg transition-transform duration-150 ease-out active:scale-95 ${p.tone}`}
+                        className={`mx-auto flex h-14 w-14 items-center justify-center rounded-[15px] text-white shadow-lg transition-transform duration-150 ease-out active:scale-95 ${p.tone}`}
                       >
                         <AppGlyph name={p.icon} className="h-7 w-7" />
                       </button>
