@@ -106,6 +106,8 @@ export type SiteConfig = {
     handNotes: boolean;
     /** The "On rotation" record shelf on the home page. */
     onRotation: boolean;
+    /** The small flight game that opens from a button in the page header. */
+    game: boolean;
   };
   pages: {
     experience: { title: string; dek?: string };
@@ -239,6 +241,7 @@ export const site: SiteConfig = {
     smoothCursor: true,
     handNotes: true,
     onRotation: true,
+    game: true,
   },
 
   /* ── Sub-pages ─────────────────────────────────────────────────────────── */

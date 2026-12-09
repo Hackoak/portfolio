@@ -2,6 +2,7 @@ import { site } from "../site.config";
 import { SocialIcon } from "../lib/socialIcons";
 import { useClock, useWeather } from "../lib/place";
 import { Place } from "./Place";
+import { FlightGame } from "./FlightGame";
 
 const WEATHER_ICON = {
   sun: (
@@ -73,6 +74,7 @@ export function SiteHeader() {
               <SocialIcon kind={s.kind} />
             </a>
           ))}
+          <FlightGame />
         </div>
       </div>
     </div>

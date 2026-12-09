@@ -1,0 +1,10 @@
+.flightgame { position: relative; display: inline-flex; }
+.flightbtn { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin: -2px 0; padding: 0; border: 0; border-radius: 7px; background: none; color: var(--color-gray-1000); cursor: pointer; transition: opacity .1s ease-out, background-color .15s; }
+.flightbtn:hover, .flightbtn[aria-expanded="true"] { background: var(--color-gray-alpha-200); }
+.flightbtn svg { width: 15px; height: 15px; }
+.flightpanel { position: absolute; z-index: 60; top: calc(100% + 10px); right: 0; width: 338px; padding: 9px 9px 7px; border: 1px solid var(--color-gray-alpha-300); border-radius: 14px; background: var(--color-background-100); box-shadow: 0 16px 36px -14px rgb(0 0 0 / .3), 0 2px 6px rgb(0 0 0 / .06); transform-origin: top right; animation: flight-in .18s cubic-bezier(.23, 1, .32, 1); }
+.flightpanel canvas { display: block; border-radius: 8px; border: 1px solid var(--color-gray-alpha-200); touch-action: manipulation; cursor: pointer; }
+.flightpanel p { margin: 7px 0 0; text-align: center; font: 11px/1 var(--font-mono, ui-monospace, monospace); color: var(--color-gray-700); }
+@keyframes flight-in { from { opacity: 0; transform: scale(.96) translateY(-4px); } }
+@media (max-width: 420px) { .flightpanel { right: -12px; max-width: calc(100vw - 24px); } }
+@media (prefers-reduced-motion: reduce) { .flightpanel { animation: none; } }
