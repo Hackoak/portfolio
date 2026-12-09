@@ -4,6 +4,7 @@ import { has } from "./content";
 import { useReveal } from "./hooks/useReveal";
 import { useInteractionFeedback } from "./hooks/useInteractionFeedback";
 import { useDocumentTitle } from "./hooks/useDocumentTitle";
+import { ClickSpark } from "./components/ClickSpark";
 import { Preloader } from "./components/Preloader";
 import { BottomNav } from "./components/BottomNav";
 import { CommandMenu } from "./components/CommandMenu";
@@ -35,6 +36,7 @@ export function App() {
   return (
     <>
       <Preloader />
+      <ClickSpark />
       <a href="#main" className="skip">
         Skip to content
       </a>

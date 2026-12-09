@@ -46,3 +46,16 @@
 [data-theme="dark"] .preloader { background: #0e0e0e; }
 .preloader.leaving { transform: translateY(-100%); pointer-events: none; }
 .preloader svg { width: min(420px, 88vw); aspect-ratio: 16 / 9; height: auto; overflow: visible; }
+
+/* About lines arrive one after another: rise, unblur, fade in. Held until the preloader has gone. */
+@keyframes fadeInUp { 0% { opacity: 0; filter: blur(10px); transform: translateY(20px); } 100% { opacity: 1; filter: blur(0); transform: translateY(0); } }
+.fadein { opacity: 0; animation: fadeInUp .6s ease-out forwards; animation-delay: calc(var(--d, 0) * .1s); animation-play-state: paused; }
+html[data-ready] .fadein { animation-play-state: running; }
+@media (prefers-reduced-motion: reduce) { .fadein { opacity: 1; animation: none; } }
+
+/* A spine lifts a little under the pointer */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .book { transition: width .36s cubic-bezier(.22,1,.36,1), transform .28s cubic-bezier(.34,1.56,.64,1); }
+  .book[aria-pressed="false"]:hover { transform: translateY(-10px); }
+}
+#clickspark { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9999; }

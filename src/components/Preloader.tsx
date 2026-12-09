@@ -4,6 +4,8 @@ import "./about.css";
 const DURATION = 2800;
 const KEY = "preloader-seen";
 
+const ready = () => document.documentElement.setAttribute("data-ready", "");
+
 const seen = () => {
   try {
     return sessionStorage.getItem(KEY) === "1";
@@ -59,6 +61,7 @@ export function Preloader() {
     const leave = window.setTimeout(() => {
       document.documentElement.style.overflow = "";
       setState("leaving");
+      ready();
       window.dispatchEvent(new Event("preloader:reveal"));
     }, DURATION + 150);
     return () => {
@@ -67,6 +70,11 @@ export function Preloader() {
       document.documentElement.style.overflow = "";
     };
   }, [state === "on"]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /* Nothing to wait for: let the page start its own entrances. */
+  useEffect(() => {
+    if (state === "gone") ready();
+  }, [state]);
 
   /* Once it has slid away, take it out of the page. */
   useEffect(() => {

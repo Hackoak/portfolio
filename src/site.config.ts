@@ -144,6 +144,12 @@ export const site: SiteConfig = {
       handle: "harikrishnanprofessions@gmail.com",
       href: "mailto:harikrishnanprofessions@gmail.com",
     },
+    {
+      kind: "github",
+      label: "GitHub",
+      handle: "Hackoak",
+      href: "https://github.com/Hackoak",
+    }
   ],
 
   /** Path to a file in `public/`, or null to hide every résumé link. */

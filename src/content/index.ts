@@ -19,7 +19,7 @@ import { books } from "./books";
  * the point: three separate `posts.length > 0` checks would eventually disagree.
  */
 /** Real links, then (on your computer only) placeholders for the platforms still to add. */
-export const socials = [...site.socials, ...draftSocials];
+export const socials = [...site.socials, ...draftSocials.filter((d) => !site.socials.some((s) => s.kind === d.kind))];
 
 /** GitHub username, from the github entry in `site.socials` (a link or an @handle). */
 export const githubUser: string | null = (() => {

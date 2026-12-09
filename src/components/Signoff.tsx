@@ -7,7 +7,7 @@ const STATES = ["~ shipping...", "~ debugging...", "~ deploying...", "~ training
 export function Signoff() {
   const [i, setI] = useState(0);
   return (
-    <div className="signoff reveal">
+    <div className="signoff">
       <span aria-live="polite">{STATES[i]}</span>
       <button type="button" className="dotbtn" aria-label="Change status" onClick={() => setI((n) => (n + 1) % STATES.length)} />
     </div>

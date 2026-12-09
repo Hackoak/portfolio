@@ -7,6 +7,7 @@ import { SocialIcon } from "../lib/socialIcons";
 import { DropMenu } from "./DropMenu";
 import { Rich } from "../lib/rich";
 import { Signoff } from "./Signoff";
+import { Glitch } from "./Glitch";
 import "./about.css";
 
 export function Hero() {
@@ -24,7 +25,7 @@ export function Hero() {
         <h1 className="reveal text-[40px] font-semibold leading-[1.05] tracking-[-0.035em] text-gray-1000 sm:text-[52px]">
           {site.name.startsWith(site.nameStrong) ? (
             <>
-              {site.nameStrong}
+              <Glitch text={site.nameStrong} />
               <span className="font-medium text-quiet">{site.name.slice(site.nameStrong.length)}</span>
             </>
           ) : (
@@ -37,12 +38,13 @@ export function Hero() {
         {site.bio.map((para, i) => (
           <p
             key={i}
-            className="reveal mb-4 text-[14px] font-normal leading-[1.65] text-gray-900"
+            className="fadein mb-4 text-[14px] font-normal leading-[1.65] text-gray-900"
+            style={{ ["--d" as string]: i + 2 }}
           >
             <Rich text={para} />
           </p>
         ))}
-        <p className="reveal mb-4 text-[14px] font-normal leading-[1.65] text-gray-900">
+        <p className="fadein mb-4 text-[14px] font-normal leading-[1.65] text-gray-900" style={{ ["--d" as string]: site.bio.length + 2 }}>
           Open to work on app, backend or AI engineering roles. Connect on{" "}
           {linkedin ? (
             <a href={linkedin.href} target="_blank" rel="noreferrer" className="dashed-link">LinkedIn</a>
@@ -52,7 +54,7 @@ export function Hero() {
           or drop a{" "}
           {mail ? <a href={mail.href} className="dashed-link">mail</a> : <span className="text-muted">mail</span>}.
         </p>
-        <div className="mb-8">
+        <div className="fadein mb-8" style={{ ["--d" as string]: site.bio.length + 3 }}>
           <Signoff />
         </div>
         {(hasSocials || site.resume || has.resumePage) && (
