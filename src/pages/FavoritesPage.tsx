@@ -3,24 +3,27 @@ import { Link } from "react-router-dom";
 import { site } from "../site.config";
 import { favorites, favoriteKinds, favoritesSummary, type FavKind } from "../content/favorites";
 import { FavoritesList } from "../components/FavoritesList";
+import { SortMenu } from "../components/SortMenu";
 import { Footer } from "../components/Footer";
 
-type Sort = "latest" | "oldest" | "az";
+type Sort = "Latest" | "Oldest" | "A–Z";
 const chip = "rounded-full border px-2.5 py-0.5 text-[12px] transition-colors duration-150";
+
+const sorts: Sort[] = ["Latest", "Oldest", "A–Z"];
 
 /** Every favourite: search, filter by kind, sort. */
 export function FavoritesPage() {
   const [q, setQ] = useState("");
   const [kind, setKind] = useState<FavKind | "All">("All");
-  const [sort, setSort] = useState<Sort>("latest");
+  const [sort, setSort] = useState<Sort>("Latest");
 
   const shown = useMemo(() => {
     const n = q.trim().toLowerCase();
     const list = favorites.filter(
       (f) => (kind === "All" || f.kind === kind) && (!n || `${f.name} ${f.note}`.toLowerCase().includes(n)),
     );
-    if (sort === "oldest") return [...list].reverse();
-    if (sort === "az") return [...list].sort((a, b) => a.name.localeCompare(b.name));
+    if (sort === "Oldest") return [...list].reverse();
+    if (sort === "A–Z") return [...list].sort((a, b) => a.name.localeCompare(b.name));
     return list;
   }, [q, kind, sort]);
 
@@ -42,7 +45,7 @@ export function FavoritesPage() {
             aria-label="Search favourites"
             className="reveal mt-6 h-[30px] w-full rounded-lg border border-gray-alpha-300 bg-transparent px-3 text-[14px] text-gray-1000 outline-none placeholder:text-faint focus:border-gray-alpha-500"
           />
-          <div className="reveal mt-3 flex flex-wrap items-center gap-2">
+          <div className="reveal relative z-20 mt-3 flex flex-wrap items-center gap-2">
             {(["All", ...favoriteKinds] as const).map((k) => (
               <button
                 key={k}
@@ -54,16 +57,7 @@ export function FavoritesPage() {
                 {k}
               </button>
             ))}
-            <select
-              value={sort}
-              onChange={(e) => setSort(e.target.value as Sort)}
-              aria-label="Sort"
-              className="ml-auto h-7 rounded-md border border-gray-alpha-300 bg-transparent px-2 text-[12px] text-muted"
-            >
-              <option value="latest">Latest</option>
-              <option value="oldest">Oldest</option>
-              <option value="az">A–Z</option>
-            </select>
+            <span className="ml-auto"><SortMenu value={sort} options={sorts} onChange={setSort} label="Sort favorites" /></span>
           </div>
 
           <div className="mt-6">
