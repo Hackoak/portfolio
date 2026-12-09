@@ -3,9 +3,7 @@ import { site } from "../../site.config";
 import { experiences } from "../../content/experience";
 import { ordinal } from "./visits";
 
-type Cell = { key: string; label: string; state: "lived" | "living" | "ahead"; goal: boolean };
-
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+type Cell = { key: string; year?: string; label: string; state: "lived" | "living" | "ahead"; goal: boolean };
 
 /** One square per year of life, with the milestones from site.config.strip. */
 function lifeCells(): { cells: Cell[]; label: string; caption: string } | null {
@@ -29,30 +27,34 @@ function lifeCells(): { cells: Cell[]; label: string; caption: string } | null {
   return { cells, label: `${age} years old`, caption: `Fig 0.5 · ${cfg.years} squares, one for each year.` };
 }
 
-/** One square per month of working life, with a ring where a new role began. */
+/** One square per calendar year of working life, labelled with the year, with a ring where a role began. */
 function careerCells(): { cells: Cell[]; label: string; caption: string } | null {
-  const idx = (s: string) => {
+  const year = (s: string) => {
     const d = new Date(`1 ${s}`);
-    return Number.isNaN(d.getTime()) ? null : d.getFullYear() * 12 + d.getMonth();
+    return Number.isNaN(d.getTime()) ? null : d.getFullYear();
   };
-  const starts = experiences.map((e) => idx(e.dates.from)).filter((n): n is number => n !== null);
+  const starts = experiences.map((e) => year(e.dates.from)).filter((n): n is number => n !== null);
   if (!starts.length) return null;
   const first = Math.min(...starts);
-  const nowD = new Date();
-  const now = nowD.getFullYear() * 12 + nowD.getMonth();
-  const name = (m: number) => `${MONTHS[m % 12]} ${Math.floor(m / 12)}`;
-  const byStart = new Map(experiences.map((e) => [idx(e.dates.from), e]));
-  const cells = Array.from({ length: now - first + 13 }, (_, i): Cell => {
-    const m = first + i;
-    const role = byStart.get(m);
+  const now = new Date().getFullYear();
+  const byStart = new Map<number, (typeof experiences)[number]>();
+  for (const e of experiences) {
+    const y = year(e.dates.from);
+    if (y !== null && !byStart.has(y)) byStart.set(y, e);
+  }
+  const cells = Array.from({ length: now - first + 4 }, (_, i): Cell => {
+    const y = first + i;
+    const role = byStart.get(y);
     return {
-      key: `m${m}`,
-      label: role ? `${name(m)} · started as ${role.title} at ${role.company}` : m === now ? `${name(m)} · this month` : m > now ? name(m) : `${name(m)} · month ${i + 1} on the job`,
-      state: m < now ? "lived" : m === now ? "living" : "ahead",
+      key: `y${y}`,
+      year: String(y),
+      label: role ? `${y} · started as ${role.title} at ${role.company}` : y === now ? `${y} · this year` : y > now ? `${y}` : `${y} · year ${i + 1} on the job`,
+      state: y < now ? "lived" : y === now ? "living" : "ahead",
       goal: Boolean(role),
     };
   });
-  return { cells, label: `${now - first + 1} months of work`, caption: `Fig 0.5 · ${now - first + 1} months at work since ${name(first)}. One square is one month.` };
+  const n = now - first + 1;
+  return { cells, label: `${n} years of work`, caption: `Fig 0.5 · ${n} years at work since ${first}. One square is one year.` };
 }
 
 /**
@@ -106,11 +108,14 @@ export function LifeStrip() {
             tabIndex={0}
             role="img"
             aria-label={c.label}
-            className={["lifecell", c.state === "lived" && "lived", c.state === "living" && "living", c.goal && "goal"].filter(Boolean).join(" ")}
+            className={["lifeyear", c.year && "labelled"].filter(Boolean).join(" ")}
             onPointerEnter={(e) => show(i, c.label, e.currentTarget)}
             onFocus={(e) => show(i, c.label, e.currentTarget)}
             onBlur={hide}
-          />
+          >
+            <span className={["lifecell", c.state === "lived" && "lived", c.state === "living" && "living", c.goal && "goal"].filter(Boolean).join(" ")} />
+            {c.year && <span className="yr">{c.year}</span>}
+          </span>
         ))}
       </div>
     </div>

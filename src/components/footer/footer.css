@@ -89,7 +89,7 @@
 .visittop .count { min-width: 4.5ch; text-align: right; font-variant-numeric: tabular-nums; }
 
 /* The stub */
-.stubwrap { position: relative; margin: 0; padding: 56px 0; border-top: 1px solid rgba(255,255,255,.22); perspective: 800px; overflow: hidden; --gx: 0; --gy: 0; display: flex; flex-direction: column; align-items: center; }
+.stubwrap { position: relative; margin: 0; padding: 104px 0 96px; justify-content: center; border-top: 1px solid rgba(255,255,255,.22); perspective: 800px; overflow: hidden; --gx: 0; --gy: 0; display: flex; flex-direction: column; align-items: center; }
 .stubwrap::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(to bottom, rgba(255,255,255,.07) 0 1px, transparent 1px 4px); background-position: 0 calc(var(--gy) * -3px); }
 .stubwrap::after { content: ""; position: absolute; left: 50%; top: 50%; width: 620px; height: 620px; pointer-events: none; opacity: calc(.28 + var(--tilt, 0) * .5); translate: calc(-50% - var(--gx) * 26px) calc(-50% - var(--gy) * 26px); rotate: calc(var(--gx) * 9deg); scale: calc(1 + var(--tilt, 0) * .04); border-radius: 50%; border: 1px solid rgba(255,255,255,.5); box-shadow: 0 0 0 36px transparent, inset 0 0 0 56px transparent, 0 0 0 1px rgba(255,255,255,.2); -webkit-mask: radial-gradient(circle 190px at calc(50% + var(--gx) * 40%) calc(50% + var(--gy) * 40%), #000, rgba(0,0,0,.85) 40%, rgba(0,0,0,.3) 100%); mask: radial-gradient(circle 190px at calc(50% + var(--gx) * 40%) calc(50% + var(--gy) * 40%), #000, rgba(0,0,0,.85) 40%, rgba(0,0,0,.3) 100%); }
 .stubwrap > * { position: relative; z-index: 1; }
@@ -135,8 +135,8 @@
 .stubclaim.done, .stubclaim.done:disabled { opacity: 1; cursor: default; transform: none; }
 .stubclaim .ticket { width: 16px; height: 12px; }
 .stubmotion { margin-top: 12px; background: none; border: 0; color: rgba(255,255,255,.8); font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; text-decoration: underline; cursor: pointer; }
-.stubtoast { margin-top: 14px; min-height: 28px; padding: 6px 10px; border-radius: 6px; background: #fff; color: var(--sheet); font-family: var(--mono); font-size: 11px; letter-spacing: .04em; opacity: 0; translate: 0 6px; transition: opacity .2s, translate .2s; }
-.stubtoast.open { opacity: 1; translate: 0 0; }
+.stubtoast { position: absolute !important; left: 50%; bottom: 24px; translate: -50% 6px; margin: 0; min-height: 28px; padding: 6px 10px; border-radius: 6px; background: #fff; color: var(--sheet); font-family: var(--mono); font-size: 11px; letter-spacing: .04em; opacity: 0; translate: 0 6px; transition: opacity .2s, translate .2s; }
+.stubtoast.open { opacity: 1; translate: -50% 0; }
 .stubtoast.bad { color: #b42318; }
 
 /* Meta row + strip + title block */
@@ -149,14 +149,17 @@
 
 .life { margin-top: 24px; }
 .lifefig { margin-bottom: 14px !important; }
-.lifestrip { position: relative; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 4px; max-width: 100%; }
-.lifecell { position: relative; width: 8px; height: 8px; border: 1px solid rgba(255,255,255,.4); border-radius: 1.5px; cursor: default; outline: none; transition: background .14s, border-color .14s, scale .14s; }
-.lifecell::before { content: ""; position: absolute; inset: -27px -2px -80px; }
+.lifestrip { position: relative; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 4px 18px; max-width: 100%; }
+.lifecell { position: relative; width: 14px; height: 14px; border: 1px solid rgba(255,255,255,.4); border-radius: 1.5px; cursor: default; outline: none; transition: background .14s, border-color .14s, scale .14s; }
+.lifeyear { position: relative; display: inline-flex; flex-direction: column; align-items: center; gap: 6px; outline: none; cursor: default; }
+.lifeyear::before { content: ""; position: absolute; inset: -27px -2px -10px; }
+.lifeyear .yr { font-family: var(--mono); font-size: 9.5px; letter-spacing: .06em; font-variant-numeric: tabular-nums; color: rgba(255,255,255,.6); transition: color .14s; }
+.lifeyear:hover .yr, .lifeyear:focus-visible .yr { color: #fff; }
+.lifeyear:hover .lifecell, .lifeyear:focus-visible .lifecell { scale: 1.35; border-color: #fff; }
 .lifecell.lived { background: rgba(255,255,255,.75); border-color: transparent; }
 .lifecell.living { background: #fff; border-color: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.22); }
 .lifecell.goal { border-radius: 50%; border-color: rgba(255,255,255,.7); }
 .lifecell.goal.lived { background: #fff; border-color: #fff; }
-.lifecell:hover, .lifecell:focus-visible { scale: 1.35; border-color: #fff; }
 .lifetip { position: absolute; bottom: calc(100% + 12px); translate: -50% 4px; padding: 4px 8px 5px; border-radius: 4px; white-space: nowrap; font-family: var(--mono); font-size: 10.5px; letter-spacing: .04em; line-height: 1.2; color: var(--sheet); background: #fff; z-index: 5; opacity: 0; pointer-events: none; overflow: hidden; box-sizing: border-box; transition: left .26s cubic-bezier(.3,.7,.2,1), width .26s cubic-bezier(.3,.7,.2,1), opacity .16s, translate .16s; }
 .lifetip.open { opacity: 1; translate: -50% 0; }
 .lifetip .words { display: block; width: max-content; }

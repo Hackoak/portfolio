@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { landMask } from "../../lib/landMask";
-import { DEVICES, useVisits, type Place } from "./visits";
+import { DEVICES, useVisits, useViewerSpot, type Place } from "./visits";
 import { DraftNote } from "../DraftNote";
 
 const { cols: COLS, rows: ROWS, north: NORTH, south: SOUTH, cells } = landMask;
@@ -49,6 +49,7 @@ function isNight(lat: number, lon: number, ms: number): boolean {
  */
 export function Visitors() {
   const data = useVisits();
+  const spot = useViewerSpot(data?.you);
   const [range, setRange] = useState<"all" | "day">("all");
   const [hotCountry, setHotCountry] = useState<string | null>(null);
   const [tip, setTip] = useState<Place | null>(null);
@@ -70,8 +71,8 @@ export function Visitors() {
   const { places: all, last, now, devices, recent } = data;
   const places = range === "day" ? all.map((p) => ({ ...p, n: recent[`${p.la},${p.lo}`] ?? 0 })).filter((p) => p.n > 0) : all;
   const max = Math.max(2, ...places.map((p) => p.n));
-  const size = (p: Place) => (range === "day" ? 2 : 1 + 2 * Math.pow(Math.log(Math.max(1, p.n)) / Math.log(max), 1.2));
-  const alpha = (p: Place) => (range === "day" ? 1 : 0.35 + 0.65 * (Math.log(Math.max(1, p.n)) / Math.log(max)));
+  const size = (p: Place) => 0.7 + Math.min(1, Math.log10(Math.max(1, p.n)) / 2) * 0.5;
+  const alpha = (p: Place) => (range === "day" ? 1 : 0.12 + 0.88 * Math.pow(Math.log(Math.max(1, p.n)) / Math.log(max), 2));
 
   const byCountry = new Map<string, number>();
   for (const p of places) byCountry.set(p.k, (byCountry.get(p.k) ?? 0) + p.n);
@@ -79,7 +80,7 @@ export function Visitors() {
   const topMax = top[0]?.[1] ?? 1;
   const deviceRows = DEVICES.filter(([k]) => (devices[k] ?? 0) > 0).sort((a, b) => (devices[b[0]] ?? 0) - (devices[a[0]] ?? 0));
   const lastName = [last.c, last.k ? countryName(last.k) : null].filter(Boolean).join(", ") || "somewhere";
-  const lastAt = project(last.la, last.lo);
+  const lastAt = project(spot?.la ?? last.la, spot?.lo ?? last.lo);
   const nowMs = clock;
 
   return (
@@ -110,7 +111,7 @@ export function Visitors() {
             {land.map(([x, y]) => {
               const lat = (Math.atan(Math.sinh(TOP - ((y + 0.5) / ROWS) * SPAN)) * 180) / Math.PI;
               const lon = ((x + 0.5) / COLS) * 360 - 180;
-              return <rect key={`${x},${y}`} className={isNight(lat, lon, nowMs) ? "night" : ""} x={x} y={y} width={1} height={1} />;
+              return <rect key={`${x},${y}`} className={isNight(lat, lon, nowMs) ? "night" : ""} x={x + 0.28} y={y + 0.28} width={0.44} height={0.44} />;
             })}
           </g>
           <g>
@@ -126,6 +127,7 @@ export function Visitors() {
               );
             })}
             <g className="lastvisit">
+              <title>{spot ? "You are here" : "Latest visit"}</title>
               <rect className="pulse" x={lastAt.x - 1.5} y={lastAt.y - 1.5} width={3} height={3} />
               <rect className="pulse late" x={lastAt.x - 1.5} y={lastAt.y - 1.5} width={3} height={3} />
               <rect className="ring" x={lastAt.x - 1.5} y={lastAt.y - 1.5} width={3} height={3} />

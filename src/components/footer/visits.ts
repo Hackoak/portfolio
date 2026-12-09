@@ -218,3 +218,29 @@ export async function recordClaim(): Promise<number | null> {
     return null;
   }
 }
+
+/**
+ * Where the viewer is, for the green marker. Uses the counter's own guess when it
+ * has one, then the browser's location if this site was already allowed to see it
+ * (never prompts), otherwise asks once. Rounded to a degree; never sent anywhere.
+ */
+export function useViewerSpot(you?: Visitor): { la: number; lo: number } | null {
+  const [spot, setSpot] = useState<{ la: number; lo: number } | null>(null);
+  useEffect(() => {
+    if (you?.la != null && you?.lo != null) {
+      setSpot({ la: you.la, lo: you.lo });
+      return;
+    }
+    if (!you || typeof navigator === "undefined" || !navigator.geolocation) return;
+    let alive = true;
+    navigator.geolocation.getCurrentPosition(
+      (p) => alive && setSpot({ la: Math.round(p.coords.latitude), lo: Math.round(p.coords.longitude) }),
+      () => {},
+      { maximumAge: 3_600_000, timeout: 8000 },
+    );
+    return () => {
+      alive = false;
+    };
+  }, [you?.la, you?.lo, !!you]);
+  return spot;
+}
