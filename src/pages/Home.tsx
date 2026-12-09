@@ -60,7 +60,7 @@ export function Home() {
           </Fragment>
         ))}
       </main>
-      <PixelBanner dock />
+      {site.effects.topBanner && <PixelBanner dock />}
       <Footer />
     </>
   );

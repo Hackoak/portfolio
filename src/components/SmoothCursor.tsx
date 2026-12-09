@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { site } from "../site.config";
 import "./cursor.css";
 
 const TAU = 18; // ms: how quickly the arrow catches up with the real pointer
@@ -6,7 +7,7 @@ const HOT_X = 6; // where the arrow's tip sits inside its box
 const HOT_Y = 5;
 
 /**
- * A drawn arrow that trails the real pointer a hair behind it, in place of the
+ * A drawn arrowhead that trails the real pointer a hair behind it, in place of the
  * system cursor. Over links and buttons it shrinks and fades so the thing under
  * it reads; over text fields it steps aside for the normal text cursor. Mouse
  * only, and not at all under reduced motion or on touch screens, where the
@@ -16,8 +17,9 @@ export function SmoothCursor() {
   const el = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!matchMedia("(hover: hover) and (pointer: fine)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const node = el.current!;
+    if (!site.effects.smoothCursor || !matchMedia("(hover: hover) and (pointer: fine)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const node = el.current;
+    if (!node) return;
     const root = document.documentElement;
     let x = 0, y = 0, tx = 0, ty = 0, raf = 0, last = 0, started = false;
 
@@ -59,13 +61,9 @@ export function SmoothCursor() {
     };
     const over = (e: PointerEvent) => started && e.pointerType === "mouse" && state(e.target);
     const out = (e: PointerEvent) => !e.relatedTarget && node.classList.remove("is-on");
-    const press = () => node.classList.add("is-down");
-    const release = () => node.classList.remove("is-down");
     addEventListener("pointermove", move, { passive: true });
     addEventListener("pointerover", over, { passive: true });
     document.addEventListener("pointerout", out);
-    addEventListener("pointerdown", press, { passive: true });
-    addEventListener("pointerup", release, { passive: true });
     const off = () => node.classList.remove("is-on");
     addEventListener("blur", off);
     return () => {
@@ -73,17 +71,18 @@ export function SmoothCursor() {
       removeEventListener("pointermove", move);
       removeEventListener("pointerover", over);
       document.removeEventListener("pointerout", out);
-      removeEventListener("pointerdown", press);
-      removeEventListener("pointerup", release);
       removeEventListener("blur", off);
       root.classList.remove("has-smooth-cursor");
     };
   }, []);
 
+  if (!site.effects.smoothCursor) return null;
   return (
     <div ref={el} className="smooth-cursor" aria-hidden="true">
+      {/* The source's own shape: a small white arrowhead with a soft dark halo, tip at (7, 6). */}
       <svg viewBox="0 0 32 32" width="32" height="32">
-        <path d="M6.5 5.5 6.5 24.5 11.2 20.2 14.4 27.3 17.6 25.9 14.5 19 20.8 19Z" strokeWidth="1.5" strokeLinejoin="round" />
+        <path d="M7 6 19.5 11.8 14.3 14 12.2 19.8Z" fill="none" stroke="#141414" strokeOpacity=".45" strokeWidth="3" strokeLinejoin="round" />
+        <path d="M7 6 19.5 11.8 14.3 14 12.2 19.8Z" fill="#fff" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" />
       </svg>
     </div>
   );

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { site } from "../site.config";
 
 const PITCH = 2; // px per cell; each cell is one 1px dot
 const SCAN_MS = 420;
@@ -14,9 +15,11 @@ const ease = (t: number) => 1 - (1 - t) ** 3;
  */
 export function PixelBar({ color, width = 56 }: { color?: string; width?: number }) {
   const cv = useRef<HTMLCanvasElement>(null);
+  const enabled = site.effects.pixelBar;
 
   useEffect(() => {
-    const canvas = cv.current!;
+    const canvas = cv.current;
+    if (!enabled || !canvas) return;
     const row = canvas.closest<HTMLElement>(".ptable-row, .group");
     const ctx = canvas.getContext("2d");
     if (!row || !ctx || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -143,7 +146,8 @@ export function PixelBar({ color, width = 56 }: { color?: string; width?: number
       row.removeEventListener("focusin", focus);
       row.removeEventListener("focusout", leave);
     };
-  }, [color]);
+  }, [color, enabled]);
 
+  if (!enabled) return null;
   return <canvas ref={cv} className="pixelbar" style={{ width }} aria-hidden="true" />;
 }

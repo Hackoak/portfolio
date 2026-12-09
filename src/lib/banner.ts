@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { site } from "../site.config";
 
 /** What the top banner shows in place of its scene: a title in dots over a flat colour. */
 export type BannerCard = { key: string; title: string; sub?: string; color?: string };
@@ -27,7 +28,7 @@ export const setBannerOnScreen = (v: boolean) => {
 export const useBannerDocked = () => useSyncExternalStore((f) => (subs.add(f), () => subs.delete(f)), () => Boolean(current) && !mainOnScreen, () => false);
 
 /** Put on a row's inner wrapper: hovering or focusing it swaps the banner to this card. */
-export const bannerProps = (card: BannerCard) => ({ "data-banner": JSON.stringify(card) });
+export const bannerProps = (card: BannerCard) => (site.effects.topBanner ? { "data-banner": JSON.stringify(card) } : {});
 
 /** Flat colour for a Tailwind `bg-<colour>-<shade>` tone class. */
 const TONES: Record<string, string> = {

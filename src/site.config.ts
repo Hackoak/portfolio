@@ -90,6 +90,15 @@ export type SiteConfig = {
   >;
   life: { paragraphs: string[] } | null;
   nowPlaying: { alt: string; caption?: string } | null;
+  /** Visual extras that can each be switched off; off restores the page as it was without them. */
+  effects: {
+    /** The dot-matrix banner above the intro, and the title card it changes to when a project or experience row is hovered. */
+    topBanner: boolean;
+    /** The small pixel bar that scans in beside a hovered project or experience row. The dotted underline is separate and always on. */
+    pixelBar: boolean;
+    /** The trailing arrow that replaces the system cursor with a mouse. Touch screens and reduced motion keep the normal cursor either way. */
+    smoothCursor: boolean;
+  };
   pages: {
     experience: { title: string; dek?: string };
     writing: { title: string; dek?: string; folder: string; href?: string };
@@ -205,6 +214,12 @@ export const site: SiteConfig = {
   life: null,
 
   nowPlaying: null,
+
+  effects: {
+    topBanner: true,
+    pixelBar: true,
+    smoothCursor: true,
+  },
 
   /* ── Sub-pages ─────────────────────────────────────────────────────────── */
 
