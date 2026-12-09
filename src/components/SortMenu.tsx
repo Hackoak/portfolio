@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import "./favorites.css";
 
-const Icon = ({ d }: { d: string }) => (
-  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
+const Icon = ({ d }: { d: string[] }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d.map((x) => <path key={x} d={x} />)}</svg>
 );
 
 /** The "Latest" picker: icon, label and chevron in one text button, opening a small framed menu. */
-export function SortMenu<T extends string>({ value, options, onChange, label }: { value: T; options: readonly T[]; onChange: (v: T) => void; label: string }) {
+export function SortMenu<T extends string>({ value, options, onChange, label, lead }: { value: T; options: readonly T[]; onChange: (v: T) => void; label: string; lead?: boolean }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -23,9 +23,9 @@ export function SortMenu<T extends string>({ value, options, onChange, label }: 
   return (
     <div ref={box} className="sortmenu">
       <button type="button" className="sortbtn" aria-label={label} aria-haspopup="true" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <Icon d="M5 13V3M2.5 5.5 5 3l2.5 2.5M11 3v10M8.5 10.5 11 13l2.5-2.5" />
+        {lead && <Icon d={["m21 16-4 4-4-4", "M17 20V4", "m3 8 4-4 4 4", "M7 4v16"]} />}
         <span>{value}</span>
-        <Icon d="M4 6l4 4 4-4" />
+        <Icon d={["m6 9 6 6 6-6"]} />
       </button>
       {open && (
         <div className="sortpop" role="menu">
