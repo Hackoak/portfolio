@@ -15,6 +15,7 @@ import { HandNote } from "../components/HandNote";
 import { OpenSource } from "../components/OpenSource";
 import { Contact } from "../components/Contact";
 import { Approach } from "../components/Approach";
+import { OnRotation } from "../components/OnRotation";
 import { PersonalProjects } from "../components/PersonalProjects";
 import { QuoteGlobe } from "../components/QuoteGlobe";
 import { notes } from "../content/notes";
@@ -42,6 +43,7 @@ const SECTIONS: Record<SectionName, { node: ReactNode; rule: boolean; self?: boo
   /* Reads live data, so it draws its own rule and note, and only when there is something to show. */
   oss: { node: <OpenSource />, rule: false, self: true },
   approach: { node: <Approach />, rule: true },
+  rotation: { node: <OnRotation />, rule: true },
   personal: { node: <PersonalProjects />, rule: false, self: true },
   work: { node: <Work />, rule: true },
   focus: { node: <Focus />, rule: true },

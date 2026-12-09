@@ -20,5 +20,6 @@ export const notes: Partial<Record<string, Note>> = {
   skills: { side: "r", top: 110, text: "what i reach for" },
   oss: { side: "l", top: 120, text: "yes, they're all real" },
   approach: { side: "r", top: 60, text: "rules, then screens" },
+  rotation: { side: "r", top: 50, text: "on repeat lately" },
   contact: { side: "l", top: 60, text: "i actually reply" },
 };
