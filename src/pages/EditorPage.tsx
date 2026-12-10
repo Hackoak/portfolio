@@ -18,9 +18,30 @@ const EFFECTS: { key: EffectKey; label: string; note: string }[] = [
 ];
 
 /** POST one change to the dev server, which rewrites site.config.ts; Vite then reloads the page with it. */
-async function save(path: string, value: boolean | string) {
+async function save(path: string, value: boolean | string | number) {
   const r = await fetch("/__editor", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path, value }) });
   if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || `Couldn't save ${path}`);
+}
+
+/** A slider that saves when you let go (not on every step, since each save rewrites the config file). */
+function Slider({ label, hint, min, max, step, value, ends, onCommit }: { label: string; hint: string; min: number; max: number; step: number; value: number; ends: [string, string]; onCommit: (v: number) => void }) {
+  const [v, setV] = useState(value);
+  const commit = () => v !== value && onCommit(v);
+  return (
+    <div className="ed-row ed-row--slider">
+      <span className="ed-label">
+        <span>
+          {label} <b>{step < 0.1 ? v.toFixed(2) : v.toFixed(1)}</b>
+        </span>
+        <small>{hint}</small>
+      </span>
+      <div className="ed-range">
+        <small>{ends[0]}</small>
+        <input type="range" min={min} max={max} step={step} value={v} aria-label={label} onChange={(e) => setV(Number(e.target.value))} onPointerUp={commit} onKeyUp={commit} onBlur={commit} />
+        <small>{ends[1]}</small>
+      </div>
+    </div>
+  );
 }
 
 function Toggle({ on, label, onChange }: { on: boolean; label: string; onChange: (v: boolean) => void }) {
@@ -42,7 +63,7 @@ export function EditorPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
 
-  const run = async (path: string, value: boolean | string, apply: () => void) => {
+  const run = async (path: string, value: boolean | string | number, apply: () => void) => {
     setError("");
     setBusy(path);
     apply();
@@ -93,6 +114,16 @@ export function EditorPage() {
           </div>
         </div>
         <p className="ed-note">Automatically switch to the dark keys when the site is in dark mode.</p>
+
+        <div className="ed-card">
+          <div className="ed-row">
+            <span>123 key</span>
+            <Toggle on={tw.numKey} label="123 key" onChange={(v) => run("typewriter.numKey", v, () => setTw((x) => ({ ...x, numKey: v })))} />
+          </div>
+          <Slider label="Key border" hint="the metal rim around each key" min={1} max={8} step={0.1} value={tw.keyBorder} ends={["Thin", "Thick"]} onCommit={(v) => run("typewriter.keyBorder", v, () => setTw((x) => ({ ...x, keyBorder: v })))} />
+          <Slider label="Pin width" hint="the steel bars and rods behind the keys" min={2} max={12} step={0.1} value={tw.pinWidth} ends={["Thin", "Wide"]} onCommit={(v) => run("typewriter.pinWidth", v, () => setTw((x) => ({ ...x, pinWidth: v })))} />
+          <Slider label="Key shape" hint="from square to round" min={0} max={1} step={0.01} value={tw.keyRoundness} ends={["Square", "Round"]} onCommit={(v) => run("typewriter.keyRoundness", v, () => setTw((x) => ({ ...x, keyRoundness: v })))} />
+        </div>
         <button type="button" className="ed-try" onClick={openWrite} disabled={!effects.writeToMe}>
           Open the typewriter
         </button>

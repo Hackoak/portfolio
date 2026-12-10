@@ -331,7 +331,7 @@ export function WriteToMe() {
 
       <div ref={stage} className="twstage" style={{ transform: `scale(${fit})` }}>
         <div className="twmachine">
-          <TypewriterSkin theme={keysTheme} pressed={pressed} shift={shift} column={column} strike={strikes} bell={bells} onKey={onScreenKey}>
+          <TypewriterSkin theme={keysTheme} look={site.typewriter} pressed={pressed} shift={shift} column={column} strike={strikes} bell={bells} onKey={onScreenKey}>
             {letter}
           </TypewriterSkin>
         </div>

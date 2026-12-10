@@ -24,7 +24,11 @@ import { useState, type ReactNode } from "react";
  */
 export type Theme = "darkmatter" | "cream";
 
+/** The adjustable parts of the look (from site.typewriter): rim thickness, pin width, key roundness, the 123 key. */
+export type Look = { keyBorder: number; pinWidth: number; keyRoundness: number; numKey: boolean };
+
 export type SkinProps = {
+  look: Look;
   /** Which key finish: dark keys with cream letters, or cream keys with dark letters. */
   theme: Theme;
   pressed: string | null;
@@ -45,7 +49,7 @@ const LINE = 36;
 
 type Key = { name: string; label: string; x: number; y: number; w?: number; tone?: "shift" | "delete" };
 
-function layout(num: boolean, shift: boolean): Key[] {
+function layout(num: boolean, shift: boolean, numKey: boolean): Key[] {
   const rows = num ? ["1234567890", "-/:;()$&@", ".,?!'"] : ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"];
   const show = (c: string) => (num || shift ? c : c.toLowerCase());
   const keys: Key[] = [];
@@ -55,8 +59,13 @@ function layout(num: boolean, shift: boolean): Key[] {
   const start = num ? 139.5 + STEP : 139.5;
   [...rows[2]].forEach((c, i) => keys.push({ name: c, label: show(c), x: start + i * STEP, y: ROWS[2] }));
   keys.push({ name: "BACK", label: "del", x: 554, y: ROWS[2], w: 70, tone: "delete" });
-  keys.push({ name: "NUM", label: num ? "ABC" : "123", x: 67, y: ROWS[3], w: 72 });
-  keys.push({ name: "SPACE", label: "", x: 250, y: ROWS[3], w: 276 });
+  if (numKey) {
+    keys.push({ name: "NUM", label: num ? "ABC" : "123", x: 67, y: ROWS[3], w: 72 });
+    keys.push({ name: "SPACE", label: "", x: 250, y: ROWS[3], w: 276 });
+  } else {
+    /* without the 123 key, the space bar takes its place */
+    keys.push({ name: "SPACE", label: "", x: 210, y: ROWS[3], w: 356 });
+  }
   keys.push({ name: ".", label: ".", x: 423, y: ROWS[3] });
   keys.push({ name: "RETURN", label: "ret", x: 523.5, y: ROWS[3], w: 133 });
   return keys;
@@ -97,15 +106,17 @@ const glyph = (k: Key) => {
  * polished torus ring lit from above (bright outside at the top, bright inside
  * at the bottom), a black gap, and a recessed face that is darker at the top.
  */
-function KeyCap({ k, down, theme, onKey }: { k: Key; down: boolean; theme: Theme; onKey: (n: string) => void }) {
+function KeyCap({ k, down, theme, look, onKey }: { k: Key; down: boolean; theme: Theme; look: Look; onKey: (n: string) => void }) {
   const w = k.w ?? R * 2;
   const pill = Boolean(k.w);
-  const shape = (inset: number, cls: string, fill?: string, dx = 0, dy = 0) =>
-    pill ? (
-      <rect className={cls} fill={fill} x={k.x - w / 2 + inset + dx} y={k.y - R + inset + dy} width={w - inset * 2} height={R * 2 - inset * 2} rx={R - inset} />
-    ) : (
-      <circle className={cls} fill={fill} cx={k.x + dx} cy={k.y + dy} r={R - inset} />
-    );
+  /* every layer is a rounded rectangle; keyRoundness 1 makes them circles and pills, 0 makes them square */
+  const round = Math.max(0, Math.min(1, look.keyRoundness));
+  const shape = (inset: number, cls: string, fill?: string, dx = 0, dy = 0) => {
+    const h = R * 2 - inset * 2;
+    const rx = Math.max(0, (R - inset) * (0.12 + 0.88 * round));
+    return <rect className={cls} fill={fill} x={k.x - w / 2 + inset + dx} y={k.y - R + inset + dy} width={w - inset * 2} height={h} rx={rx} />;
+  };
+  const t = Math.max(1, Math.min(8, look.keyBorder)); // the rim's thickness
   const face = k.tone === "delete" ? `url(#kc-del-${theme})` : k.tone === "shift" ? `url(#kc-shift-${theme})` : `url(#kc-face-${theme})`;
   return (
     <g
@@ -120,10 +131,10 @@ function KeyCap({ k, down, theme, onKey }: { k: Key; down: boolean; theme: Theme
         {shape(-0.5, "kc-contact", undefined, 0, 1.6)}
         {shape(0, "kc-edge")}
         {shape(0.9, "kc-torus", `url(#kc-torus-${theme})`)}
-        {shape(4.2, "kc-lip", "none")}
-        {shape(4.7, "kc-gap")}
-        {shape(6.2, "kc-face", face)}
-        {shape(6.2, "kc-inset", "url(#kc-inset)")}
+        {shape(0.9 + t, "kc-lip", "none")}
+        {shape(1.4 + t, "kc-gap")}
+        {shape(2.9 + t, "kc-face", face)}
+        {shape(2.9 + t, "kc-inset", "url(#kc-inset)")}
         {glyph(k)}
       </g>
     </g>
@@ -165,50 +176,70 @@ const Leg = ({ x, y }: { x: number; y: number }) => (
 );
 
 /**
+ * A flat steel strip, as the phone draws its rods: a bright bevel down the left
+ * edge, a brushed face, a dark bevel on the right, a hairline outline and a soft
+ * shadow thrown onto the plate to its right.
+ */
+const Strip = ({ x, y1, y2, w }: { x: number; y1: number; y2: number; w: number }) => (
+  <g className="kc-strip">
+    <rect x={x - w / 2 + 2} y={y1 + 1.5} width={w} height={y2 - y1} rx={w / 2.6} className="kc-strip-shadow" />
+    <rect x={x - w / 2} y={y1} width={w} height={y2 - y1} rx={w / 2.6} fill="url(#kc-stripg)" className="kc-strip-body" />
+    <path d={`M${x - w / 2 + 1} ${y1 + 3}V${y2 - 3}`} className="kc-strip-hi" />
+  </g>
+);
+
+/**
+ * A type bar at the top: a strip rising to its slot, whose shoulder curves over
+ * to the right and disappears into the slot, so it reads as hooked into the
+ * comb above. The slot is a tall rounded opening with a lit bevel on its left lip.
+ */
+const TypeBar = ({ x, w, hit, bottom }: { x: number; w: number; hit: boolean; bottom: number }) => {
+  const sw = w + 5; // slot width: wider than the bar, so dark space shows to its right
+  const top = 10;
+  const l = x - w / 2 - 1.4; // the bar rides on the left side of its slot
+  return (
+    <g>
+      <rect x={x - sw / 2} y={top} width={sw} height="27" rx={sw / 2} fill="url(#kc-slotg)" className="kc-slot3" />
+      <path d={`M${x - sw / 2 + 1} ${top + sw / 2}V${top + 27}`} className="kc-slot-lip" />
+      <g className={`kc-bar${hit ? " is-hit" : ""}`}>
+        <rect x={l + 2} y={top + 16} width={w} height={bottom - top - 16} rx={w / 2.6} className="kc-strip-shadow" />
+        {/* the body, then the shoulder curving into the slot */}
+        <path
+          d={`M${l} ${bottom}V${top + 13}Q${l} ${top + 4} ${l + w + 0.6} ${top + 4}V${bottom}Z`}
+          fill="url(#kc-stripg)"
+          className="kc-strip-body"
+        />
+        <path d={`M${l + 1} ${bottom - 3}V${top + 13.5}Q${l + 1.2} ${top + 6.5} ${l + w / 2 + 0.5} ${top + 5.4}`} className="kc-strip-hi" />
+        {/* where it enters the slot, the bar falls into shadow */}
+        <rect x={l} y={top + 3} width={w + 1} height="7" fill="url(#kc-intog)" />
+      </g>
+    </g>
+  );
+};
+
+/**
  * The works behind the keys, as on the phone: the comb of type bars rising out
  * of their slots, a rod beside every key with a spool joint where it is pinned,
  * the stems under the keys, and under the space bar the coil spring, two
  * hinge brackets and four J-shaped legs.
  */
-function Works({ keys, hot, space }: { keys: Key[]; hot: number; space: boolean }) {
+function Works({ keys, hot, space, pin }: { keys: Key[]; hot: number; space: boolean; pin: number }) {
   const letters = keys.filter((k) => !k.w);
   return (
     <g className={`kc-works${space ? " is-space" : ""}`}>
-      {/* soft shadows the bars and rods throw onto the plate behind them */}
-      <g className="kc-shadows">
-        {BARS.map((x) => (
-          <path key={`sh${x}`} d={`M${x + 2.5} ${ROWS[0]}V20`} className="kc-drop-line" />
-        ))}
-        {keys.map((k) => (
-          <path key={`shr${k.name}${k.x}`} d={`M${k.x + 2.5} ${k.y + R}V${k.y + R + 22}`} className="kc-drop-line" />
-        ))}
-      </g>
-      {/* rods: a vertical rod down the left of each key in the lower rows, pinned with a spool */}
+      {/* rods: a steel strip down the left of each key in the lower rows (the joints sit on them) */}
       {letters
         .filter((k) => k.y !== ROWS[0])
         .map((k) => (
-          <g key={`rod-${k.name}-${k.x}`}>
-            <path d={`M${k.x - R - 5} ${k.y - R - 14}V${k.y + R + 22}`} className="kc-rod-shade" />
-            <path d={`M${k.x - R - 5} ${k.y - R - 14}V${k.y + R + 22}`} className="kc-rod-steel" />
-          </g>
+          <Strip key={`rod-${k.name}-${k.x}`} x={k.x - R - 5} y1={k.y - R - 14} y2={k.y + R + 22} w={pin} />
         ))}
       {/* stems: from under every key down toward the row below */}
       {keys.map((k) => (
-        <g key={`stem-${k.name}-${k.x}`}>
-          <path d={`M${k.x} ${k.y + R - 4}V${k.y + R + 18}`} className="kc-rod-shade" />
-          <path d={`M${k.x} ${k.y + R - 4}V${k.y + R + 18}`} className="kc-rod-steel" />
-        </g>
+        <Strip key={`stem-${k.name}-${k.x}`} x={k.x} y1={k.y + R - 6} y2={k.y + R + 18} w={pin} />
       ))}
-      {/* the type bars, each rising out of its dark slot; the struck one shoots up */}
+      {/* the type bars, hooked into their slots; the struck one shoots up */}
       {BARS.map((x, i) => (
-        <g key={x}>
-          <rect x={x - 4.2} y="11" width="8.4" height="26" rx="4.2" className="kc-slot2" />
-          <g className={`kc-bar${i === hot ? " is-hit" : ""}`}>
-            <path d={`M${x} ${ROWS[0] - 4}V19a3 3 0 0 0-3-3`} className="kc-bar-shade" />
-            <path d={`M${x} ${ROWS[0] - 4}V19a3 3 0 0 0-3-3`} className="kc-bar-steel" />
-            <path d={`M${x - 1.6} ${ROWS[0] - 8}V21`} className="kc-bar-glint" />
-          </g>
-        </g>
+        <TypeBar key={x} x={x} w={pin} hit={i === hot} bottom={ROWS[0] - 2} />
       ))}
       {/* the coil spring behind the period, and the brackets and legs under the space bar */}
       <path d={`M${386} ${ROWS[3] - 30}${Array.from({ length: 14 }, (_, i) => `l${i % 2 ? -7 : 7} 4`).join("")}`} className="kc-spring" />
@@ -224,9 +255,9 @@ function Works({ keys, hot, space }: { keys: Key[]; hot: number; space: boolean 
   );
 }
 
-export function TypewriterSkin({ theme, pressed, shift, column, onKey, children }: SkinProps) {
+export function TypewriterSkin({ theme, look, pressed, shift, column, onKey, children }: SkinProps) {
   const [num, setNum] = useState(false);
-  const keys = layout(num, shift);
+  const keys = layout(num && look.numKey, shift, look.numKey);
   const down = keys.find((k) => k.name === pressed);
   const hot = down ? barFor(down.x) : -1;
   /* the paper travels left as the line fills, and snaps back on return */
@@ -316,6 +347,24 @@ export function TypewriterSkin({ theme, pressed, shift, column, onKey, children 
                 <stop offset="0" stopColor="#000" stopOpacity=".38" />
                 <stop offset=".28" stopColor="#000" stopOpacity="0" />
               </linearGradient>
+              <linearGradient id="kc-stripg" x1="0" x2="1">
+                <stop offset="0" stopColor="#e2e3e6" />
+                <stop offset=".16" stopColor="#b3b4b8" />
+                <stop offset=".42" stopColor="#8d8e92" />
+                <stop offset=".72" stopColor="#6c6d71" />
+                <stop offset=".88" stopColor="#4a4b4e" />
+                <stop offset="1" stopColor="#2e2f31" />
+              </linearGradient>
+              <linearGradient id="kc-slotg" x1="0" x2="1">
+                <stop offset="0" stopColor="#2a2a2c" />
+                <stop offset=".25" stopColor="#060606" />
+                <stop offset=".8" stopColor="#0b0b0c" />
+                <stop offset="1" stopColor="#3a3a3d" />
+              </linearGradient>
+              <linearGradient id="kc-intog" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#000" stopOpacity=".85" />
+                <stop offset="1" stopColor="#000" stopOpacity="0" />
+              </linearGradient>
               <linearGradient id="kc-cyl" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0" stopColor="#5a5b5e" />
                 <stop offset=".22" stopColor="#d9dadd" />
@@ -330,14 +379,14 @@ export function TypewriterSkin({ theme, pressed, shift, column, onKey, children 
                 <feGaussianBlur stdDeviation="1.1" />
               </filter>
             </defs>
-            <Works keys={keys} hot={hot} space={pressed === "SPACE"} />
+            <Works keys={keys} hot={hot} space={pressed === "SPACE"} pin={Math.max(2, Math.min(12, look.pinWidth))} />
             {keys
               .filter((k) => !k.w && k.y !== ROWS[0])
               .map((k) => (
                 <Spool key={`sp${k.name}${k.x}`} x={k.x - R - (k.x < 150 ? 9 : 5)} y={k.y - 1} />
               ))}
             {keys.map((k) => (
-              <KeyCap key={k.name + k.x} k={k} theme={theme} down={pressed === k.name} onKey={(n) => (n === "NUM" && setNum((v) => !v), onKey(n))} />
+              <KeyCap key={k.name + k.x} k={k} theme={theme} look={look} down={pressed === k.name} onKey={(n) => (n === "NUM" && setNum((v) => !v), onKey(n))} />
             ))}
           </svg>
         </div>

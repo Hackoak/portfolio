@@ -107,3 +107,10 @@
 .kc-drop { fill: #000; opacity: .3; filter: url(#kc-soft); transform: translate(1.5px, 2px); }
 .kc-drop-line { stroke: #000; stroke-width: 5; opacity: .16; filter: url(#kc-soft); }
 @media (prefers-reduced-motion: reduce) { .twoverlay { animation: none; } .twmachine, .twenv, .twenv .flap, .twenv .seal, .kc-cap, .kc-bar, .kc-under, .kc-spring, .twpaper { transition: none; } .twoverlay[data-phase="fold"] .twletter { animation: none; } }
+
+/* the steel strips (rods, stems, type bars) and the slots the bars hook into */
+.kc-strip-body { stroke: #2b2c2e; stroke-width: .6; }
+.kc-strip-hi { fill: none; stroke: #f6f7f9; stroke-width: .8; stroke-linecap: round; opacity: .75; }
+.kc-strip-shadow { fill: #000; opacity: .22; filter: url(#kc-soft); }
+.kc-slot3 { stroke: #1a1a1b; stroke-width: .6; }
+.kc-slot-lip { fill: none; stroke: #c9cacd; stroke-width: .9; stroke-linecap: round; opacity: .55; }

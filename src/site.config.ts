@@ -99,8 +99,20 @@ export type SiteConfig = {
    * "cream" (light keys, dark letters) or "darkmatter" (dark keys, cream
    * letters). With matchDarkMode on, the keys turn dark whenever the site is in
    * dark mode, whichever theme is picked.
+   *
+   * numKey shows the 123 key (off: the space bar takes its place). keyBorder is
+   * the thickness of each key's metal rim (1 to 8), pinWidth the width of the
+   * steel bars and rods behind the keys (2 to 12), and keyRoundness the key
+   * shape, from 1 (round, as on the phone) down to 0 (square).
    */
-  typewriter: { theme: "cream" | "darkmatter"; matchDarkMode: boolean };
+  typewriter: {
+    theme: "cream" | "darkmatter";
+    matchDarkMode: boolean;
+    numKey: boolean;
+    keyBorder: number;
+    pinWidth: number;
+    keyRoundness: number;
+  };
   /** Visual extras that can each be switched off; off restores the page as it was without them. */
   effects: {
     /** The dot-matrix banner above the intro, and the title card it changes to when a project or experience row is hovered. */
@@ -244,11 +256,11 @@ export const site: SiteConfig = {
 
   quote: { text: "the hottest new programming language is english", by: "andrej karpathy" },
 
-  typewriter: { theme: "darkmatter", matchDarkMode: false },
+  typewriter: { theme: "cream", matchDarkMode: false, numKey: true, keyBorder: 3.3, pinWidth: 6.4, keyRoundness: 1},
 
   effects: {
     topBanner: false,
-    pixelBar: true,
+    pixelBar: false,
     smoothCursor: true,
     handNotes: true,
     onRotation: true,

@@ -237,13 +237,24 @@ function siteEditor(): Plugin {
       if (!re.test(block)) return null;
       return out(text.slice(0, start) + block.replace(re, `$1${value}$3`) + text.slice(end));
     }
-    if (group === "typewriter" && key === "theme" && (value === "cream" || value === "darkmatter")) {
-      const re = /(\n  typewriter: \{ theme: )"(cream|darkmatter)"(,)/;
-      return re.test(text) ? out(text.replace(re, `$1"${value}"$3`)) : null;
-    }
-    if (group === "typewriter" && key === "matchDarkMode" && typeof value === "boolean") {
-      const re = /(\n  typewriter: \{ theme: "(?:cream|darkmatter)", matchDarkMode: )(true|false)/;
-      return re.test(text) ? out(text.replace(re, `$1${value}`)) : null;
+    if (group === "typewriter") {
+      const rules: Record<string, (v: unknown) => string | null> = {
+        theme: (v) => (v === "cream" || v === "darkmatter" ? `"${v}"` : null),
+        matchDarkMode: (v) => (typeof v === "boolean" ? String(v) : null),
+        numKey: (v) => (typeof v === "boolean" ? String(v) : null),
+        keyBorder: (v) => (typeof v === "number" && v >= 1 && v <= 8 ? String(Math.round(v * 10) / 10) : null),
+        pinWidth: (v) => (typeof v === "number" && v >= 2 && v <= 12 ? String(Math.round(v * 10) / 10) : null),
+        keyRoundness: (v) => (typeof v === "number" && v >= 0 && v <= 1 ? String(Math.round(v * 100) / 100) : null),
+      };
+      const lit = rules[key]?.(value);
+      if (!lit) return null;
+      const lineAt = text.indexOf("\n  typewriter: {");
+      const lineEnd = text.indexOf("\n", lineAt + 1);
+      if (lineAt < 0 || lineEnd < 0) return null;
+      const line = text.slice(lineAt, lineEnd);
+      const re = new RegExp(`(\\b${key}: )([^,}]+)`);
+      if (!re.test(line)) return null;
+      return out(text.slice(0, lineAt) + line.replace(re, `$1${lit}`) + text.slice(lineEnd));
     }
     return null;
   };
