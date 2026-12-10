@@ -6,7 +6,7 @@
 .twbar button:hover { background: rgb(255 255 255 / .24); }
 .twbar button:active { transform: scale(.94); }
 .twbar svg { width: 17px; height: 17px; }
-.twstage { position: relative; width: 620px; transform-origin: center center; flex: none; margin: -40px 0; }
+.twstage { position: relative; width: 680px; transform-origin: center center; flex: none; margin: -40px 0; }
 .twmachine { transition: transform .9s cubic-bezier(.22, 1, .36, 1), opacity .5s; }
 .twfoot { position: absolute; left: 50%; bottom: 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px; width: min(560px, calc(100vw - 32px)); transform: translateX(-50%); color: rgb(255 255 255 / .62); font-size: 13px; }
 .twfoot p { margin: 0; }
@@ -44,28 +44,58 @@
 .twoverlay[data-phase="fold"] .twletter { animation: tw-fold .9s cubic-bezier(.5, 0, .2, 1) forwards; transform-origin: bottom center; }
 @keyframes tw-fold { 0% { transform: none; } 55% { transform: scaleY(.55); } 100% { transform: scaleY(.34) scaleX(.82); opacity: .9; } }
 
-/* the skin: the black typewriter keyboard (see skin.tsx) */
-.twskin { position: relative; width: 620px; }
-.twpaper { position: relative; z-index: 1; width: 400px; margin: 0 auto 14px; min-height: 330px; border-radius: 3px; background: #faf8f3; box-shadow: 0 0 0 1px rgb(0 0 0 / .06), 0 14px 30px -10px rgb(0 0 0 / .55); }
-.tboard { position: relative; border-radius: 22px; overflow: hidden; background: radial-gradient(120% 90% at 50% 40%, #232323 0%, #1a1a1a 55%, #121212 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / .05), 0 24px 40px -18px rgb(0 0 0 / .7); }
-.tboard, .tboard * { corner-shape: round; }
-.tmech { position: absolute; inset: 0; width: 100%; height: 100%; }
-.tmech .tbar { transition: transform .16s cubic-bezier(.2, .8, .2, 1); }
-.tmech .tbar.is-hit { transform: translateY(5px); transition-duration: .05s; }
-.tkey { position: absolute; padding: 2.5px; border: 0; cursor: pointer; background: linear-gradient(165deg, #a8a8a8 0%, #555 22%, #1a1a1a 52%, #0c0c0c 70%, #6a6a6a 100%); box-shadow: 0 5px 7px -1px rgb(0 0 0 / .75), 0 2px 2px rgb(0 0 0 / .6); transition: transform .14s cubic-bezier(.2, .8, .2, 1), box-shadow .14s, filter .14s; -webkit-tap-highlight-color: transparent; }
-.tkey--round { border-radius: 50%; }
-.tkey--pill { border-radius: 24px; }
-.tface { display: grid; place-items: center; width: 100%; height: 100%; border-radius: inherit; background: radial-gradient(circle at 50% 30%, #363636 0%, #232323 55%, #191919 100%); box-shadow: inset 0 1.5px 1px rgb(255 255 255 / .09), inset 0 -3px 5px rgb(0 0 0 / .65), 0 0 0 1px rgb(0 0 0 / .55); color: #ece4cf; font: 500 25px/1 "Newsreader", "Libre Caslon Text", Georgia, "Times New Roman", serif; text-shadow: 0 1px 0 rgb(0 0 0 / .7); user-select: none; }
-.tkey--pill .tface { font-size: 21px; }
-.tface svg { width: 26px; height: 26px; color: #ece4cf; }
-.tkey--round .tface svg { width: 24px; height: 24px; }
-.tface .dot { margin-top: 10px; font-size: 22px; }
-.tkey--shift .tface { background: radial-gradient(circle at 50% 30%, #4a4b52 0%, #3b3c42 60%, #303136 100%); }
-.tkey--shift .tface svg { color: #c9cad1; }
-.tkey--delete .tface { background: radial-gradient(circle at 50% 30%, #9b1b2e 0%, #7a1324 55%, #5d0c19 100%); box-shadow: inset 0 1.5px 1px rgb(255 255 255 / .14), inset 0 -3px 5px rgb(0 0 0 / .5), 0 0 0 1px rgb(0 0 0 / .55); }
-.tkey--delete .tface svg { color: #f1e6e6; }
-.tkey:hover .tface { filter: brightness(1.12); }
-/* the press: the key sinks, its shadow tucks under it and the face darkens, then it springs back */
-.tkey.is-down { transform: translateY(3px) scale(.955); box-shadow: 0 1px 2px rgb(0 0 0 / .8); filter: brightness(.82); transition-duration: .05s; }
-.tkey:active { transform: translateY(3px) scale(.955); box-shadow: 0 1px 2px rgb(0 0 0 / .8); filter: brightness(.82); transition-duration: .05s; }
-@media (prefers-reduced-motion: reduce) { .twoverlay { animation: none; } .twmachine, .twenv, .twenv .flap, .twenv .seal, .tkey, .tmech .tbar { transition: none; } .twoverlay[data-phase="fold"] .twletter { animation: none; } }
+/* the skin: the sage typewriter with the Keycaps keyboard in its well (see skin.tsx) */
+.twskin { --tw-a: #e4efe6; --tw-b: #c3dccb; --tw-c: #9fc0ab; --tw-d: #84a690; --tw-hood-a: #eef6f0; --tw-hood-b: #c8dfd0; position: relative; width: 680px; }
+[data-theme="dark"] .twskin { --tw-a: #c9dccf; --tw-b: #a6c2b0; --tw-c: #84a491; --tw-d: #6c8b78; --tw-hood-a: #d6e6db; --tw-hood-b: #aac6b4; }
+.twskin, .twskin * { corner-shape: round; }
+.twpaper { position: relative; z-index: 0; width: 400px; margin: 0 auto -26px; min-height: 330px; border-radius: 3px 3px 0 0; background: #fbfaf6; box-shadow: 0 0 0 1px rgb(0 0 0 / .06), 0 14px 30px -10px rgb(0 0 0 / .45); transition: transform .09s ease-out; }
+.tw { position: relative; z-index: 1; display: block; width: 680px; height: auto; overflow: visible; user-select: none; }
+.tw-outline { stroke: rgb(0 0 0 / .1); stroke-width: 1; }
+.tw-chassis { fill: var(--tw-d); }
+.tw-gloss-band { fill: #fff; opacity: .32; }
+.tw-lip { fill: #fff; opacity: .35; }
+.tw-foot { fill: #232323; }
+.tw-cup { fill: #1b1b1b; }
+.tw-window { fill: #141414; }
+.tw-bar { stroke: #a3a8ae; stroke-width: 2.2; stroke-linecap: round; }
+.tw-guide { fill: none; stroke: #d9dcdf; stroke-width: 2.5; stroke-linejoin: round; }
+.tw-hammer line { stroke: #d6d9dc; stroke-width: 3; stroke-linecap: round; }
+.tw-hammer rect { fill: #eef0f2; }
+.tw-hammer { transform-origin: 380px 138px; transform: scaleY(.25); opacity: 0; }
+.tw-hammer.is-strike { animation: tw-strike .15s ease-out; }
+@keyframes tw-strike { 0% { transform: scaleY(.25); opacity: 1; } 50% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(.25); opacity: 0; } }
+.tw-brand { font: 700 11px "Courier Prime", "Courier New", monospace; letter-spacing: .32em; fill: #2b2b2b; }
+.tw-well-edge { stroke: rgb(255 255 255 / .12); stroke-width: 1.5; }
+.tw-carriage { transition: transform .09s ease-out; }
+.tw-ridge { stroke: rgb(255 255 255 / .07); stroke-width: 1.4; }
+.tw-roller { fill: #1c1c1c; }
+.tw-lever { fill: none; stroke: #c5c9cd; stroke-width: 7; stroke-linecap: round; }
+.tw-ding { font: 700 15px "Courier Prime", "Courier New", monospace; fill: #e3001b; opacity: 0; }
+.tw-bell.is-ring .tw-ding { animation: tw-ding .9s ease-out; }
+@keyframes tw-ding { 0% { opacity: 0; transform: translateY(6px); } 20% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-10px); } }
+
+/* Keycaps, measured off the phone: #191919 edge, #393939 rim, #737373 ring, #242424 groove, #333 face, cream serif letters */
+.kc-key { cursor: pointer; }
+.kc-slot { fill: #0d0d0d; }
+.kc-cap { transform-box: fill-box; transform-origin: center; transition: transform .11s cubic-bezier(.2, .8, .2, 1); }
+.kc-edge { fill: #191919; }
+.kc-rim { fill: #383838; }
+.kc-ring { stroke: url(#kc-ring); stroke-width: 1.2; }
+.kc-groove { fill: #222; }
+.kc-face { fill: #333; }
+.kc-text { font: 500 28px "Newsreader", "Libre Caslon Text", Georgia, "Times New Roman", serif; fill: #e8e0cb; }
+.kc-text--small { font-size: 19px; }
+.kc-legend { color: #d9d2c0; stroke: #d9d2c0; }
+.kc-key--shift .kc-legend { color: #b9b9be; stroke: #b9b9be; }
+.kc-key--delete .kc-face, .kc-key--delete .kc-groove { fill: #4d1623; }
+.kc-key--delete .kc-legend { color: #caada7; stroke: #caada7; }
+.kc-key:hover .kc-face { fill: #393939; }
+.kc-key--delete:hover .kc-face { fill: #5a1a29; }
+/* the press, as on the phone: the key sinks into its slot, about 22% smaller, its ring dull and its face cooler */
+.kc-key.is-down .kc-cap, .kc-key:active .kc-cap { transform: translateY(6px) scale(.78); transition-duration: .05s; }
+.kc-key.is-down .kc-ring, .kc-key:active .kc-ring { stroke: #3b3b3e; }
+.kc-key.is-down .kc-rim, .kc-key:active .kc-rim { fill: #333336; }
+.kc-key.is-down .kc-edge, .kc-key:active .kc-edge { fill: #0b0b0e; }
+.kc-key.is-down .kc-face, .kc-key:active .kc-face { fill: #2e2e32; }
+.kc-key.is-down .kc-text, .kc-key:active .kc-text { fill: #cfc8b6; }
+@media (prefers-reduced-motion: reduce) { .twoverlay { animation: none; } .twmachine, .twenv, .twenv .flap, .twenv .seal, .kc-cap, .tw-carriage, .twpaper { transition: none; } .tw-hammer.is-strike, .tw-bell.is-ring .tw-ding { animation: none; } .twoverlay[data-phase="fold"] .twletter { animation: none; } }

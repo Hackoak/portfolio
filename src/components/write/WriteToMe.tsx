@@ -33,6 +33,10 @@ export function WriteToMe() {
   const [role, setRole] = useState("");
   const [error, setError] = useState("");
   const [pressed, setPressed] = useState<string | null>(null);
+  const [oneShot, setOneShot] = useState(false);
+  const [column, setColumn] = useState(0);
+  const [strikes, setStrikes] = useState(0);
+  const [bells, setBells] = useState(0);
   const [sound, setSound] = useState(() => {
     try {
       return localStorage.getItem(SOUND_KEY) !== "off";
@@ -83,7 +87,7 @@ export function WriteToMe() {
   /* Scale the machine to the window. */
   useLayoutEffect(() => {
     if (!open) return;
-    const f = () => setFit(Math.min(0.9, (window.innerHeight - 40) / 840, (window.innerWidth - 32) / 620));
+    const f = () => setFit(Math.min(0.9, (window.innerHeight - 40) / 860, (window.innerWidth - 32) / 690));
     f();
     window.addEventListener("resize", f);
     return () => window.removeEventListener("resize", f);
@@ -112,8 +116,21 @@ export function WriteToMe() {
   };
   const strike = (name: string) => {
     press(name);
+    if (name.length === 1 || name === "SPACE" || name === "EMOJI") setStrikes((n) => n + 1);
     play(name === "SPACE" ? "space" : name === "BACK" ? "back" : name === "RETURN" ? "ret" : "key");
   };
+
+  /* where the caret is along its line, for the carriage */
+  const track = (el: HTMLTextAreaElement | HTMLInputElement | null) => {
+    if (!el) return;
+    const before = el.value.slice(0, el.selectionStart ?? el.value.length);
+    setColumn(before.length - (before.lastIndexOf("\n") + 1));
+  };
+  /* capitals at the start of the letter or a sentence, or for one letter after shift */
+  const field0 = refs[field.current]?.current;
+  const before0 = field0 ? field0.value.slice(0, field0.selectionStart ?? field0.value.length) : "";
+  const autoCap = field.current === "msg" ? before0.trim() === "" || /[.!?]\s+$|\n\s*$/.test(before0) : before0 === "" && field.current === "name";
+  const shift = oneShot || autoCap;
 
   const set = (f: Field, v: string) => {
     setText((t) => ({ ...t, [f]: v }));
@@ -136,7 +153,7 @@ export function WriteToMe() {
     if (f === "msg" && name.length === 1) {
       const el = refs.msg.current;
       const line = el ? el.value.slice(0, el.selectionStart ?? 0).split("\n").pop()!.length + 1 : 0;
-      if (line === LINE) window.setTimeout(() => play("bell"), 50);
+      if (line === LINE) window.setTimeout(() => (play("bell"), setBells((n) => n + 1)), 50);
     }
   };
 
@@ -161,14 +178,21 @@ export function WriteToMe() {
         refs[order[Math.min(order.length - 1, order.indexOf(field.current) + 1)]].current?.focus();
         return;
       }
-    } else if (name === "SHIFT" || name === "NUM") return strike(name);
+    } else if (name === "SHIFT") {
+      setOneShot((v) => !v);
+      return strike(name);
+    } else if (name === "NUM") return strike(name);
     else {
-      const ch = name === "SPACE" ? " " : name === "EMOJI" ? "🙂" : name.toLowerCase();
+      const ch = name === "SPACE" ? " " : name === "EMOJI" ? "🙂" : shift ? name : name.toLowerCase();
+      if (oneShot && name.length === 1) setOneShot(false);
       (next = v.slice(0, a) + ch + v.slice(b)), (caret = a + ch.length);
     }
     strike(name);
     set(field.current, next);
-    requestAnimationFrame(() => el.setSelectionRange(caret, caret));
+    requestAnimationFrame(() => {
+      el.setSelectionRange(caret, caret);
+      track(el);
+    });
   };
 
   const send = async () => {
@@ -214,8 +238,15 @@ export function WriteToMe() {
         maxLength={1200}
         placeholder="Write your message here…"
         aria-label="Message"
-        onFocus={() => (field.current = "msg")}
-        onChange={(e) => set("msg", e.target.value)}
+        onFocus={(e) => {
+          field.current = "msg";
+          track(e.currentTarget);
+        }}
+        onChange={(e) => {
+          set("msg", e.target.value);
+          track(e.target);
+        }}
+        onSelect={(e) => track(e.currentTarget)}
         onKeyDown={onKeyDown("msg")}
         spellCheck={false}
       />
@@ -238,8 +269,14 @@ export function WriteToMe() {
             maxLength={120}
             placeholder={f === "name" ? "Your name" : f === "email" ? "you@company.com" : "optional"}
             autoComplete={f === "name" ? "name" : f === "email" ? "email" : "organization"}
-            onFocus={() => (field.current = f)}
-            onChange={(e) => set(f, e.target.value)}
+            onFocus={(e) => {
+              field.current = f;
+              track(e.currentTarget);
+            }}
+            onChange={(e) => {
+              set(f, e.target.value);
+              track(e.target);
+            }}
             onKeyDown={onKeyDown(f)}
             spellCheck={false}
           />
@@ -280,7 +317,7 @@ export function WriteToMe() {
 
       <div ref={stage} className="twstage" style={{ transform: `scale(${fit})` }}>
         <div className="twmachine">
-          <TypewriterSkin pressed={pressed} onKey={onScreenKey}>
+          <TypewriterSkin pressed={pressed} shift={shift} column={column} strike={strikes} bell={bells} onKey={onScreenKey}>
             {letter}
           </TypewriterSkin>
         </div>
