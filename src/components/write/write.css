@@ -44,31 +44,33 @@
 .twoverlay[data-phase="fold"] .twletter { animation: tw-fold .9s cubic-bezier(.5, 0, .2, 1) forwards; transform-origin: bottom center; }
 @keyframes tw-fold { 0% { transform: none; } 55% { transform: scaleY(.55); } 100% { transform: scaleY(.34) scaleX(.82); opacity: .9; } }
 
-/* the skin: the plain green body, with the Keycaps keyboard in its well (see skin.tsx) */
+/* the skin: a plain white body, with the Keycaps keyboard in its well (see skin.tsx) */
 .twskin { position: relative; width: 680px; }
 .twskin, .twskin * { corner-shape: round; }
-.twpaper { position: relative; z-index: 1; width: 400px; margin: 0 auto -22px; min-height: 330px; border-radius: 3px 3px 0 0; background: #faf8f3; box-shadow: 0 0 0 1px rgb(0 0 0 / .06), 0 14px 30px -10px rgb(0 0 0 / .45); transition: transform .09s ease-out; }
+.twpaper { position: relative; z-index: 1; width: 400px; margin: 0 auto -22px; min-height: 330px; border-radius: 3px 3px 0 0; background: #fdfcf9; box-shadow: 0 0 0 1px rgb(0 0 0 / .06), 0 14px 30px -10px rgb(0 0 0 / .45); transition: transform .09s ease-out; }
 .twroller { position: relative; z-index: 2; height: 34px; margin: 0 22px; border-radius: 17px; background: linear-gradient(#3a3a3a, #121212 60%, #2a2a2a); box-shadow: 0 6px 10px -4px rgb(0 0 0 / .6); }
-.twbody { position: relative; z-index: 1; margin-top: -8px; padding: 26px 26px 22px; border-radius: 26px 26px 18px 18px; background: #5d7f6d; box-shadow: inset 0 2px 0 rgb(255 255 255 / .25), inset 0 -8px 14px rgb(0 0 0 / .25), 0 22px 36px -14px rgb(0 0 0 / .55); }
-.twwell { border-radius: 16px; overflow: hidden; background: radial-gradient(120% 100% at 50% 30%, #232323 0%, #1b1b1b 60%, #141414 100%); box-shadow: inset 0 2px 6px rgb(0 0 0 / .6), inset 0 0 0 1px rgb(0 0 0 / .4), 0 1px 0 rgb(255 255 255 / .18); }
+.twbody { position: relative; z-index: 1; margin-top: -8px; padding: 24px 24px 22px; border-radius: 26px 26px 18px 18px; background: linear-gradient(180deg, #ffffff 0%, #f4f4f2 55%, #e9e9e6 100%); box-shadow: inset 0 2px 0 #fff, inset 0 -8px 14px rgb(0 0 0 / .08), 0 0 0 1px rgb(0 0 0 / .06), 0 22px 36px -14px rgb(0 0 0 / .5); }
+.twwell { border-radius: 16px; overflow: hidden; background: linear-gradient(180deg, #e1e2e8 0%, #d9dadf 60%, #d4d5d9 100%); box-shadow: inset 0 2px 6px rgb(0 0 0 / .16), inset 0 0 0 1px rgb(0 0 0 / .08), 0 1px 0 #fff; }
 .kc { display: block; width: 100%; height: auto; user-select: none; }
 
-/* the works behind the keys */
-.kc-plate { fill: #111; }
+/* the works behind the keys, coloured off the phone (#94–#a0 steel, near-black slots) */
+.kc-slot2 { fill: #0a0a0b; }
 .kc-bar { transition: transform .16s cubic-bezier(.2, .9, .25, 1.2); }
-.kc-bar.is-hit { transform: translateY(-14px); transition: transform .05s ease-out; }
-.kc-bar-shade { fill: none; stroke: #050505; stroke-width: 7.4; stroke-linecap: round; }
-.kc-bar-steel { fill: none; stroke: url(#kc-steel); stroke-width: 5; stroke-linecap: round; }
-.kc-bar-glint { fill: none; stroke: #9a9a9a; stroke-width: .9; opacity: .7; }
-.kc-rod-shade { stroke: #080808; stroke-width: 5; }
-.kc-rod-steel { stroke: url(#kc-steel); stroke-width: 3.2; }
-.kc-arm { fill: none; stroke: #2b2b2b; stroke-width: 2.4; stroke-linecap: round; }
-.kc-pin { fill: url(#kc-pinA); stroke: #0a0a0a; stroke-width: .8; }
-.kc-spring { fill: none; stroke: #4a4a4a; stroke-width: 1.5; stroke-linejoin: round; }
-.kc-bracket { fill: #1a1a1a; stroke: #3a3a3a; stroke-width: 1; }
-.kc-screw { fill: url(#kc-pinA); }
-.kc-leg { stroke: url(#kc-steel); stroke-width: 4; stroke-linecap: round; }
-/* the space bar pushes the bracket and legs under it down, and squeezes the spring */
+.kc-bar.is-hit { transform: translateY(-12px); transition: transform .05s ease-out; }
+.kc-bar-shade { fill: none; stroke: #2c2d30; stroke-width: 7.2; stroke-linecap: round; }
+.kc-bar-steel { fill: none; stroke: url(#kc-steel); stroke-width: 5.4; stroke-linecap: round; }
+.kc-bar-glint { fill: none; stroke: #d2d3d7; stroke-width: .9; opacity: .75; }
+.kc-rod-shade { stroke: #2c2d30; stroke-width: 5.6; stroke-linecap: round; }
+.kc-rod-steel { stroke: url(#kc-steel); stroke-width: 3.8; stroke-linecap: round; }
+.kc-spool-body { fill: url(#kc-spoolg); stroke: #2c2d30; stroke-width: .8; }
+.kc-spool-collar { fill: #5f6064; }
+.kc-spring { fill: none; stroke: #5a5b5f; stroke-width: 1.6; stroke-linejoin: round; }
+.kc-plate2 { fill: url(#kc-plateg); stroke: #4a4b4f; stroke-width: .8; }
+.kc-screw { fill: url(#kc-pinA); stroke: #3a3b3e; stroke-width: .6; }
+.kc-hinge { fill: url(#kc-spoolg); stroke: #3a3b3e; stroke-width: .6; }
+.kc-leg-shade { fill: none; stroke: #2c2d30; stroke-width: 6.2; stroke-linecap: round; stroke-linejoin: round; }
+.kc-leg-steel { fill: none; stroke: url(#kc-steel); stroke-width: 4.4; stroke-linecap: round; stroke-linejoin: round; }
+/* the space bar pushes the brackets and legs under it down, and squeezes the spring */
 .kc-under, .kc-spring { transform-box: fill-box; transition: transform .14s cubic-bezier(.2, .9, .25, 1.15); }
 .kc-spring { transform-origin: bottom; }
 .kc-works.is-space .kc-under { transform: translateY(8px); transition-duration: .05s; }
@@ -78,15 +80,15 @@
 .kc-key { cursor: pointer; }
 .kc-slot { fill: transparent; }
 .kc-cap { transform-box: fill-box; transform-origin: center; transition: transform .12s cubic-bezier(.2, .9, .25, 1.15), filter .12s; }
-.kc-shadow { fill: #000; opacity: .55; filter: url(#kc-blur); transform: translateY(3px); }
+.kc-shadow { fill: #000; opacity: .42; filter: url(#kc-blur); transform: translateY(4px); }
 .kc-edge { fill: #181818; }
 .kc-rim { fill: url(#kc-rimg); }
 .kc-ring { fill: url(#kc-ringg); }
 .kc-groove { fill: #222; }
 .kc-face { fill: url(#kc-faceg); }
 .kc-sheen { fill: none; stroke: rgb(255 255 255 / .05); stroke-width: 1; }
-.kc-text { font: 500 28px "Newsreader", "Libre Caslon Text", Georgia, "Times New Roman", serif; fill: #e9e1cc; paint-order: stroke; stroke: rgb(0 0 0 / .35); stroke-width: .6px; }
-.kc-text--small { font-size: 19px; }
+.kc-text { font: 500 29px "Source Serif 4", "Newsreader", Georgia, "Times New Roman", serif; fill: #e9e1cc; paint-order: stroke; stroke: rgb(0 0 0 / .35); stroke-width: .6px; }
+.kc-text--small { font-size: 20px; }
 .kc-ico { fill: none; stroke: #ddd5c2; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
 .kc-key--shift .kc-face { fill: #3a3b40; }
 .kc-key--shift .kc-ico { stroke: #c2c3c9; }

@@ -3,7 +3,7 @@ import { useState, type ReactNode } from "react";
 /**
  * The typewriter's SKIN: the one file to replace for a different look.
  *
- * The machine is the plain green body (paper over a black roller, a rounded
+ * The machine is a plain white body (paper over a black roller, a rounded
  * body with a dark well), and in the well sits the black "Keycaps" keyboard,
  * studied off the phone frame by frame:
  * - round dark keys with a thin bright ring and cream serif letters, a grey
@@ -33,10 +33,10 @@ export type SkinProps = {
 };
 
 const W = 620;
-const H = 356;
-const R = 25; // key radius
-const STEP = 56.3; // centre to centre along a row
-const ROWS = [96, 161, 226, 291];
+const H = 372;
+const R = 26; // key radius (46px on the 1080px-wide phone)
+const STEP = 56.5; // centre to centre along a row
+const ROWS = [86, 152, 218, 284]; // measured off the phone, scaled to this 620-wide board
 const LINE = 36;
 
 type Key = { name: string; label: string; x: number; y: number; w?: number; tone?: "shift" | "delete" };
@@ -46,20 +46,20 @@ function layout(num: boolean, shift: boolean): Key[] {
   const show = (c: string) => (num || shift ? c : c.toLowerCase());
   const keys: Key[] = [];
   [...rows[0]].forEach((c, i) => keys.push({ name: c, label: show(c), x: 55.7 + i * STEP, y: ROWS[0] }));
-  [...rows[1]].forEach((c, i) => keys.push({ name: c, label: show(c), x: 83.8 + i * STEP, y: ROWS[1] }));
-  keys.push({ name: "SHIFT", label: "shift", x: 64, y: ROWS[2], w: 66, tone: "shift" });
+  [...rows[1]].forEach((c, i) => keys.push({ name: c, label: show(c), x: 83.2 + i * STEP, y: ROWS[1] }));
+  keys.push({ name: "SHIFT", label: "shift", x: 67, y: ROWS[2], w: 70, tone: "shift" });
   const start = num ? 139.5 + STEP : 139.5;
   [...rows[2]].forEach((c, i) => keys.push({ name: c, label: show(c), x: start + i * STEP, y: ROWS[2] }));
-  keys.push({ name: "BACK", label: "del", x: 556, y: ROWS[2], w: 66, tone: "delete" });
-  keys.push({ name: "NUM", label: num ? "ABC" : "123", x: 64, y: ROWS[3], w: 70 });
-  keys.push({ name: "SPACE", label: "", x: 258, y: ROWS[3], w: 286 });
-  keys.push({ name: ".", label: ".", x: 438, y: ROWS[3] });
-  keys.push({ name: "RETURN", label: "ret", x: 540, y: ROWS[3], w: 126 });
+  keys.push({ name: "BACK", label: "del", x: 554, y: ROWS[2], w: 70, tone: "delete" });
+  keys.push({ name: "NUM", label: num ? "ABC" : "123", x: 67, y: ROWS[3], w: 72 });
+  keys.push({ name: "SPACE", label: "", x: 250, y: ROWS[3], w: 276 });
+  keys.push({ name: ".", label: ".", x: 423, y: ROWS[3] });
+  keys.push({ name: "RETURN", label: "ret", x: 523.5, y: ROWS[3], w: 133 });
   return keys;
 }
 
-/* the comb of type bars across the top; each key drives the bar nearest above it */
-const BARS = Array.from({ length: 19 }, (_, i) => 86 + i * 24.6);
+/* the comb of type bars across the top (17, as on the phone); each key drives the bar nearest above it */
+const BARS = Array.from({ length: 17 }, (_, i) => 139.5 + i * 21.5);
 const barFor = (x: number) => BARS.reduce((best, b, i) => (Math.abs(b - x) < Math.abs(BARS[best] - x) ? i : best), 0);
 
 const glyph = (k: Key) => {
@@ -120,40 +120,81 @@ function KeyCap({ k, down, onKey }: { k: Key; down: boolean; onKey: (n: string) 
   );
 }
 
-/** The works behind the keys: type bars, rods with their pivot pins, the spring and bracket under the space bar. */
+/** A spool joint: the short cylinder with two collars where a key's rod is pinned, seen end on. */
+const Spool = ({ x, y }: { x: number; y: number }) => (
+  <g className="kc-spool">
+    <rect x={x - 6.5} y={y - 4.2} width="13" height="8.4" rx="3.2" className="kc-spool-body" />
+    <rect x={x - 6.5} y={y - 4.2} width="3.2" height="8.4" rx="1.4" className="kc-spool-collar" />
+    <rect x={x + 3.3} y={y - 4.2} width="3.2" height="8.4" rx="1.4" className="kc-spool-collar" />
+  </g>
+);
+
+/** A hinge bracket under the space bar: a plate, two screws and a double-cylinder hinge. */
+const Bracket = ({ x, y }: { x: number; y: number }) => (
+  <g className="kc-under-part">
+    <rect x={x - 19} y={y} width="38" height="17" rx="3" className="kc-plate2" />
+    <circle cx={x - 13} cy={y + 6} r="2.3" className="kc-screw" />
+    <circle cx={x + 13} cy={y + 6} r="2.3" className="kc-screw" />
+    <rect x={x - 7} y={y - 1} width="6" height="18" rx="2.6" className="kc-hinge" />
+    <rect x={x + 1} y={y - 1} width="6" height="18" rx="2.6" className="kc-hinge" />
+  </g>
+);
+
+/** A leg: a flat bar that drops and curls back on itself at the bottom, like a J. */
+const Leg = ({ x, y }: { x: number; y: number }) => (
+  <g className="kc-under-part">
+    <path d={`M${x} ${y}V${y + 34}a4 4 0 0 1-8 0V${y + 28}`} className="kc-leg-shade" />
+    <path d={`M${x} ${y}V${y + 34}a4 4 0 0 1-8 0V${y + 28}`} className="kc-leg-steel" />
+  </g>
+);
+
+/**
+ * The works behind the keys, as on the phone: the comb of type bars rising out
+ * of their slots, a rod beside every key with a spool joint where it is pinned,
+ * the stems under the keys, and under the space bar the coil spring, two
+ * hinge brackets and four J-shaped legs.
+ */
 function Works({ keys, hot, space }: { keys: Key[]; hot: number; space: boolean }) {
+  const letters = keys.filter((k) => !k.w);
   return (
     <g className={`kc-works${space ? " is-space" : ""}`}>
-      {/* the slot plate the bars rise out of */}
-      <rect x="70" y="0" width="474" height="6" rx="2" className="kc-plate" />
-      {BARS.map((x, i) => (
-        <g key={x} className={`kc-bar${i === hot ? " is-hit" : ""}`}>
-          <path d={`M${x} 84V17Q${x} 7 ${x + 7.5} 7.5`} className="kc-bar-shade" />
-          <path d={`M${x} 84V17Q${x} 7 ${x + 7.5} 7.5`} className="kc-bar-steel" />
-          <path d={`M${x - 1} 80V18`} className="kc-bar-glint" />
-        </g>
-      ))}
+      {/* rods: a vertical rod down the left of each key in the lower rows, pinned with a spool */}
+      {letters
+        .filter((k) => k.y !== ROWS[0])
+        .map((k) => (
+          <g key={`rod-${k.name}-${k.x}`}>
+            <path d={`M${k.x - R - 1} ${k.y - R - 14}V${k.y + R + 22}`} className="kc-rod-shade" />
+            <path d={`M${k.x - R - 1} ${k.y - R - 14}V${k.y + R + 22}`} className="kc-rod-steel" />
+            <Spool x={k.x - R - 1} y={k.y} />
+          </g>
+        ))}
+      {/* stems: from under every key down toward the row below */}
       {keys.map((k) => (
-        <g key={`rod-${k.name}-${k.x}`}>
-          {/* the rod down from the key, and the short arm back to the next rod */}
-          <path d={`M${k.x} ${k.y + 14}V${H}`} className="kc-rod-shade" />
-          <path d={`M${k.x} ${k.y + 14}V${H}`} className="kc-rod-steel" />
-          <path d={`M${k.x - 3} ${k.y + R - 1}q-10 6-11 17`} className="kc-arm" />
-          {/* a pivot pin at the key's left, where its lever crosses the row */}
-          {!k.w && <circle cx={k.x - R - 2.6} cy={k.y + 1} r="3.4" className="kc-pin" />}
+        <g key={`stem-${k.name}-${k.x}`}>
+          <path d={`M${k.x} ${k.y + R - 4}V${k.y + R + 18}`} className="kc-rod-shade" />
+          <path d={`M${k.x} ${k.y + R - 4}V${k.y + R + 18}`} className="kc-rod-steel" />
         </g>
       ))}
-      {/* the coil spring between the space bar and the period, and the bracket under them */}
-      <path d={`M402 ${ROWS[3] - 26}${Array.from({ length: 12 }, (_, i) => `l${i % 2 ? -6 : 6} 4.2`).join("")}`} className="kc-spring" />
-      <g className="kc-under">
-      <rect x="378" y={ROWS[3] + 24} width="30" height="20" rx="3" className="kc-bracket" />
-      <circle cx="386" cy={ROWS[3] + 34} r="2.4" className="kc-screw" />
-      <circle cx="400" cy={ROWS[3] + 34} r="2.4" className="kc-screw" />
-      <rect x="178" y={ROWS[3] + 24} width="26" height="18" rx="3" className="kc-bracket" />
-      <circle cx="191" cy={ROWS[3] + 33} r="2.4" className="kc-screw" />
-      {[186, 228, 384, 424].map((x) => (
-        <path key={x} d={`M${x} ${ROWS[3] + 40}V${H}`} className="kc-leg" />
+      {/* the type bars, each rising out of its dark slot; the struck one shoots up */}
+      {BARS.map((x, i) => (
+        <g key={x}>
+          <rect x={x - 4.2} y="11" width="8.4" height="26" rx="4.2" className="kc-slot2" />
+          <g className={`kc-bar${i === hot ? " is-hit" : ""}`}>
+            <path d={`M${x} ${ROWS[0] - 4}V19a3 3 0 0 0-3-3`} className="kc-bar-shade" />
+            <path d={`M${x} ${ROWS[0] - 4}V19a3 3 0 0 0-3-3`} className="kc-bar-steel" />
+            <path d={`M${x - 1.6} ${ROWS[0] - 8}V21`} className="kc-bar-glint" />
+          </g>
+        </g>
       ))}
+      {/* the coil spring behind the period, and the brackets and legs under the space bar */}
+      <path d={`M${386} ${ROWS[3] - 30}${Array.from({ length: 14 }, (_, i) => `l${i % 2 ? -7 : 7} 4`).join("")}`} className="kc-spring" />
+      <g className="kc-under">
+        <Bracket x={224} y={ROWS[3] + 23} />
+        <Bracket x={392} y={ROWS[3] + 23} />
+        <Leg x={204} y={ROWS[3] + 24} />
+        <Leg x={268} y={ROWS[3] + 24} />
+        <Leg x={373} y={ROWS[3] + 24} />
+        <Leg x={418} y={ROWS[3] + 24} />
       </g>
     </g>
   );
@@ -178,11 +219,20 @@ export function TypewriterSkin({ pressed, shift, column, onKey, children }: Skin
           <svg className="kc" viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Typewriter keys">
             <defs>
               <linearGradient id="kc-steel" x1="0" x2="1">
-                <stop offset="0" stopColor="#111" />
-                <stop offset=".3" stopColor="#4a4a4a" />
-                <stop offset=".5" stopColor="#7a7a7a" />
-                <stop offset=".68" stopColor="#3a3a3a" />
-                <stop offset="1" stopColor="#101010" />
+                <stop offset="0" stopColor="#5d5e62" />
+                <stop offset=".3" stopColor="#a6a7ab" />
+                <stop offset=".5" stopColor="#c4c5c9" />
+                <stop offset=".72" stopColor="#8e8f93" />
+                <stop offset="1" stopColor="#56575b" />
+              </linearGradient>
+              <linearGradient id="kc-spoolg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#c9cacd" />
+                <stop offset=".45" stopColor="#8f9094" />
+                <stop offset="1" stopColor="#55565a" />
+              </linearGradient>
+              <linearGradient id="kc-plateg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#9a9b9f" />
+                <stop offset="1" stopColor="#6f7074" />
               </linearGradient>
               <linearGradient id="kc-ringg" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0" stopColor="#a6a6a6" />
@@ -204,9 +254,9 @@ export function TypewriterSkin({ pressed, shift, column, onKey, children }: Skin
                 <stop offset="1" stopColor="#43121e" />
               </radialGradient>
               <radialGradient id="kc-pinA" cx=".35" cy=".3" r=".8">
-                <stop offset="0" stopColor="#8a8a8a" />
-                <stop offset=".5" stopColor="#3a3a3a" />
-                <stop offset="1" stopColor="#141414" />
+                <stop offset="0" stopColor="#e4e5e8" />
+                <stop offset=".5" stopColor="#8d8e92" />
+                <stop offset="1" stopColor="#4a4b4f" />
               </radialGradient>
               <filter id="kc-blur" x="-30%" y="-30%" width="160%" height="160%">
                 <feGaussianBlur stdDeviation="2.4" />
