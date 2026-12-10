@@ -108,6 +108,8 @@ export type SiteConfig = {
     onRotation: boolean;
     /** The small flight game that opens from a button in the page header. */
     game: boolean;
+    /** "Write to me": a letter on a typewriter that opens your mail app with the message ready. */
+    writeToMe: boolean;
   };
   pages: {
     experience: { title: string; dek?: string };
@@ -242,6 +244,7 @@ export const site: SiteConfig = {
     handNotes: true,
     onRotation: true,
     game: true,
+    writeToMe: true,
   },
 
   /* ── Sub-pages ─────────────────────────────────────────────────────────── */

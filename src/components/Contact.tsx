@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { site } from "../site.config";
 import { copy } from "../lib/copy";
+import { openWrite } from "./write/WriteToMe";
 import "./contact.css";
 
 /**
@@ -49,6 +50,11 @@ export function Contact() {
               </svg>
             </button>
           </div>
+          {site.effects.writeToMe && (
+            <button type="button" className="write-btn" onClick={openWrite}>
+              Write to me
+            </button>
+          )}
           <p className="copy-note" role="status" aria-live="polite">
             {state === "done" ? "Copied" : state === "failed" ? "Couldn’t copy. Select the address instead." : ""}
           </p>

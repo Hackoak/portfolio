@@ -157,4 +157,6 @@
   .contact .copybtn svg {
     transition: none;
   }
-}
+}.contact .write-btn { display: inline-flex; align-items: center; height: 34px; margin-top: 16px; padding: 0 16px; border: 1px solid var(--c-line2); border-radius: 999px; background: none; color: var(--c-fg); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; transition: background-color .15s, transform .15s cubic-bezier(.23, 1, .32, 1); }
+.contact .write-btn:hover { background: var(--c-hover); }
+.contact .write-btn:active { transform: scale(.97); }

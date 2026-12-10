@@ -7,6 +7,7 @@ import { projects } from "../content/projects";
 import { getThemeChoice, setThemeChoice } from "../lib/theme";
 import { isMuted, setMuted, unlockAudio } from "../lib/feedback";
 import { copy } from "../lib/copy";
+import { openWrite } from "./write/WriteToMe";
 
 type Command = { group: string; label: string; run: () => void };
 
@@ -76,6 +77,7 @@ export function CommandMenu() {
           unlockAudio();
         },
       },
+      ...(site.effects.writeToMe && email?.handle ? [{ group: "Contact", label: "Write to me", run: openWrite }] : []),
       ...(email?.handle ? [{ group: "Contact", label: "Copy email address", run: () => void copy(email.handle!) }] : []),
       ...site.socials.map((s) => ({ group: "Contact", label: s.label, run: () => void window.open(s.href, "_blank", "noopener") })),
       ...(site.resume

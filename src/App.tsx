@@ -6,6 +6,7 @@ import { useInteractionFeedback } from "./hooks/useInteractionFeedback";
 import { useDocumentTitle } from "./hooks/useDocumentTitle";
 import { ClickSpark } from "./components/ClickSpark";
 import { SmoothCursor } from "./components/SmoothCursor";
+import { WriteToMe } from "./components/write/WriteToMe";
 import { Preloader } from "./components/Preloader";
 import { BottomNav } from "./components/BottomNav";
 import { CommandMenu } from "./components/CommandMenu";
@@ -42,6 +43,7 @@ export function App() {
       <Preloader />
       <ClickSpark />
       <SmoothCursor />
+      <WriteToMe />
       <a href="#main" className="skip">
         Skip to content
       </a>
