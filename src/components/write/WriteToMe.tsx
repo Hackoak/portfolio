@@ -5,7 +5,6 @@ import { sounds, type Sound } from "./sounds";
 import { TypewriterSkin } from "./skin";
 import "./write.css";
 
-const ROWS = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"];
 const ROLES = ["Recruiter", "Hiring manager", "Developer", "Something else"];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const SOUND_KEY = "hari.typewriterSound";
@@ -84,7 +83,7 @@ export function WriteToMe() {
   /* Scale the machine to the window. */
   useLayoutEffect(() => {
     if (!open) return;
-    const f = () => setFit(Math.min(0.9, (window.innerHeight - 56) / 760, (window.innerWidth - 32) / 620));
+    const f = () => setFit(Math.min(0.9, (window.innerHeight - 40) / 840, (window.innerWidth - 32) / 620));
     f();
     window.addEventListener("resize", f);
     return () => window.removeEventListener("resize", f);
@@ -162,10 +161,10 @@ export function WriteToMe() {
         refs[order[Math.min(order.length - 1, order.indexOf(field.current) + 1)]].current?.focus();
         return;
       }
-    } else if (name === "SHIFT") return strike("SHIFT");
+    } else if (name === "SHIFT" || name === "NUM") return strike(name);
     else {
-      const ch = name === "SPACE" ? " " : name.toLowerCase();
-      (next = v.slice(0, a) + ch + v.slice(b)), (caret = a + 1);
+      const ch = name === "SPACE" ? " " : name === "EMOJI" ? "🙂" : name.toLowerCase();
+      (next = v.slice(0, a) + ch + v.slice(b)), (caret = a + ch.length);
     }
     strike(name);
     set(field.current, next);
@@ -281,7 +280,7 @@ export function WriteToMe() {
 
       <div ref={stage} className="twstage" style={{ transform: `scale(${fit})` }}>
         <div className="twmachine">
-          <TypewriterSkin rows={ROWS} pressed={pressed} onKey={onScreenKey}>
+          <TypewriterSkin pressed={pressed} onKey={onScreenKey}>
             {letter}
           </TypewriterSkin>
         </div>

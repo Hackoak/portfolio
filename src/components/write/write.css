@@ -44,15 +44,28 @@
 .twoverlay[data-phase="fold"] .twletter { animation: tw-fold .9s cubic-bezier(.5, 0, .2, 1) forwards; transform-origin: bottom center; }
 @keyframes tw-fold { 0% { transform: none; } 55% { transform: scaleY(.55); } 100% { transform: scaleY(.34) scaleX(.82); opacity: .9; } }
 
-/* the default skin: a plain drawn machine, to be replaced (see skin.tsx) */
-.twskin { position: relative; width: 620px; padding-top: 0; }
-.twpaper { position: relative; z-index: 1; width: 400px; margin: 0 auto -22px; min-height: 340px; border-radius: 3px 3px 0 0; background: #faf8f3; box-shadow: 0 0 0 1px rgb(0 0 0 / .06), 0 14px 30px -10px rgb(0 0 0 / .45); }
-.twroller { position: relative; z-index: 2; height: 34px; border-radius: 17px; background: linear-gradient(#3a3a3a, #121212 60%, #2a2a2a); box-shadow: 0 6px 10px -4px rgb(0 0 0 / .6); }
-.twbody { position: relative; z-index: 1; margin-top: -8px; padding: 28px 28px 22px; border-radius: 26px 26px 18px 18px; background: #5d7f6d; box-shadow: inset 0 2px 0 rgb(255 255 255 / .25), inset 0 -8px 14px rgb(0 0 0 / .25), 0 22px 36px -14px rgb(0 0 0 / .55); }
-.twrows { display: flex; flex-direction: column; gap: 8px; align-items: center; padding: 18px 12px 14px; border-radius: 14px; background: #1b1d1c; }
-.twrow { display: flex; justify-content: center; gap: 9px; }
-.twkey { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 2px solid #cfd2d0; border-radius: 50%; background: #2a2c2b; color: #eef0ee; font: 600 13px/1 "Courier New", ui-monospace, monospace; cursor: pointer; box-shadow: 0 4px 0 #0c0d0d; transition: transform .06s, box-shadow .06s; }
-.twkey.wide { width: 58px; border-radius: 17px; }
-.twkey.space { width: 280px; height: 18px; border-radius: 9px; }
-.twkey.is-down { transform: translateY(3px); box-shadow: 0 1px 0 #0c0d0d; background: #3a3d3b; }
-@media (prefers-reduced-motion: reduce) { .twoverlay { animation: none; } .twmachine, .twenv, .twenv .flap, .twenv .seal { transition: none; } .twoverlay[data-phase="fold"] .twletter { animation: none; } }
+/* the skin: the black typewriter keyboard (see skin.tsx) */
+.twskin { position: relative; width: 620px; }
+.twpaper { position: relative; z-index: 1; width: 400px; margin: 0 auto 14px; min-height: 330px; border-radius: 3px; background: #faf8f3; box-shadow: 0 0 0 1px rgb(0 0 0 / .06), 0 14px 30px -10px rgb(0 0 0 / .55); }
+.tboard { position: relative; border-radius: 22px; overflow: hidden; background: radial-gradient(120% 90% at 50% 40%, #232323 0%, #1a1a1a 55%, #121212 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / .05), 0 24px 40px -18px rgb(0 0 0 / .7); }
+.tboard, .tboard * { corner-shape: round; }
+.tmech { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tmech .tbar { transition: transform .16s cubic-bezier(.2, .8, .2, 1); }
+.tmech .tbar.is-hit { transform: translateY(5px); transition-duration: .05s; }
+.tkey { position: absolute; padding: 2.5px; border: 0; cursor: pointer; background: linear-gradient(165deg, #a8a8a8 0%, #555 22%, #1a1a1a 52%, #0c0c0c 70%, #6a6a6a 100%); box-shadow: 0 5px 7px -1px rgb(0 0 0 / .75), 0 2px 2px rgb(0 0 0 / .6); transition: transform .14s cubic-bezier(.2, .8, .2, 1), box-shadow .14s, filter .14s; -webkit-tap-highlight-color: transparent; }
+.tkey--round { border-radius: 50%; }
+.tkey--pill { border-radius: 24px; }
+.tface { display: grid; place-items: center; width: 100%; height: 100%; border-radius: inherit; background: radial-gradient(circle at 50% 30%, #363636 0%, #232323 55%, #191919 100%); box-shadow: inset 0 1.5px 1px rgb(255 255 255 / .09), inset 0 -3px 5px rgb(0 0 0 / .65), 0 0 0 1px rgb(0 0 0 / .55); color: #ece4cf; font: 500 25px/1 "Newsreader", "Libre Caslon Text", Georgia, "Times New Roman", serif; text-shadow: 0 1px 0 rgb(0 0 0 / .7); user-select: none; }
+.tkey--pill .tface { font-size: 21px; }
+.tface svg { width: 26px; height: 26px; color: #ece4cf; }
+.tkey--round .tface svg { width: 24px; height: 24px; }
+.tface .dot { margin-top: 10px; font-size: 22px; }
+.tkey--shift .tface { background: radial-gradient(circle at 50% 30%, #4a4b52 0%, #3b3c42 60%, #303136 100%); }
+.tkey--shift .tface svg { color: #c9cad1; }
+.tkey--delete .tface { background: radial-gradient(circle at 50% 30%, #9b1b2e 0%, #7a1324 55%, #5d0c19 100%); box-shadow: inset 0 1.5px 1px rgb(255 255 255 / .14), inset 0 -3px 5px rgb(0 0 0 / .5), 0 0 0 1px rgb(0 0 0 / .55); }
+.tkey--delete .tface svg { color: #f1e6e6; }
+.tkey:hover .tface { filter: brightness(1.12); }
+/* the press: the key sinks, its shadow tucks under it and the face darkens, then it springs back */
+.tkey.is-down { transform: translateY(3px) scale(.955); box-shadow: 0 1px 2px rgb(0 0 0 / .8); filter: brightness(.82); transition-duration: .05s; }
+.tkey:active { transform: translateY(3px) scale(.955); box-shadow: 0 1px 2px rgb(0 0 0 / .8); filter: brightness(.82); transition-duration: .05s; }
+@media (prefers-reduced-motion: reduce) { .twoverlay { animation: none; } .twmachine, .twenv, .twenv .flap, .twenv .seal, .tkey, .tmech .tbar { transition: none; } .twoverlay[data-phase="fold"] .twletter { animation: none; } }
