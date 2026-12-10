@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, lazy, Suspense } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { has } from "./content";
 import { useReveal } from "./hooks/useReveal";
@@ -22,7 +22,9 @@ import { ProjectPage } from "./pages/ProjectPage";
 import { FavoritesPage } from "./pages/FavoritesPage";
 import { SkillsPage } from "./pages/SkillsPage";
 import { AmaPage } from "./pages/AmaPage";
-import { EditorPage } from "./pages/EditorPage";
+
+/** The editor exists only while developing, so it is loaded lazily and never ends up in the published build. */
+const EditorPage = import.meta.env.DEV ? lazy(() => import("./pages/EditorPage").then((m) => ({ default: m.EditorPage }))) : null;
 
 export function App() {
   const { pathname, hash } = useLocation();
@@ -66,7 +68,16 @@ export function App() {
           {has.favorites && <Route path="/favorites" element={<FavoritesPage />} />}
           {has.skills && <Route path="/skills" element={<SkillsPage />} />}
           {has.ama && <Route path="/ama" element={<AmaPage />} />}
-          {import.meta.env.DEV && <Route path="/editor" element={<EditorPage />} />}
+          {EditorPage && (
+            <Route
+              path="/editor"
+              element={
+                <Suspense fallback={null}>
+                  <EditorPage />
+                </Suspense>
+              }
+            />
+          )}
           {has.playground && <Route path="/playground" element={<Playground />} />}
           {has.snaps && <Route path="/snaps" element={<Snaps />} />}
           {has.writing && (
