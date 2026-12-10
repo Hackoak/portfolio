@@ -213,7 +213,79 @@ function rssFeed(): Plugin {
   };
 }
 
+/**
+ * The /editor page's write-back, while developing only: POST /__editor with
+ * { path, value } and the matching value in src/site.config.ts is rewritten in
+ * place (so the file stays the source of truth), then Vite reloads the page.
+ * Only the known switches can be changed, and only to values of the right kind.
+ */
+function siteEditor(): Plugin {
+  const set = (whole: string, path: string, value: unknown): string | null => {
+    const [group, key] = path.split(".");
+    // Only ever touch the values, never the type declarations above them.
+    const at = whole.indexOf("export const site");
+    if (at < 0) return null;
+    const head = whole.slice(0, at);
+    const text = whole.slice(at);
+    const out = (next: string | null) => (next === null ? null : head + next);
+    if (group === "effects" && typeof value === "boolean" && /^[a-zA-Z]+$/.test(key)) {
+      const start = text.indexOf("\n  effects: {\n");
+      const end = text.indexOf("\n  },", start);
+      if (start < 0 || end < 0) return null;
+      const block = text.slice(start, end);
+      const re = new RegExp(`(\\n    ${key}: )(true|false)(,)`);
+      if (!re.test(block)) return null;
+      return out(text.slice(0, start) + block.replace(re, `$1${value}$3`) + text.slice(end));
+    }
+    if (group === "typewriter" && key === "theme" && (value === "cream" || value === "darkmatter")) {
+      const re = /(\n  typewriter: \{ theme: )"(cream|darkmatter)"(,)/;
+      return re.test(text) ? out(text.replace(re, `$1"${value}"$3`)) : null;
+    }
+    if (group === "typewriter" && key === "matchDarkMode" && typeof value === "boolean") {
+      const re = /(\n  typewriter: \{ theme: "(?:cream|darkmatter)", matchDarkMode: )(true|false)/;
+      return re.test(text) ? out(text.replace(re, `$1${value}`)) : null;
+    }
+    return null;
+  };
+  return {
+    name: "site-editor",
+    apply: "serve",
+    async configureServer(server) {
+      // Node's fs, loaded untyped: this project has no Node type definitions, and only the dev server runs this.
+      const fsName = "node:fs";
+      const fs: { readFileSync(p: string, e: string): string; writeFileSync(p: string, d: string): void } = await import(/* @vite-ignore */ fsName);
+      const file = `${server.config.root}/src/site.config.ts`;
+      server.middlewares.use("/__editor", (req, res) => {
+        const r = req as unknown as { method?: string; on: (e: string, f: (c?: unknown) => void) => void };
+        if (r.method !== "POST") {
+          res.statusCode = 405;
+          return res.end();
+        }
+        let body = "";
+        r.on("data", (c) => (body += c ? String(c) : ""));
+        r.on("end", () => {
+          try {
+            const { path, value } = JSON.parse(body);
+            const text = fs.readFileSync(file, "utf8");
+            const next = set(text, String(path), value);
+            if (next === null) {
+              res.statusCode = 400;
+              return res.end(JSON.stringify({ ok: false, error: `Can't change ${path} to ${JSON.stringify(value)}` }));
+            }
+            if (next !== text) fs.writeFileSync(file, next);
+            res.setHeader("Content-Type", "application/json");
+            res.end(JSON.stringify({ ok: true }));
+          } catch (e) {
+            res.statusCode = 500;
+            res.end(JSON.stringify({ ok: false, error: String(e) }));
+          }
+        });
+      });
+    },
+  };
+}
+
 export default defineConfig({
   define: { __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)) },
-  plugins: [react(), tailwindcss(), htmlFromConfig(), rssFeed()],
+  plugins: [react(), tailwindcss(), htmlFromConfig(), rssFeed(), siteEditor()],
 });

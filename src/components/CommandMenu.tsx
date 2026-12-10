@@ -56,6 +56,7 @@ export function CommandMenu() {
       ...(has.writing ? [go("Pages", site.pages.writing.title, "/writing")] : []),
       ...(has.resumePage ? [go("Pages", site.pages.resume.title, "/resume")] : []),
       ...(has.ama ? [go("Pages", "AMA", "/ama")] : []),
+      ...(import.meta.env.DEV ? [go("Pages", "Editor", "/editor")] : []),
       ...(feedEnabled
         ? [
             { group: "Pages", label: "RSS feed", run: () => void window.open("/feed.xml", "_blank", "noopener") },
