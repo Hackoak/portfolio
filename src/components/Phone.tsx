@@ -70,7 +70,7 @@ export function Screens({ project }: { project: Project }) {
       <div className={`flex h-full flex-col items-center justify-center gap-3 px-6 text-center text-white ${project.tone}`}>
         <AppGlyph name={project.icon} className="h-14 w-14" />
         <p className="break-words text-[17px] font-medium tracking-[-0.015em]">{project.title}</p>
-        {import.meta.env.DEV && <p className="text-[11px] leading-[1.5] text-white/80">✎ Add screenshots to see them here</p>}
+        {(import.meta.env.DEV && site.drafts) && <p className="text-[11px] leading-[1.5] text-white/80">✎ Add screenshots to see them here</p>}
       </div>
     );
   }

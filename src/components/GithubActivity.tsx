@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { site } from "../site.config";
 import { githubUser } from "../content";
 import { DraftNote } from "./DraftNote";
 import { SocialIcon } from "../lib/socialIcons";
@@ -109,7 +110,7 @@ export function GithubActivity() {
 
   /* Draft: no username yet. A quiet placeholder strip on your computer, nothing when published. */
   if (!user) {
-    if (!import.meta.env.DEV) return null;
+    if (!(import.meta.env.DEV && site.drafts)) return null;
     return (
       <section id="github" className="py-9">
         <div className="col">

@@ -1,3 +1,4 @@
+import { site } from "../site.config";
 export type Skill = {
   /** The slash-command name, without the leading slash (a file like llms.txt keeps its own name). */
   name: string;
@@ -20,7 +21,7 @@ export const skillsSummary = "The agent skills I keep installed and reach for wh
 export const skillGroups: SkillGroup[] = [
   {
     title: "Created Skills",
-    items: import.meta.env.DEV
+    items: (import.meta.env.DEV && site.drafts)
       ? [{ name: "your-skill", note: "✎ A skill you wrote: add it here with a url to its SKILL.md. Hidden when published until you do." }]
       : [],
   },

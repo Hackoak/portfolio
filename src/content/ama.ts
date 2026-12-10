@@ -1,3 +1,4 @@
+import { site } from "../site.config";
 export type AmaRow = {
   label: string;
   /** Leave empty to leave the row out of the published page (it shows as a prompt on your computer). */
@@ -79,4 +80,4 @@ export const ama = {
   },
 };
 
-export const amaRows = ama.rows.filter((r) => r.value || import.meta.env.DEV);
+export const amaRows = ama.rows.filter((r) => r.value || (import.meta.env.DEV && site.drafts));

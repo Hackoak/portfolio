@@ -45,7 +45,7 @@ function Slider({ label, hint, min, max, step, value, ends, onCommit }: { label:
     <div className="ed-row ed-row--slider">
       <span className="ed-label">
         <span>
-          {label} <b>{step < 0.1 ? v.toFixed(2) : v.toFixed(1)}</b>
+          {label} <b>{v.toFixed(step >= 1 ? 0 : step < 0.1 ? 2 : 1)}</b>
         </span>
         <small>{hint}</small>
       </span>
@@ -334,6 +334,14 @@ function Field({ path, value, ctx, label, top }: { path: Seg[]; value: unknown; 
         <div className="ed-group-body">{body}</div>
       </div>
     );
+  }
+
+  /* a number whose description gives its range ("320–900") gets a slider */
+  const range = m.kind === "number" ? /(\d+(?:\.\d+)?)\s*[–-]\s*(\d+(?:\.\d+)?)/.exec(m.doc ?? "") : null;
+  if (range) {
+    const [lo, hi] = [Number(range[1]), Number(range[2])];
+    const step = hi - lo > 20 ? 1 : 0.1;
+    return <Slider label={name} hint={hint(m.doc) ?? ""} min={lo} max={hi} step={step} value={typeof value === "number" ? value : Math.round((lo + hi) / 2)} ends={[String(lo), String(hi)]} onCommit={set} />;
   }
 
   /* text, number, or one of a few choices */

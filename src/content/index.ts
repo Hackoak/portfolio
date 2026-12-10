@@ -49,10 +49,11 @@ export const has = {
   resume: Boolean(site.resume),
   /** The readable CV needs roles behind it; it exists even without the PDF. */
   resumePage: experiences.length > 0,
-  life: Boolean(site.life?.paragraphs.length) || draftLife.length > 0,
+  /* null is "off": hidden, without the ✎ prompt */
+  life: site.life !== null && (site.life.paragraphs.length > 0 || draftLife.length > 0),
   socials: socials.length > 0,
   /** The section needs both halves: something to describe, and the file itself. */
-  watching: (Boolean(site.nowPlaying) && Boolean(widget)) || Boolean(draftNow),
+  watching: site.nowPlaying !== null && (Boolean(widget) || Boolean(draftNow)),
 } as const;
 
 /**
@@ -73,7 +74,7 @@ export const sectionHasContent = {
   contact: site.socials.some((s) => s.kind === "email" && Boolean(s.href)),
   focus: capabilities.length > 0,
   experience: has.experienceList,
-  github: Boolean(githubUser) || import.meta.env.DEV,
+  github: Boolean(githubUser) || (import.meta.env.DEV && site.drafts),
   bookshelf: books.length > 0,
   stack: stack.length > 0,
   life: has.life,

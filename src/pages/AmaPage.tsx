@@ -42,7 +42,7 @@ export function AmaPage() {
                 {amaRows.map((r) => (
                   <tr key={r.label}>
                     <th scope="row">{r.label}</th>
-                    <td className={r.value ? "" : "draft"}>{r.value || (import.meta.env.DEV ? `✎ ${r.hint}` : "")}</td>
+                    <td className={r.value ? "" : "draft"}>{r.value || ((import.meta.env.DEV && site.drafts) ? `✎ ${r.hint}` : "")}</td>
                   </tr>
                 ))}
               </tbody>

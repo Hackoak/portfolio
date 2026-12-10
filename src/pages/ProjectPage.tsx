@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { site } from "../site.config";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { projects } from "../content/projects";
 import type { Block } from "../content/writing";
@@ -244,7 +245,7 @@ export function ProjectPage() {
               ) : null}
               {project.blocks.map((b, i) => renderBlock(b, i, b.type === "h2" ? sections[++h2]?.id : undefined))}
             </div>
-            {import.meta.env.DEV && project.draft.length > 0 && (
+            {(import.meta.env.DEV && site.drafts) && project.draft.length > 0 && (
               <div className="cs-text draft">
                 <p style={{ color: "var(--muted)" }}>✎ Still to write. Visible only on your computer.</p>
                 {project.draft.map((b, i) => renderBlock(b, i))}

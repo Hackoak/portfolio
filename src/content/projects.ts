@@ -1,4 +1,5 @@
 import type { Block } from "./writing";
+import { site } from "../site.config";
 
 export type Project = {
   slug: string;
@@ -57,7 +58,7 @@ export const projects: Project[] = [
         ],
       },
     ],
-    draft: import.meta.env.DEV
+    draft: (import.meta.env.DEV && site.drafts)
       ? prompts([
           ["The problem", "What was painful about managing passwords before you built this, and who felt it?"],
           ["The hard part", "How keys are derived and stored, and the trade-off you had to make."],
@@ -82,7 +83,7 @@ export const projects: Project[] = [
         items: ["Scheduling and reminders.", "Home automation.", "Weather.", "Face detection.", "Voice conversation."],
       },
     ],
-    draft: import.meta.env.DEV
+    draft: (import.meta.env.DEV && site.drafts)
       ? prompts([
           ["The problem", "Which daily chore made you start building it?"],
           ["How it works", "The path from a spoken request to an action, and the libraries involved."],

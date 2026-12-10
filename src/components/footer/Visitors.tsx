@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { site } from "../../site.config";
 import { landMask } from "../../lib/landMask";
 import { DEVICES, useVisits, useViewerSpot, type Place } from "./visits";
 import { DraftNote } from "../DraftNote";
@@ -172,7 +173,7 @@ export function Visitors() {
         ))}
       </ul>
 
-      {import.meta.env.DEV && data.source === "sample" && (
+      {(import.meta.env.DEV && site.drafts) && data.source === "sample" && (
         <div className="mt-4">
           <DraftNote>
             <p>✎ These dots are sample data, shown on your computer only. Deploy server/visit-worker.js and set visits.endpoint in site.config.ts to show who really visits.</p>

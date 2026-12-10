@@ -1,4 +1,5 @@
 import type { Post } from "./writing";
+import { site } from "../site.config";
 import type { Social } from "../site.config";
 
 /**
@@ -9,7 +10,7 @@ import type { Social } from "../site.config";
  * Every string starts with ✎, so `grep -r "✎" dist` proves none of it shipped.
  * Adding real content replaces the prompt; nothing here needs deleting.
  */
-export const draftPosts: Post[] = import.meta.env.DEV
+export const draftPosts: Post[] = (import.meta.env.DEV && site.drafts)
   ? [
       {
         slug: "first-article",
@@ -32,7 +33,7 @@ export const draftPosts: Post[] = import.meta.env.DEV
     ]
   : [];
 
-export const draftLife: string[] = import.meta.env.DEV
+export const draftLife: string[] = (import.meta.env.DEV && site.drafts)
   ? [
       "✎ How you got into building apps.",
       "✎ What you do when you are not working.",
@@ -40,7 +41,7 @@ export const draftLife: string[] = import.meta.env.DEV
     ]
   : [];
 
-export const draftNow: string = import.meta.env.DEV
+export const draftNow: string = (import.meta.env.DEV && site.drafts)
   ? "✎ Now: one image (a book, a show, something you're building) and a short caption. Save it as src/assets/widget.png and fill in nowPlaying in site.config.ts."
   : "";
 
@@ -49,7 +50,7 @@ export const draftNow: string = import.meta.env.DEV
  * platform with no `href` is never a link, and none ship in the build. To go
  * live, add the real entry to `site.socials` in site.config.ts.
  */
-export const draftSocials: Social[] = import.meta.env.DEV
+export const draftSocials: Social[] = (import.meta.env.DEV && site.drafts)
   ? [
       { kind: "github", label: "GitHub", handle: "✎ username", href: "" },
       { kind: "linkedin", label: "LinkedIn", handle: "✎ profile", href: "" },
@@ -64,6 +65,6 @@ export const draftSocials: Social[] = import.meta.env.DEV
   : [];
 
 /** Tools to confirm, so the Tools I Use section reflects your real daily work. */
-export const draftTools: string = import.meta.env.DEV
+export const draftTools: string = (import.meta.env.DEV && site.drafts)
   ? "✎ Add the backend and AI tools you actually use (databases, queues, Docker, ML libraries, cloud services) to src/content/stack.ts."
   : "";

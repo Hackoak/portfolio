@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { site } from "../site.config";
 import { films, music } from "../content/favorites";
 import { HoverCard } from "./HoverCard";
 import { DraftNote } from "./DraftNote";
@@ -90,7 +91,7 @@ export const FilmsCard = () => (
 /** The song on repeat: a vinyl that turns beside the title, artist and a line of note. */
 export const MusicCard = () => {
   if (!music) {
-    if (!import.meta.env.DEV) return <>music</>;
+    if (!(import.meta.env.DEV && site.drafts)) return <>music</>;
     return (
       <HoverCard label="music" ariaLabel="Music preview">
         {() => (

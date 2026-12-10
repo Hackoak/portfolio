@@ -26,7 +26,7 @@ export function CareerStrip() {
 
   return (
     <div className="mx-auto max-w-[860px] px-6">
-      <p className="mb-3 font-mono text-[9.5px] uppercase tracking-[0.12em] text-white/55">
+      <p className="mb-3 font-mono text-[9.5px] uppercase tracking-[0.12em] text-[rgb(var(--ink)/.55)]">
         Fig 0.5 · {worked} months on the job since {name(first)}. One square is one month.
       </p>
       <ul className="flex flex-wrap gap-[7px]" aria-label={`${worked} months of work since ${name(first)}`}>

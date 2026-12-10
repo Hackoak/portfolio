@@ -28,7 +28,7 @@ export function Watching() {
   }
 
   return (
-    <section id="watching" className="tvx">
+    <section id="watching" className="tvx" style={now.size ? ({ "--tv-base-width": `min(${Math.max(320, Math.min(900, now.size))}px, calc(100vw - 56px))` } as React.CSSProperties) : undefined}>
       <figure className="tv-frame" aria-label={now.alt}>
         <div className="tv-frame__stage">
           <img className="tv-frame__image" alt="" src={widget} decoding="async" />

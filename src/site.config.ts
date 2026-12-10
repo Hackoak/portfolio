@@ -91,7 +91,13 @@ export type SiteConfig = {
     string
   >;
   life: { paragraphs: string[] } | null;
-  nowPlaying: { alt: string; title?: string; caption?: string } | null;
+  nowPlaying: {
+    alt: string;
+    title?: string;
+    caption?: string;
+    /** The TV's width in pixels, 320–900 (it still shrinks to fit small screens). */
+    size?: number;
+  } | null;
   /** A closing quote above the footer, over a slowly turning pixel Earth. Set to null to leave it out. */
   quote: { text: string; by: string } | null;
   /**
@@ -114,6 +120,13 @@ export type SiteConfig = {
     pinWidth: number;
     keyRoundness: number;
   };
+  /**
+   * The ✎ writing prompts that stand in for missing content while you work
+   * (and the sample visitor data in the footer). They only ever show on your
+   * computer; off hides them there too. A setting switched off (null) is
+   * always hidden, prompt and all.
+   */
+  drafts: boolean;
   /** The bar across the top of the home page: your initial, place, time, weather, links and the flight game button. */
   header: {
     /** Off hides the whole bar (and with it the flight game button). */
@@ -125,6 +138,8 @@ export type SiteConfig = {
     show: boolean;
     /** The sheet's colour, any CSS colour; its buttons, tooltips and highlights follow it. */
     color: string;
+    /** On: the footer takes the site's own light/dark colours (paper and ink) instead of `color`. */
+    themeColors: boolean;
     /** "Say hello." with the note and résumé buttons. */
     sayHello: boolean;
     /** The world map of who has visited. */
@@ -279,24 +294,27 @@ export const site: SiteConfig = {
   life: null,
 
   /** The TV in the intro: the image is src/assets/widget.png. */
-  nowPlaying: { alt: "Steve Jobs, on a small retro TV", title: "My objective principle", caption: "“Make something wonderful and put it out there”" },
+  nowPlaying: { alt: "Steve Jobs, on a small retro TV", title: "My objective principle", caption: "“Make something wonderful and put it out there”", size: 720 },
 
   quote: { text: "the hottest new programming language is english", by: "andrej karpathy" },
 
   typewriter: { theme: "cream", matchDarkMode: false, numKey: true, dotKey: true, keyBorder: 2.6, pinWidth: 5, keyRoundness: 1 },
 
+  drafts: true,
+
   header: { show: true },
 
   footer: {
     show: true,
-    color: "#2b68ee",
-    sayHello: true,
-    visitors: true,
+    color: "#3451e5",
+    themeColors: false,
+    sayHello: false,
+    visitors: false,
     stub: true,
     meta: true,
-    lifeStrip: true,
-    titleBlock: true,
-    revision: true,
+    lifeStrip: false,
+    titleBlock: false,
+    revision: false,
   },
 
   effects: {

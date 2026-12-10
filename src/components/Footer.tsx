@@ -18,7 +18,7 @@ function BrandMark({ text, tagline }: { text: string; tagline: string | null }) 
   return (
     <LazyMotion features={domAnimation} strict>
       <span
-        className="inline-flex shrink-0 cursor-default items-center text-[13px] font-medium text-white"
+        className="inline-flex shrink-0 cursor-default items-center text-[13px] font-medium text-[rgb(var(--ink))]"
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
       >
@@ -68,7 +68,7 @@ export function Footer() {
   const links = site.socials.filter((s) => s.kind !== "email" && s.href);
 
   return (
-    <footer className="sheetfoot" id="contact" style={{ "--sheet": on.color } as React.CSSProperties}>
+    <footer className={`sheetfoot${on.themeColors ? " sheetfoot--theme" : ""}`} id="contact" style={on.themeColors ? undefined : ({ "--sheet": on.color } as React.CSSProperties)}>
       <Graphite />
       <div className="footframe" aria-hidden="true">
         <i className="frail l" />

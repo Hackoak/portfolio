@@ -151,7 +151,7 @@ function localVisits(): number {
 }
 
 /** A spread of cities for the design to be judged on. Dev only; never shipped. */
-const SAMPLE: [string, string, number, number, number][] = import.meta.env.DEV
+const SAMPLE: [string, string, number, number, number][] = (import.meta.env.DEV && site.drafts)
   ? [
       ["London", "GB", 51.5, -0.12, 14], ["Bengaluru", "IN", 12.97, 77.59, 22], ["Kochi", "IN", 9.93, 76.27, 9],
       ["Dubai", "AE", 25.2, 55.27, 7], ["New York", "US", 40.71, -74.0, 11], ["San Francisco", "US", 37.77, -122.42, 8],
@@ -220,7 +220,7 @@ function load(): Promise<VisitData> {
     const times = localVisits();
     const ip = await ipPlace();
     const you: Visitor = { no: stored?.you?.no ?? times, ...(ip ?? tzPlace()), d: detectDevice(), t: Math.floor(Date.now() / 1000) };
-    if (import.meta.env.DEV) return sample(you, times);
+    if ((import.meta.env.DEV && site.drafts)) return sample(you, times);
     return { you, times, places: [], last: null, now: you.t, devices: {}, recent: {}, claims: null, source: "local" };
   })();
   return pending;
