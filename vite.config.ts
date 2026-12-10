@@ -1,7 +1,38 @@
-import { createServer, defineConfig, type Plugin } from "vite";
+import { createServer, defineConfig, type Plugin, type ViteDevServer } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import { site, pageTitle } from "./src/site.config";
+import type { SiteConfig } from "./src/site.config";
+
+/*
+ * The site config is read when it is needed, not imported at the top: an
+ * import here would make Vite restart the whole dev server (and reload every
+ * page) whenever site.config.ts changes, which is exactly what the /editor
+ * page does on every save. Read this way, a change is an ordinary hot update.
+ */
+type SiteModule = { site: SiteConfig; pageTitle: string };
+let devServer: ViteDevServer | null = null;
+let buildCopy: Promise<SiteModule> | null = null;
+async function loadSite(): Promise<SiteModule> {
+  if (devServer) return (await devServer.ssrLoadModule("/src/site.config.ts")) as unknown as SiteModule;
+  if (!buildCopy)
+    buildCopy = (async () => {
+      const server = await createServer({ configFile: false, mode: "production", appType: "custom", logLevel: "silent", server: { middlewareMode: true } });
+      try {
+        return (await server.ssrLoadModule("/src/site.config.ts")) as unknown as SiteModule;
+      } finally {
+        await server.close();
+      }
+    })();
+  return buildCopy;
+}
+function siteLoader(): Plugin {
+  return {
+    name: "site-loader",
+    configureServer(server) {
+      devServer = server;
+    },
+  };
+}
 
 /**
  * Fills the placeholders in index.html from site.config.ts, so the tab title,
@@ -10,16 +41,16 @@ import { site, pageTitle } from "./src/site.config";
  * — which is also why the config file has to stay free of browser-only imports.
  */
 function htmlFromConfig(): Plugin {
-  const values: Record<string, string> = {
-    SITE_TITLE: pageTitle,
-    SITE_DESCRIPTION: site.meta.description,
-    SITE_THEME_COLOR: site.meta.themeColor,
-    SITE_LANG: site.meta.lang,
-  };
-
   return {
     name: "html-from-site-config",
-    transformIndexHtml(html) {
+    async transformIndexHtml(html) {
+      const { site, pageTitle } = await loadSite();
+      const values: Record<string, string> = {
+        SITE_TITLE: pageTitle,
+        SITE_DESCRIPTION: site.meta.description,
+        SITE_THEME_COLOR: site.meta.themeColor,
+        SITE_LANG: site.meta.lang,
+      };
       return html.replace(/%(SITE_[A-Z_]+)%/g, (_, key: string) => {
         const value = values[key];
         if (value === undefined) throw new Error(`index.html references unknown placeholder %${key}%`);
@@ -94,7 +125,7 @@ async function feedItems(base: string, load: (id: string) => Promise<Record<stri
 }
 
 /** RSS 2.0 with the full body in each item, categories, and the channel's image and build date. */
-function rssXml(base: string, items: FeedItem[]): string {
+function rssXml(site: SiteConfig, base: string, items: FeedItem[]): string {
   const cdata = (v: string) => `<![CDATA[${v.replace(/]]>/g, "]]]]><![CDATA[>")}]]>`;
   const newest = items.map((i) => i.date).filter((d): d is Date => Boolean(d)).sort((a, b) => +b - +a)[0];
   return [
@@ -137,7 +168,7 @@ function rssXml(base: string, items: FeedItem[]): string {
 }
 
 /** The same items as a JSON Feed 1.1, which many newer readers prefer. */
-function jsonFeed(base: string, items: FeedItem[]): string {
+function jsonFeed(site: SiteConfig, base: string, items: FeedItem[]): string {
   return JSON.stringify(
     {
       version: "https://jsonfeed.org/version/1.1",
@@ -166,7 +197,8 @@ function jsonFeed(base: string, items: FeedItem[]): string {
 async function buildFeeds(origin: string, load: (id: string) => Promise<Record<string, unknown>>) {
   const base = origin.replace(/\/+$/, "");
   const items = await feedItems(base, load);
-  return { rss: rssXml(base, items), json: jsonFeed(base, items) };
+  const { site } = (await load("/src/site.config.ts")) as unknown as SiteModule;
+  return { rss: rssXml(site, base, items), json: jsonFeed(site, base, items) };
 }
 
 /**
@@ -187,7 +219,8 @@ function rssFeed(): Plugin {
         });
       }
     },
-    transformIndexHtml(html) {
+    async transformIndexHtml(html) {
+      const { site } = await loadSite();
       return site.url
         ? html.replace(
             "</head>",
@@ -196,6 +229,7 @@ function rssFeed(): Plugin {
         : html;
     },
     async generateBundle() {
+      const { site } = await loadSite();
       if (!site.url) {
         this.warn("No RSS feed written: set `url` in src/site.config.ts to your published address to get /feed.xml.");
         return;
@@ -214,78 +248,254 @@ function rssFeed(): Plugin {
 }
 
 /**
- * The /editor page's write-back, while developing only: POST /__editor with
- * { path, value } and the matching value in src/site.config.ts is rewritten in
- * place (so the file stays the source of truth), then Vite reloads the page.
- * Only the known switches can be changed, and only to values of the right kind.
+ * The /editor page's back end, while developing only.
+ *
+ * GET  /__editor/schema  describes every field of SiteConfig, read from the
+ *      type itself: its doc comment, its kind, its allowed values, whether it can
+ *      be null. Paths use "[]" for "any item of this list".
+ * POST /__editor         { path: (string | number)[], value } replaces that
+ *      value in src/site.config.ts, found with the TypeScript parser so only the
+ *      value's own text changes (comments and layout elsewhere are untouched).
+ *      A missing optional property is added. Vite then hot-updates the page.
  */
+type FieldMeta = { doc?: string; kind?: "string" | "number" | "boolean" | "object" | "array" | "other"; options?: string[]; free?: boolean; nullable?: boolean; optional?: boolean };
 function siteEditor(): Plugin {
-  const set = (whole: string, path: string, value: unknown): string | null => {
-    const [group, key] = path.split(".");
-    // Only ever touch the values, never the type declarations above them.
-    const at = whole.indexOf("export const site");
-    if (at < 0) return null;
-    const head = whole.slice(0, at);
-    const text = whole.slice(at);
-    const out = (next: string | null) => (next === null ? null : head + next);
-    if (group === "effects" && typeof value === "boolean" && /^[a-zA-Z]+$/.test(key)) {
-      const start = text.indexOf("\n  effects: {\n");
-      const end = text.indexOf("\n  },", start);
-      if (start < 0 || end < 0) return null;
-      const block = text.slice(start, end);
-      const re = new RegExp(`(\\n    ${key}: )(true|false)(,)`);
-      if (!re.test(block)) return null;
-      return out(text.slice(0, start) + block.replace(re, `$1${value}$3`) + text.slice(end));
-    }
-    if (group === "typewriter") {
-      const rules: Record<string, (v: unknown) => string | null> = {
-        theme: (v) => (v === "cream" || v === "darkmatter" ? `"${v}"` : null),
-        matchDarkMode: (v) => (typeof v === "boolean" ? String(v) : null),
-        numKey: (v) => (typeof v === "boolean" ? String(v) : null),
-        dotKey: (v) => (typeof v === "boolean" ? String(v) : null),
-        keyBorder: (v) => (typeof v === "number" && v >= 1 && v <= 8 ? String(Math.round(v * 10) / 10) : null),
-        pinWidth: (v) => (typeof v === "number" && v >= 2 && v <= 12 ? String(Math.round(v * 10) / 10) : null),
-        keyRoundness: (v) => (typeof v === "number" && v >= 0 && v <= 1 ? String(Math.round(v * 100) / 100) : null),
-      };
-      const lit = rules[key]?.(value);
-      if (!lit) return null;
-      const lineAt = text.indexOf("\n  typewriter: {");
-      const lineEnd = text.indexOf("\n", lineAt + 1);
-      if (lineAt < 0 || lineEnd < 0) return null;
-      const line = text.slice(lineAt, lineEnd);
-      const re = new RegExp(`(\\b${key}: )([^,}\\s]+)`);
-      if (!re.test(line)) return null;
-      return out(text.slice(0, lineAt) + line.replace(re, `$1${lit}`) + text.slice(lineEnd));
-    }
-    return null;
-  };
   return {
     name: "site-editor",
     apply: "serve",
     async configureServer(server) {
-      // Node's fs, loaded untyped: this project has no Node type definitions, and only the dev server runs this.
       const fsName = "node:fs";
       const fs: { readFileSync(p: string, e: string): string; writeFileSync(p: string, d: string): void } = await import(/* @vite-ignore */ fsName);
+      const tsName = "typescript";
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const tsMod: any = await import(/* @vite-ignore */ tsName);
+      const ts = tsMod.default ?? tsMod;
       const file = `${server.config.root}/src/site.config.ts`;
+      const parse = (text: string) => ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      type Node = any;
+      const nameOf = (p: Node) => (p.name && (ts.isIdentifier(p.name) || ts.isStringLiteral(p.name)) ? p.name.text : undefined);
+
+      /* ---- writing values ---- */
+      const isIdent = (k: string) => /^[A-Za-z_$][\w$]*$/.test(k);
+      const lit = (v: unknown, indent: string): string => {
+        if (v === null) return "null";
+        if (typeof v === "string") return JSON.stringify(v);
+        if (typeof v === "number" || typeof v === "boolean") return String(v);
+        const inner = indent + "  ";
+        if (Array.isArray(v)) {
+          if (!v.length) return "[]";
+          const flat = v.map((x) => lit(x, inner));
+          const one = `[${flat.join(", ")}]`;
+          if (one.length <= 80 && !one.includes("\n")) return one;
+          return `[\n${flat.map((x) => inner + x).join(",\n")},\n${indent}]`;
+        }
+        const entries = Object.entries(v as Record<string, unknown>).filter(([, x]) => x !== undefined);
+        if (!entries.length) return "{}";
+        const parts = entries.map(([k, x]) => `${isIdent(k) ? k : JSON.stringify(k)}: ${lit(x, inner)}`);
+        const one = `{ ${parts.join(", ")} }`;
+        if (one.length <= 80 && !one.includes("\n")) return one;
+        return `{\n${parts.map((x) => inner + x).join(",\n")},\n${indent}}`;
+      };
+      const siteObject = (sf: Node): Node => {
+        let found: Node = null;
+        sf.forEachChild((n: Node) => {
+          if (!ts.isVariableStatement(n)) return;
+          for (const d of n.declarationList.declarations) if (d.name.getText(sf) === "site" && d.initializer && ts.isObjectLiteralExpression(d.initializer)) found = d.initializer;
+        });
+        return found;
+      };
+      const indentAt = (text: string, pos: number) => {
+        const lineStart = text.lastIndexOf("\n", pos - 1) + 1;
+        return /^\s*/.exec(text.slice(lineStart))![0];
+      };
+      type Op = "set" | "remove" | "append" | "move";
+      /** The node at a path, with the list it sits in (for remove and move). */
+      const locate = (sf: Node, path: (string | number)[]) => {
+        let node: Node = siteObject(sf);
+        let holder: Node = null;
+        let item: Node = null;
+        for (const seg of path) {
+          if (!node) return null;
+          if (typeof seg === "number") {
+            if (!ts.isArrayLiteralExpression(node) || !node.elements[seg]) return null;
+            holder = node;
+            item = node.elements[seg];
+            node = item;
+          } else {
+            if (!ts.isObjectLiteralExpression(node)) return null;
+            const prop = node.properties.find((p: Node) => ts.isPropertyAssignment(p) && nameOf(p) === seg);
+            if (!prop) return { node: null, holder: node, item: null, missing: seg };
+            holder = node;
+            item = prop;
+            node = prop.initializer;
+          }
+        }
+        return { node, holder, item, missing: null as string | null };
+      };
+      /** Removes one entry of a list or object, with its comma and its line when it had one to itself. */
+      const cut = (text: string, sf: Node, holder: Node, item: Node) => {
+        const list = ts.isArrayLiteralExpression(holder) ? holder.elements : holder.properties;
+        const i = list.indexOf(item);
+        let start = item.getFullStart();
+        let end = item.getEnd();
+        if (i < list.length - 1) end = list[i + 1].getFullStart();
+        else if (i > 0) start = list[i - 1].getEnd();
+        else {
+          start = holder.getStart(sf) + 1;
+          end = holder.getEnd() - 1;
+        }
+        // (for the last entry, its own trailing comma, if any, stays and now follows the one before)
+        return text.slice(0, start) + text.slice(end);
+      };
+      const write = (text: string, path: (string | number)[], value: unknown, op: Op = "set"): string | null => {
+        const sf = parse(text);
+        if (!siteObject(sf)) return null;
+        const at = locate(sf, path);
+        if (!at) return null;
+        if (op === "remove") return at.item ? cut(text, sf, at.holder, at.item) : at.missing ? text : null;
+        if (op === "append") {
+          const arr = at.node;
+          if (!arr || !ts.isArrayLiteralExpression(arr)) return null;
+          const els = arr.elements;
+          const multiline = text.slice(arr.getStart(sf), arr.getEnd()).includes("\n");
+          if (!els.length) return text.slice(0, arr.getStart(sf)) + lit([value], indentAt(text, arr.getStart(sf))) + text.slice(arr.getEnd());
+          const ind = multiline ? indentAt(text, els[0].getStart(sf)) : indentAt(text, arr.getStart(sf));
+          const end = els[els.length - 1].getEnd();
+          const comma = ",";
+          return text.slice(0, end) + comma + (multiline ? `\n${ind}` : " ") + lit(value, ind) + (els.hasTrailingComma ? "," : "") + text.slice(end + (els.hasTrailingComma ? 1 : 0));
+        }
+        if (op === "move") {
+          /* swap an item with its neighbour (value: -1 up, 1 down), keeping each one's own text and comments */
+          const arr = at.holder;
+          if (!at.item || !arr || !ts.isArrayLiteralExpression(arr)) return null;
+          const i = arr.elements.indexOf(at.item);
+          const j = i + (value === -1 ? -1 : 1);
+          if (j < 0 || j >= arr.elements.length) return text;
+          const [x, y] = i < j ? [arr.elements[i], arr.elements[j]] : [arr.elements[j], arr.elements[i]];
+          const xs = text.slice(x.getStart(sf), x.getEnd());
+          const ys = text.slice(y.getStart(sf), y.getEnd());
+          return text.slice(0, x.getStart(sf)) + ys + text.slice(x.getEnd(), y.getStart(sf)) + xs + text.slice(y.getEnd());
+        }
+        if (at.missing) {
+          /* add a missing (optional) property at the end of its object */
+          const obj = at.holder;
+          const seg = at.missing;
+          const props = obj.properties;
+          const ind = props.length ? indentAt(text, props[0].getStart(sf)) : indentAt(text, obj.getStart(sf)) + "  ";
+          const entry = `${isIdent(seg) ? seg : JSON.stringify(seg)}: ${lit(value, ind)}`;
+          if (props.length) {
+            const end = props[props.length - 1].getEnd();
+            const comma = ",";
+            const multiline = text.slice(obj.getStart(sf), obj.getEnd()).includes("\n");
+            return text.slice(0, end) + comma + (multiline ? `\n${ind}` : " ") + entry + (props.hasTrailingComma ? "," : "") + text.slice(end + (props.hasTrailingComma ? 1 : 0));
+          }
+          const open = obj.getStart(sf) + 1;
+          return text.slice(0, open) + ` ${entry} ` + text.slice(obj.getEnd() - 1);
+        }
+        if (!at.node) return null;
+        const start = at.node.getStart(sf);
+        return text.slice(0, start) + lit(value, indentAt(text, start)) + text.slice(at.node.getEnd());
+      };
+
+      /* ---- describing fields, from the SiteConfig type ---- */
+      const schema = (text: string) => {
+        const sf = parse(text);
+        const aliases = new Map<string, Node>();
+        sf.forEachChild((n: Node) => {
+          if (ts.isTypeAliasDeclaration(n)) aliases.set(n.name.text, n.type); // (a truthy return would stop forEachChild)
+        });
+        const out: Record<string, FieldMeta> = {};
+        const docOf = (m: Node) => {
+          const ranges = ts.getLeadingCommentRanges(text, m.pos) ?? [];
+          const c = ranges.map((r: { pos: number; end: number }) => text.slice(r.pos, r.end)).join("\n");
+          return c.replace(/\/\*\*?|\*\/|^\s*\*\s?|^\s*\/\/\s?/gm, "").replace(/\s+/g, " ").trim() || undefined;
+        };
+        const resolve = (t: Node): Node => (t && ts.isTypeReferenceNode(t) && aliases.has(t.typeName.getText(sf)) ? resolve(aliases.get(t.typeName.getText(sf))) : t);
+        const walk = (t0: Node, path: string, meta: FieldMeta) => {
+          let t = resolve(t0);
+          if (t && ts.isParenthesizedTypeNode(t)) t = resolve(t.type);
+          if (t && ts.isUnionTypeNode(t)) {
+            const parts = t.types.map(resolve);
+            const nonNull = parts.filter((x: Node) => !(ts.isLiteralTypeNode(x) && x.literal.kind === ts.SyntaxKind.NullKeyword));
+            if (nonNull.length < parts.length) meta.nullable = true;
+            const strs = nonNull.filter((x: Node) => ts.isLiteralTypeNode(x) && ts.isStringLiteral(x.literal)).map((x: Node) => x.literal.text);
+            const free = nonNull.filter((x: Node) => !(ts.isLiteralTypeNode(x) && ts.isStringLiteral(x.literal)));
+            if (strs.length && free.length && free.every((x: Node) => ts.isIntersectionTypeNode(x) || x.kind === ts.SyntaxKind.StringKeyword)) {
+              /* e.g. SocialKind | (string & {}): suggest the known values, accept any text */
+              meta.kind = "string";
+              meta.options = strs;
+              meta.free = true;
+              out[path] = meta;
+              return;
+            }
+            if (strs.length && strs.length === nonNull.length) {
+              meta.kind = "string";
+              meta.options = strs;
+              out[path] = meta;
+              return;
+            }
+            if (nonNull.length === 1) return walk(nonNull[0], path, meta);
+          }
+          if (!t) return;
+          if (t.kind === ts.SyntaxKind.StringKeyword) meta.kind = "string";
+          else if (t.kind === ts.SyntaxKind.NumberKeyword) meta.kind = "number";
+          else if (t.kind === ts.SyntaxKind.BooleanKeyword) meta.kind = "boolean";
+          else if (ts.isArrayTypeNode(t)) {
+            meta.kind = "array";
+            out[path] = meta;
+            return walk(t.elementType, `${path}.[]`, {});
+          } else if (ts.isTypeLiteralNode(t)) {
+            meta.kind = "object";
+            out[path] = meta;
+            for (const m of t.members) {
+              const n = nameOf(m);
+              if (!n || !m.type) continue;
+              walk(m.type, path ? `${path}.${n}` : n, { doc: docOf(m), optional: Boolean(m.questionToken) });
+            }
+            return;
+          } else if (ts.isTypeReferenceNode(t) && /^Record$/.test(t.typeName.getText(sf))) meta.kind = "object";
+          else meta.kind = "other";
+          out[path] = meta;
+        };
+        walk(aliases.get("SiteConfig"), "", {});
+        return out;
+      };
+
       server.middlewares.use("/__editor", (req, res) => {
-        const r = req as unknown as { method?: string; on: (e: string, f: (c?: unknown) => void) => void };
+        const r = req as unknown as { method?: string; url?: string; on: (e: string, f: (c?: unknown) => void) => void };
+        res.setHeader("Content-Type", "application/json");
+        if (r.method === "GET" && (r.url ?? "").startsWith("/schema")) return res.end(JSON.stringify(schema(fs.readFileSync(file, "utf8"))));
         if (r.method !== "POST") {
           res.statusCode = 405;
-          return res.end();
+          return res.end("{}");
         }
         let body = "";
         r.on("data", (c) => (body += c ? String(c) : ""));
         r.on("end", () => {
           try {
-            const { path, value } = JSON.parse(body);
+            const { path, value, op } = JSON.parse(body) as { path: (string | number)[] | string; value: unknown; op?: Op };
+            const segs = Array.isArray(path) ? path : String(path).split(".");
+            const ok = segs.length > 0 && segs.every((x) => (typeof x === "string" && x.length > 0) || (typeof x === "number" && x >= 0));
             const text = fs.readFileSync(file, "utf8");
-            const next = set(text, String(path), value);
+            const okOp = op === undefined || op === "set" || op === "remove" || op === "append" || op === "move";
+            let next = ok && okOp ? write(text, segs, value, op) : null;
+            /* never write a file that no longer parses */
+            if (next !== null) {
+              const check = parse(next);
+              let hole = false;
+              const look = (n: Node): void => {
+                if (n.kind === ts.SyntaxKind.OmittedExpression) hole = true;
+                else n.forEachChild(look);
+              };
+              look(check);
+              if (check.parseDiagnostics?.length || hole) next = null;
+            }
             if (next === null) {
               res.statusCode = 400;
-              return res.end(JSON.stringify({ ok: false, error: `Can't change ${path} to ${JSON.stringify(value)}` }));
+              return res.end(JSON.stringify({ ok: false, error: `Couldn't find ${segs.join(".")} in site.config.ts` }));
             }
             if (next !== text) fs.writeFileSync(file, next);
-            res.setHeader("Content-Type", "application/json");
             res.end(JSON.stringify({ ok: true }));
           } catch (e) {
             res.statusCode = 500;
@@ -299,5 +509,5 @@ function siteEditor(): Plugin {
 
 export default defineConfig({
   define: { __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)) },
-  plugins: [react(), tailwindcss(), htmlFromConfig(), rssFeed(), siteEditor()],
+  plugins: [siteLoader(), react(), tailwindcss(), htmlFromConfig(), rssFeed(), siteEditor()],
 });

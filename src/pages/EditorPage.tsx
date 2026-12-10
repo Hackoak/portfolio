@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { site } from "../site.config";
 import { openWrite } from "../components/write/WriteToMe";
@@ -17,10 +17,24 @@ const EFFECTS: { key: EffectKey; label: string; note: string }[] = [
   { key: "writeToMe", label: "Write to me", note: "The typewriter letter that opens your mail app." },
 ];
 
-/** POST one change to the dev server, which rewrites site.config.ts; Vite then reloads the page with it. */
-async function save(path: string, value: boolean | string | number) {
-  const r = await fetch("/__editor", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path, value }) });
-  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || `Couldn't save ${path}`);
+type Seg = string | number;
+type Op = "set" | "remove" | "append" | "move";
+
+/**
+ * POST one change to the dev server, which rewrites site.config.ts. Vite then
+ * hot-updates every page that reads the setting, without a reload. Saves run
+ * one after another so two quick edits can't overwrite each other.
+ */
+let queue: Promise<unknown> = Promise.resolve();
+function save(path: string | Seg[], value?: unknown, op: Op = "set") {
+  const segs = typeof path === "string" ? path.split(".") : path;
+  const run = async () => {
+    const r = await fetch("/__editor", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path: segs, value, op }) });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || `Couldn't save ${segs.join(".")}`);
+  };
+  const next = queue.then(run, run);
+  queue = next.catch(() => {});
+  return next;
 }
 
 /** A slider that saves when you let go (not on every step, since each save rewrites the config file). */
@@ -141,10 +155,326 @@ export function EditorPage() {
           ))}
         </div>
 
+        <Everything onError={setError} onBusy={setBusy} />
+
         <p className="ed-status" role="status" aria-live="polite">
           {error ? <span className="ed-err">{error}</span> : busy ? "Saving…" : "Saved to site.config.ts"}
         </p>
       </div>
     </main>
+  );
+}
+
+
+/* ─────────────────────────── Every other setting ─────────────────────────── */
+
+type Meta = { doc?: string; kind?: "string" | "number" | "boolean" | "object" | "array" | "other"; options?: string[]; free?: boolean; nullable?: boolean; optional?: boolean };
+type Schema = Record<string, Meta>;
+type Ctx = { schema: Schema; change: (path: Seg[], op: Op, value?: unknown) => void };
+
+/** "socials.0.label" and "socials.[].label" name the same field in the schema. */
+const keyOf = (path: Seg[]) => path.map((s) => (typeof s === "number" ? "[]" : s)).join(".");
+const human = (k: string) => k.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, (c) => c.toUpperCase());
+const childKeys = (schema: Schema, k: string) =>
+  Object.keys(schema).filter((x) => x.startsWith(k ? `${k}.` : "") && x !== k && !x.slice(k ? k.length + 1 : 0).includes("."));
+/** The first sentence of a doc comment is enough for a hint. */
+const hint = (doc?: string) => doc?.replace(/`/g, "");
+
+/** A starting value for something new: a list item, or a setting turned back on. */
+function blank(schema: Schema, k: string): unknown {
+  const m = schema[k];
+  if (!m) return "";
+  if (m.kind === "string") return m.options && !m.free ? m.options[0] : "";
+  if (m.kind === "number") return 0;
+  if (m.kind === "boolean") return false;
+  if (m.kind === "array") return [];
+  if (m.kind === "object") {
+    const o: Record<string, unknown> = {};
+    for (const c of childKeys(schema, k)) if (!schema[c].optional) o[c.slice(k.length + 1)] = blank(schema, c);
+    return o;
+  }
+  return "";
+}
+
+/* immutable edits of the local copy, mirroring what the server writes */
+function edit(root: unknown, path: Seg[], op: Op, value?: unknown): unknown {
+  if (!path.length) return value;
+  const [head, ...rest] = path;
+  const copy: any = Array.isArray(root) ? [...root] : { ...(root as object) }; // eslint-disable-line @typescript-eslint/no-explicit-any
+  if (rest.length === 0) {
+    if (op === "remove") {
+      if (Array.isArray(copy)) copy.splice(head as number, 1);
+      else delete copy[head];
+    } else if (op === "append") copy[head] = [...(copy[head] ?? []), value];
+    else if (op === "move") {
+      const i = head as number;
+      const j = i + (value === -1 ? -1 : 1);
+      if (j >= 0 && j < copy.length) [copy[i], copy[j]] = [copy[j], copy[i]];
+    } else copy[head] = value;
+    return copy;
+  }
+  copy[head] = edit(copy[head], rest, op, value);
+  return copy;
+}
+
+/** Commits on Enter or when you leave the field, so each save is one finished edit. */
+function TextField({ value, label, long, number, options, onCommit }: { value: string; label: string; long?: boolean; number?: boolean; options?: string[]; onCommit: (v: string) => void }) {
+  const [v, setV] = useState(value);
+  useEffect(() => setV(value), [value]);
+  const commit = () => v !== value && onCommit(v);
+  const list = useRef(`ed-l-${Math.random().toString(36).slice(2)}`).current;
+  if (long)
+    return <textarea className="ed-input ed-input--long" aria-label={label} value={v} rows={Math.min(8, Math.max(2, Math.ceil(v.length / 52)))} onChange={(e) => setV(e.target.value)} onBlur={commit} />;
+  return (
+    <>
+      <input
+        className="ed-input"
+        aria-label={label}
+        type={number ? "number" : "text"}
+        step="any"
+        value={v}
+        list={options ? list : undefined}
+        onChange={(e) => setV(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => e.key === "Enter" && (e.currentTarget as HTMLInputElement).blur()}
+      />
+      {options && (
+        <datalist id={list}>
+          {options.map((o) => (
+            <option key={o} value={o} />
+          ))}
+        </datalist>
+      )}
+    </>
+  );
+}
+
+function Mini({ label, onClick, disabled, children }: { label: string; onClick: () => void; disabled?: boolean; children: React.ReactNode }) {
+  return (
+    <button type="button" className="ed-mini" aria-label={label} title={label} onClick={onClick} disabled={disabled}>
+      {children}
+    </button>
+  );
+}
+
+/** One setting, whatever its shape, drawn from its type in site.config.ts. */
+function Field({ path, value, ctx, label, top }: { path: Seg[]; value: unknown; ctx: Ctx; label?: string; top?: boolean }) {
+  const k = keyOf(path);
+  const m: Meta = ctx.schema[k] ?? { kind: typeof value === "boolean" ? "boolean" : typeof value === "number" ? "number" : "string" };
+  const name = label ?? human(String(path[path.length - 1]));
+  const set = (v: unknown) => ctx.change(path, "set", v);
+
+  /* a setting that can be switched off (null) */
+  if (m.nullable && value === null)
+    return (
+      <div className="ed-row ed-row--tall">
+        <span className="ed-label">
+          {name}
+          <small>Off. {hint(m.doc)}</small>
+        </span>
+        <Toggle on={false} label={name} onChange={() => set(blank(ctx.schema, k))} />
+      </div>
+    );
+  const off = m.nullable ? <Toggle on label={`${name} on`} onChange={() => set(null)} /> : null;
+
+  if (m.kind === "boolean")
+    return (
+      <div className="ed-row ed-row--tall">
+        <span className="ed-label">
+          {name}
+          {m.doc && <small>{hint(m.doc)}</small>}
+        </span>
+        <Toggle on={Boolean(value)} label={name} onChange={set} />
+      </div>
+    );
+
+  if (m.kind === "object" || m.kind === "array") {
+    const body =
+      m.kind === "array" ? (
+        <ListField path={path} items={(value as unknown[]) ?? []} ctx={ctx} name={name} />
+      ) : (
+        <>
+          {(childKeys(ctx.schema, k).length ? childKeys(ctx.schema, k).map((c) => c.slice(k.length + 1)) : Object.keys((value as object) ?? {})).map((c) => (
+            <Field key={c} path={[...path, c]} value={(value as Record<string, unknown>)?.[c]} ctx={ctx} />
+          ))}
+        </>
+      );
+    if (top) return body;
+    return (
+      <div className="ed-group">
+        <div className="ed-group-head">
+          <span className="ed-label">
+            {name}
+            {m.doc && <small>{hint(m.doc)}</small>}
+          </span>
+          {off}
+        </div>
+        <div className="ed-group-body">{body}</div>
+      </div>
+    );
+  }
+
+  /* text, number, or one of a few choices */
+  const str = value === undefined ? "" : String(value);
+  const commit = (v: string) => {
+    if (m.kind === "number") {
+      const n = Number(v);
+      if (v.trim() !== "" && Number.isFinite(n)) set(n);
+      return;
+    }
+    if (v === "" && m.optional) ctx.change(path, "remove");
+    else set(v);
+  };
+  const long = m.kind === "string" && !m.options && (str.length > 60 || /description|paragraph|text|caption|dek|tagline/i.test(String(path[path.length - 1])));
+  return (
+    <div className={`ed-row ed-row--field${long ? " ed-row--stack" : ""}`}>
+      <span className="ed-label">
+        {name}
+        {m.doc && <small>{hint(m.doc)}</small>}
+      </span>
+      <span className="ed-control">
+        {m.options && !m.free ? (
+          <select className="ed-input" aria-label={name} value={str} onChange={(e) => set(e.target.value)}>
+            {m.options.map((o) => (
+              <option key={o} value={o}>
+                {o}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <TextField value={str} label={name} long={long} number={m.kind === "number"} options={m.free ? m.options : undefined} onCommit={commit} />
+        )}
+        {off}
+      </span>
+    </div>
+  );
+}
+
+function ListField({ path, items, ctx, name }: { path: Seg[]; items: unknown[]; ctx: Ctx; name: string }) {
+  const k = keyOf(path);
+  const item = ctx.schema[`${k}.[]`];
+  const simple = item?.kind !== "object";
+  const titleOf = (v: unknown, i: number) => {
+    if (v && typeof v === "object") {
+      const o = v as Record<string, unknown>;
+      const t = o.label ?? o.title ?? o.name ?? o.text ?? o.year;
+      if (t !== undefined && t !== "") return String(t);
+    }
+    return `${name} ${i + 1}`;
+  };
+  return (
+    <div className="ed-list">
+      {items.map((v, i) => {
+        const controls = (
+          <span className="ed-minis">
+            <Mini label="Move up" disabled={i === 0} onClick={() => ctx.change([...path, i], "move", -1)}>
+              ↑
+            </Mini>
+            <Mini label="Move down" disabled={i === items.length - 1} onClick={() => ctx.change([...path, i], "move", 1)}>
+              ↓
+            </Mini>
+            <Mini label="Remove" onClick={() => ctx.change([...path, i], "remove")}>
+              ×
+            </Mini>
+          </span>
+        );
+        if (simple)
+          return (
+            <div key={`${i}-${items.length}`} className="ed-item ed-item--simple">
+              <div className="ed-item-field">
+                <Field path={[...path, i]} value={v} ctx={ctx} label={`${i + 1}`} />
+              </div>
+              {controls}
+            </div>
+          );
+        return (
+          <div key={`${i}-${items.length}`} className="ed-item">
+            <div className="ed-item-head">
+              <span>{titleOf(v, i)}</span>
+              {controls}
+            </div>
+            {Object.keys(v as object)
+              .concat(
+                Object.keys(ctx.schema)
+                  .filter((x) => x.startsWith(`${k}.[].`) && !x.slice(k.length + 4).includes("."))
+                  .map((x) => x.slice(k.length + 4))
+                  .filter((c) => !(c in (v as object))),
+              )
+              .map((c) => (
+                <Field key={c} path={[...path, i, c]} value={(v as Record<string, unknown>)[c]} ctx={ctx} />
+              ))}
+          </div>
+        );
+      })}
+      <button type="button" className="ed-add" onClick={() => ctx.change(path, "append", blank(ctx.schema, `${k}.[]`))}>
+        + Add
+      </button>
+    </div>
+  );
+}
+
+/** Every other setting in site.config.ts, grouped by its top-level name. */
+function Everything({ onError, onBusy }: { onError: (e: string) => void; onBusy: (b: string | null) => void }) {
+  const [schema, setSchema] = useState<Schema | null>(null);
+  const [draft, setDraft] = useState<Record<string, unknown>>(() => structuredClone(site) as unknown as Record<string, unknown>);
+  /* when the file changes by any other route (your editor, a hot update), follow it */
+  useEffect(() => setDraft(structuredClone(site) as unknown as Record<string, unknown>), []);
+  useEffect(() => {
+    fetch("/__editor/schema")
+      .then((r) => r.json())
+      .then(setSchema)
+      .catch(() => onError("Couldn't read the settings from site.config.ts"));
+  }, [onError]);
+  if (!schema) return null;
+
+  const change = (path: Seg[], op: Op, value?: unknown) => {
+    onError("");
+    onBusy(path.join("."));
+    setDraft((d) => edit(d, path, op, value) as Record<string, unknown>);
+    save(path, value, op)
+      .catch((e) => onError(e instanceof Error ? e.message : String(e)))
+      .finally(() => onBusy(null));
+  };
+  const ctx: Ctx = { schema, change };
+  const tops = childKeys(schema, "").filter((t) => t !== "typewriter" && t !== "effects");
+  const plain = tops.filter((t) => !["object", "array"].includes(schema[t].kind ?? ""));
+  const groups = tops.filter((t) => !plain.includes(t));
+
+  return (
+    <>
+      <h2 className="ed-h">About you</h2>
+      <div className="ed-card">
+        {plain.map((t) => (
+          <Field key={t} path={[t]} value={draft[t]} ctx={ctx} />
+        ))}
+      </div>
+      {groups.map((t) => {
+        const m = schema[t];
+        const v = draft[t];
+        return (
+          <section key={t}>
+            <h2 className="ed-h">{human(t)}</h2>
+            {m.doc && <p className="ed-note ed-note--top">{hint(m.doc)}</p>}
+            <div className="ed-card">
+              {m.nullable ? (
+                v === null ? (
+                  <Field path={[t]} value={v} ctx={ctx} />
+                ) : (
+                  <>
+                    <div className="ed-row">
+                      <span>Show</span>
+                      <Toggle on label={`${human(t)} on`} onChange={() => change([t], "set", null)} />
+                    </div>
+                    <Field path={[t]} value={v} ctx={ctx} top />
+                  </>
+                )
+              ) : (
+                <Field path={[t]} value={v} ctx={ctx} top />
+              )}
+            </div>
+          </section>
+        );
+      })}
+    </>
   );
 }
