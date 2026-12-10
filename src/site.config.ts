@@ -256,7 +256,7 @@ export const site: SiteConfig = {
 
   quote: { text: "the hottest new programming language is english", by: "andrej karpathy" },
 
-  typewriter: { theme: "cream", matchDarkMode: false, numKey: true, keyBorder: 3.3, pinWidth: 6.4, keyRoundness: 1},
+  typewriter: { theme: "cream", matchDarkMode: false, numKey: true, keyBorder: 3.3, pinWidth: 6.4, keyRoundness: 1 },
 
   effects: {
     topBanner: false,

@@ -252,7 +252,7 @@ function siteEditor(): Plugin {
       const lineEnd = text.indexOf("\n", lineAt + 1);
       if (lineAt < 0 || lineEnd < 0) return null;
       const line = text.slice(lineAt, lineEnd);
-      const re = new RegExp(`(\\b${key}: )([^,}]+)`);
+      const re = new RegExp(`(\\b${key}: )([^,}\\s]+)`);
       if (!re.test(line)) return null;
       return out(text.slice(0, lineAt) + line.replace(re, `$1${lit}`) + text.slice(lineEnd));
     }
