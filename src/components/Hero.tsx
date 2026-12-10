@@ -9,19 +9,20 @@ import { Rich } from "../lib/rich";
 import { Signoff } from "./Signoff";
 import { SayHey } from "./SayHey";
 import { PixelBanner } from "./PixelBanner";
+import { GameBanner } from "./GameBanner";
+import { useGameExpanded } from "../lib/flight";
 import "./projects.css";
 import "./about.css";
 
 export function Hero() {
   const [socialsOpen, setSocialsOpen] = useState(false);
   const hasSocials = socials.length > 0;
+  const gameOpen = useGameExpanded() && site.effects.game;
   const linkedin = site.socials.find((x) => x.kind === "linkedin" && x.href);
   const mail = site.socials.find((x) => x.kind === "email" && x.href);
 
-  return (
-    <header id="top" className="pb-14 pt-20 sm:pb-11 sm:pt-24">
-      <div className="col">
-        {site.effects.topBanner && <PixelBanner />}
+  const name = (
+    <>
         {/* The name block: a quiet greeting, the first name heavy and the rest
             light, then a one-line tagline. */}
         <p className="reveal mb-1 text-[14px] font-normal leading-[1.4] text-gray-1000">Hello, I'm</p>
@@ -36,6 +37,14 @@ export function Hero() {
           )}
         </h1>
         <p className="reveal mb-7 mt-2 text-[14px] font-normal leading-[1.5] text-muted">{site.tagline}</p>
+    </>
+  );
+
+  return (
+    <header id="top" className="pb-14 pt-20 sm:pb-11 sm:pt-24">
+      <div className="col">
+        {site.effects.topBanner && !gameOpen && <PixelBanner />}
+        <GameBanner active={Boolean(gameOpen)}>{name}</GameBanner>
         {/* However many paragraphs you wrote; the last carries the wider gap
             down to the links. */}
         {site.bio.map((para, i) => (

@@ -35,7 +35,7 @@ export function SiteHeader() {
     "inline-flex items-center gap-1.5 text-gray-1000 no-underline transition-opacity duration-100 ease-out hover:opacity-60 focus-visible:opacity-60";
 
   return (
-    <div className="reveal pt-6">
+    <div className="reveal relative z-40 pt-6">
       <div className="mx-auto flex max-w-[860px] items-center justify-between gap-4 px-6 text-[13px] font-normal text-muted">
         <a href="#top" aria-label={site.name} className="text-[20px] font-semibold leading-none tracking-[-0.03em] text-gray-1000 no-underline">
           {site.name[0]}
