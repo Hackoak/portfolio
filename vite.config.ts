@@ -463,8 +463,25 @@ function siteEditor(): Plugin {
       };
 
       server.middlewares.use("/__editor", (req, res) => {
-        const r = req as unknown as { method?: string; url?: string; on: (e: string, f: (c?: unknown) => void) => void };
+        const r = req as unknown as { method?: string; url?: string; headers: Record<string, string | undefined>; on: (e: string, f: (c?: unknown) => void) => void };
         res.setHeader("Content-Type", "application/json");
+        /*
+         * Only this page may use it. Another site open in the same browser could
+         * otherwise POST here and rewrite your config: a JSON content type forces
+         * a CORS preflight (which this server doesn't answer), the Origin must be
+         * this server, and the Host must be local (no DNS rebinding).
+         */
+        const host = r.headers.host ?? "";
+        const origin = r.headers.origin;
+        const local = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host);
+        // browsers always send Origin on a POST; a GET (the schema) from the address bar has none
+        const originHost = origin ? (/^https?:\/\/([^/]+)$/i.exec(origin)?.[1] ?? null) : null;
+        const sameOrigin = origin ? originHost === host : r.method !== "POST";
+        const json = (r.headers["content-type"] ?? "").split(";")[0].trim() === "application/json";
+        if (!local || !sameOrigin || (r.method === "POST" && !json)) {
+          res.statusCode = 403;
+          return res.end(JSON.stringify({ ok: false, error: "The editor only accepts changes from its own page." }));
+        }
         if (r.method === "GET" && (r.url ?? "").startsWith("/schema")) return res.end(JSON.stringify(schema(fs.readFileSync(file, "utf8"))));
         if (r.method !== "POST") {
           res.statusCode = 405;
