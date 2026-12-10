@@ -25,7 +25,7 @@ import { useState, type ReactNode } from "react";
 export type Theme = "darkmatter" | "cream";
 
 /** The adjustable parts of the look (from site.typewriter): rim thickness, pin width, key roundness, the 123 key. */
-export type Look = { keyBorder: number; pinWidth: number; keyRoundness: number; numKey: boolean };
+export type Look = { keyBorder: number; pinWidth: number; keyRoundness: number; numKey: boolean; dotKey: boolean };
 
 export type SkinProps = {
   look: Look;
@@ -49,7 +49,7 @@ const LINE = 36;
 
 type Key = { name: string; label: string; x: number; y: number; w?: number; tone?: "shift" | "delete" };
 
-function layout(num: boolean, shift: boolean, numKey: boolean): Key[] {
+function layout(num: boolean, shift: boolean, numKey: boolean, dotKey: boolean): Key[] {
   const rows = num ? ["1234567890", "-/:;()$&@", ".,?!'"] : ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"];
   const show = (c: string) => (num || shift ? c : c.toLowerCase());
   const keys: Key[] = [];
@@ -59,14 +59,10 @@ function layout(num: boolean, shift: boolean, numKey: boolean): Key[] {
   const start = num ? 139.5 + STEP : 139.5;
   [...rows[2]].forEach((c, i) => keys.push({ name: c, label: show(c), x: start + i * STEP, y: ROWS[2] }));
   keys.push({ name: "BACK", label: "del", x: 554, y: ROWS[2], w: 70, tone: "delete" });
-  if (numKey) {
-    keys.push({ name: "NUM", label: num ? "ABC" : "123", x: 67, y: ROWS[3], w: 72 });
-    keys.push({ name: "SPACE", label: "", x: 250, y: ROWS[3], w: 276 });
-  } else {
-    /* without the 123 key, the space bar takes its place */
-    keys.push({ name: "SPACE", label: "", x: 210, y: ROWS[3], w: 356 });
-  }
-  keys.push({ name: ".", label: ".", x: 423, y: ROWS[3] });
+  /* a hidden 123 or . key leaves its place empty, so the rest of the board keeps its look */
+  if (numKey) keys.push({ name: "NUM", label: num ? "ABC" : "123", x: 67, y: ROWS[3], w: 72 });
+  keys.push({ name: "SPACE", label: "", x: 250, y: ROWS[3], w: 276 });
+  if (dotKey) keys.push({ name: ".", label: ".", x: 423, y: ROWS[3] });
   keys.push({ name: "RETURN", label: "ret", x: 523.5, y: ROWS[3], w: 133 });
   return keys;
 }
@@ -224,22 +220,42 @@ const TypeBar = ({ x, w, hit, bottom }: { x: number; w: number; hit: boolean; bo
  * hinge brackets and four J-shaped legs.
  */
 function Works({ keys, hot, space, pin }: { keys: Key[]; hot: number; space: boolean; pin: number }) {
-  const letters = keys.filter((k) => !k.w);
   return (
     <g className={`kc-works${space ? " is-space" : ""}`}>
-      {/* rods: a steel strip down the left of each key in the lower rows (the joints sit on them) */}
-      {letters
-        .filter((k) => k.y !== ROWS[0])
-        .map((k) => (
-          <Strip key={`rod-${k.name}-${k.x}`} x={k.x - R - 5} y1={k.y - R - 14} y2={k.y + R + 22} w={pin} />
-        ))}
-      {/* stems: from under every key down toward the row below */}
-      {keys.map((k) => (
-        <Strip key={`stem-${k.name}-${k.x}`} x={k.x} y1={k.y + R - 6} y2={k.y + R + 18} w={pin} />
-      ))}
+      {/* the linkage, as on the phone: every key's stem drops, bends and lands on the joint beside a key in the
+          row below; from each joint a rod carries on down to the next row. One unbroken chain, top to bottom. */}
+      {(() => {
+        const joints = keys.filter((k) => !k.w && (k.y === ROWS[1] || k.y === ROWS[2])).map((k) => ({ x: k.x - R - 5, y: k.y - 1 }));
+        const nextRow = (y: number) => ROWS[ROWS.indexOf(y) + 1] ?? H + 6;
+        return (
+          <>
+            {joints.map((j) => (
+              <Strip key={`rod${j.x}-${j.y}`} x={j.x} y1={j.y} y2={nextRow(j.y + 1) + 2} w={pin} />
+            ))}
+            {keys.map((k) => {
+              const below = nextRow(k.y);
+              const target = joints
+                .filter((j) => j.y > k.y && j.y < below + 4 && Math.abs(j.x - k.x) < 10)
+                .sort((a, b) => Math.abs(a.x - k.x) - Math.abs(b.x - k.x))[0];
+              const y1 = k.y + R - 6;
+              if (!target) return <Strip key={`stem${k.name}${k.x}`} x={k.x} y1={y1} y2={below + 2} w={pin} />;
+              const mid = (k.y + R + target.y - 8) / 2;
+              const d = `M${k.x} ${y1}V${mid - 6}C${k.x} ${mid + 2} ${target.x} ${mid - 2} ${target.x} ${mid + 6}V${target.y}`;
+              return (
+                <g key={`stem${k.name}${k.x}`} className="kc-link">
+                  <path d={d} className="kc-link-shadow" style={{ strokeWidth: pin }} />
+                  <path d={d} className="kc-link-edge" style={{ strokeWidth: pin + 1.2 }} />
+                  <path d={d} className="kc-link-body" style={{ strokeWidth: pin }} />
+                  <path d={d} className="kc-link-hi" transform={`translate(${-pin / 2 + 1} 0)`} />
+                </g>
+              );
+            })}
+          </>
+        );
+      })()}
       {/* the type bars, hooked into their slots; the struck one shoots up */}
       {BARS.map((x, i) => (
-        <TypeBar key={x} x={x} w={pin} hit={i === hot} bottom={ROWS[0] - 2} />
+        <TypeBar key={x} x={x} w={pin} hit={i === hot} bottom={ROWS[1] - 6} />
       ))}
       {/* the coil spring behind the period, and the brackets and legs under the space bar */}
       <path d={`M${386} ${ROWS[3] - 30}${Array.from({ length: 14 }, (_, i) => `l${i % 2 ? -7 : 7} 4`).join("")}`} className="kc-spring" />
@@ -257,7 +273,7 @@ function Works({ keys, hot, space, pin }: { keys: Key[]; hot: number; space: boo
 
 export function TypewriterSkin({ theme, look, pressed, shift, column, onKey, children }: SkinProps) {
   const [num, setNum] = useState(false);
-  const keys = layout(num && look.numKey, shift, look.numKey);
+  const keys = layout(num && look.numKey, shift, look.numKey, look.dotKey);
   const down = keys.find((k) => k.name === pressed);
   const hot = down ? barFor(down.x) : -1;
   /* the paper travels left as the line fills, and snaps back on return */

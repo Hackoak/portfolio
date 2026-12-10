@@ -114,3 +114,8 @@
 .kc-strip-shadow { fill: #000; opacity: .22; filter: url(#kc-soft); }
 .kc-slot3 { stroke: #1a1a1b; stroke-width: .6; }
 .kc-slot-lip { fill: none; stroke: #c9cacd; stroke-width: .9; stroke-linecap: round; opacity: .55; }
+.kc-link path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.kc-link-shadow { stroke: #000; opacity: .22; filter: url(#kc-soft); transform: translate(2px, 1.5px); }
+.kc-link-edge { stroke: #2b2c2e; }
+.kc-link-body { stroke: #9a9b9f; }
+.kc-link-hi { stroke: #eceef1; stroke-width: .9; opacity: .7; }

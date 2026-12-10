@@ -100,7 +100,7 @@ export type SiteConfig = {
    * letters). With matchDarkMode on, the keys turn dark whenever the site is in
    * dark mode, whichever theme is picked.
    *
-   * numKey shows the 123 key (off: the space bar takes its place). keyBorder is
+   * numKey and dotKey show the 123 and . keys (off: the key is hidden and its place stays empty). keyBorder is
    * the thickness of each key's metal rim (1 to 8), pinWidth the width of the
    * steel bars and rods behind the keys (2 to 12), and keyRoundness the key
    * shape, from 1 (round, as on the phone) down to 0 (square).
@@ -109,6 +109,7 @@ export type SiteConfig = {
     theme: "cream" | "darkmatter";
     matchDarkMode: boolean;
     numKey: boolean;
+    dotKey: boolean;
     keyBorder: number;
     pinWidth: number;
     keyRoundness: number;
@@ -256,7 +257,7 @@ export const site: SiteConfig = {
 
   quote: { text: "the hottest new programming language is english", by: "andrej karpathy" },
 
-  typewriter: { theme: "cream", matchDarkMode: false, numKey: true, keyBorder: 3.3, pinWidth: 6.4, keyRoundness: 1 },
+  typewriter: { theme: "cream", matchDarkMode: false, numKey: true, dotKey: true, keyBorder: 2.6, pinWidth: 5, keyRoundness: 1 },
 
   effects: {
     topBanner: false,

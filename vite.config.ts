@@ -242,6 +242,7 @@ function siteEditor(): Plugin {
         theme: (v) => (v === "cream" || v === "darkmatter" ? `"${v}"` : null),
         matchDarkMode: (v) => (typeof v === "boolean" ? String(v) : null),
         numKey: (v) => (typeof v === "boolean" ? String(v) : null),
+        dotKey: (v) => (typeof v === "boolean" ? String(v) : null),
         keyBorder: (v) => (typeof v === "number" && v >= 1 && v <= 8 ? String(Math.round(v * 10) / 10) : null),
         pinWidth: (v) => (typeof v === "number" && v >= 2 && v <= 12 ? String(Math.round(v * 10) / 10) : null),
         keyRoundness: (v) => (typeof v === "number" && v >= 0 && v <= 1 ? String(Math.round(v * 100) / 100) : null),
