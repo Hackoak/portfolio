@@ -57,11 +57,11 @@
 .kc-slot2 { fill: #0a0a0b; }
 .kc-bar { transition: transform .16s cubic-bezier(.2, .9, .25, 1.2); }
 .kc-bar.is-hit { transform: translateY(-12px); transition: transform .05s ease-out; }
-.kc-bar-shade { fill: none; stroke: #2c2d30; stroke-width: 7.2; stroke-linecap: round; }
-.kc-bar-steel { fill: none; stroke: url(#kc-steel); stroke-width: 5.4; stroke-linecap: round; }
+.kc-bar-shade { fill: none; stroke: #2c2d30; stroke-width: 8; stroke-linecap: round; }
+.kc-bar-steel { fill: none; stroke: url(#kc-steel); stroke-width: 6.2; stroke-linecap: round; }
 .kc-bar-glint { fill: none; stroke: #d2d3d7; stroke-width: .9; opacity: .75; }
-.kc-rod-shade { stroke: #2c2d30; stroke-width: 5.6; stroke-linecap: round; }
-.kc-rod-steel { stroke: url(#kc-steel); stroke-width: 3.8; stroke-linecap: round; }
+.kc-rod-shade { stroke: #2c2d30; stroke-width: 8.4; stroke-linecap: round; }
+.kc-rod-steel { stroke: url(#kc-steel); stroke-width: 6.4; stroke-linecap: round; }
 .kc-spool-body { fill: url(#kc-spoolg); stroke: #2c2d30; stroke-width: .8; }
 .kc-spool-collar { fill: #5f6064; }
 .kc-spring { fill: none; stroke: #5a5b5f; stroke-width: 1.6; stroke-linejoin: round; }
@@ -76,29 +76,34 @@
 .kc-works.is-space .kc-under { transform: translateY(8px); transition-duration: .05s; }
 .kc-works.is-space .kc-spring { transform: scaleY(.72); transition-duration: .05s; }
 
-/* the keys: measured off the phone (#191919 edge, #393939 rim, #737373 ring, #242424 groove, #333 face) */
+/* the keys, layered as on the phone */
 .kc-key { cursor: pointer; }
-.kc-slot { fill: transparent; }
 .kc-cap { transform-box: fill-box; transform-origin: center; transition: transform .12s cubic-bezier(.2, .9, .25, 1.15), filter .12s; }
-.kc-shadow { fill: #000; opacity: .42; filter: url(#kc-blur); transform: translateY(4px); }
-.kc-edge { fill: #181818; }
-.kc-rim { fill: url(#kc-rimg); }
-.kc-ring { fill: url(#kc-ringg); }
-.kc-groove { fill: #222; }
-.kc-face { fill: url(#kc-faceg); }
-.kc-sheen { fill: none; stroke: rgb(255 255 255 / .05); stroke-width: 1; }
-.kc-text { font: 500 29px "Source Serif 4", "Newsreader", Georgia, "Times New Roman", serif; fill: #e9e1cc; paint-order: stroke; stroke: rgb(0 0 0 / .35); stroke-width: .6px; }
+.kc-cast { fill: #000; opacity: .38; filter: url(#kc-blur); }
+.kc-contact { fill: #000; opacity: .55; filter: url(#kc-soft); }
+.kc-edge { fill: #141415; }
+.kc--cream .kc-edge { fill: #4a4b4e; }
+.kc-lip { stroke: url(#kc-lipg); stroke-width: 1.3; }
+.kc-gap { fill: #0c0c0d; }
+.kc--cream .kc-gap { fill: #55565a; }
+.kc-text { font: 500 29px "Source Serif 4", "Newsreader", Georgia, "Times New Roman", serif; fill: #e9e1cc; }
+.kc--cream .kc-text { fill: #222224; }
 .kc-text--small { font-size: 20px; }
 .kc-ico { fill: none; stroke: #ddd5c2; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
-.kc-key--shift .kc-face { fill: #3a3b40; }
+.kc--cream .kc-ico { stroke: #2a2a2c; }
 .kc-key--shift .kc-ico { stroke: #c2c3c9; }
-.kc-key--delete .kc-face, .kc-key--delete .kc-groove { fill: url(#kc-delg); }
-.kc-key--delete .kc-ico { stroke: #d4b5ae; }
-.kc-key:hover .kc-face { filter: brightness(1.1); }
-/* the press, frame by frame off the phone: it drops about a quarter of its height, shrinks and goes cool and dark, then springs back */
-.kc-key.is-down .kc-cap, .kc-key:active .kc-cap { transform: translateY(9px) scale(.86); filter: brightness(.78) saturate(.6); transition: transform .05s ease-out, filter .05s; }
+.kc--cream .kc-key--shift .kc-ico { stroke: #2a2a2c; }
+.kc-key--delete .kc-ico { stroke: #d9bcb5; }
+.kc--cream .kc-key--delete .kc-ico { stroke: #fff; }
+.kc-key:hover .kc-face { filter: brightness(1.08); }
+/* the press, frame by frame off the phone: it drops about a quarter of its height, shrinks and dims, then springs back */
+.kc-key.is-down .kc-cap, .kc-key:active .kc-cap { transform: translateY(9px) scale(.86); filter: brightness(.8) saturate(.7); transition: transform .05s ease-out, filter .05s; }
 .kc-key--pill.is-down .kc-cap, .kc-key--pill:active .kc-cap { transform: translateY(9px) scale(.95, .86); }
-.kc-key.is-down .kc-ring, .kc-key:active .kc-ring { fill: #3b3b3e; }
-.kc-key.is-down .kc-face, .kc-key:active .kc-face { fill: #2e2e32; }
-.kc-key.is-down .kc-shadow, .kc-key:active .kc-shadow { opacity: .15; }
+.kc-key.is-down .kc-cast, .kc-key:active .kc-cast { opacity: .12; }
+
+/* the joints and the shadows under the works */
+.kc-cyl { stroke: #2a2b2d; stroke-width: .6; }
+.kc-cyl-glint { stroke: #f4f5f7; stroke-width: .8; stroke-linecap: round; opacity: .8; }
+.kc-drop { fill: #000; opacity: .3; filter: url(#kc-soft); transform: translate(1.5px, 2px); }
+.kc-drop-line { stroke: #000; stroke-width: 5; opacity: .16; filter: url(#kc-soft); }
 @media (prefers-reduced-motion: reduce) { .twoverlay { animation: none; } .twmachine, .twenv, .twenv .flap, .twenv .seal, .kc-cap, .kc-bar, .kc-under, .kc-spring, .twpaper { transition: none; } .twoverlay[data-phase="fold"] .twletter { animation: none; } }

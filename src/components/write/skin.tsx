@@ -22,7 +22,11 @@ import { useState, type ReactNode } from "react";
  * - `column`: how far along the line the typing is (0 to 36); the paper moves with it.
  * - `onKey(name)`: a key was clicked or tapped.
  */
+export type Theme = "darkmatter" | "cream";
+
 export type SkinProps = {
+  /** Which key finish: dark keys with cream letters, or cream keys with dark letters. */
+  theme: Theme;
   pressed: string | null;
   shift: boolean;
   column: number;
@@ -87,16 +91,22 @@ const glyph = (k: Key) => {
   );
 };
 
-/** One key: the slot it sinks into, then the cap (edge, rim, bright ring, groove, face) and its legend. */
-function KeyCap({ k, down, onKey }: { k: Key; down: boolean; onKey: (n: string) => void }) {
+/**
+ * One key, layered as the phone draws it (radial profile measured off a
+ * screenshot): a soft shadow cast onto the works, a crisp dark outer edge, a
+ * polished torus ring lit from above (bright outside at the top, bright inside
+ * at the bottom), a black gap, and a recessed face that is darker at the top.
+ */
+function KeyCap({ k, down, theme, onKey }: { k: Key; down: boolean; theme: Theme; onKey: (n: string) => void }) {
   const w = k.w ?? R * 2;
   const pill = Boolean(k.w);
-  const shape = (inset: number, cls: string) =>
+  const shape = (inset: number, cls: string, fill?: string, dx = 0, dy = 0) =>
     pill ? (
-      <rect className={cls} x={k.x - w / 2 + inset} y={k.y - R + inset} width={w - inset * 2} height={R * 2 - inset * 2} rx={R - inset} />
+      <rect className={cls} fill={fill} x={k.x - w / 2 + inset + dx} y={k.y - R + inset + dy} width={w - inset * 2} height={R * 2 - inset * 2} rx={R - inset} />
     ) : (
-      <circle className={cls} cx={k.x} cy={k.y} r={R - inset} />
+      <circle className={cls} fill={fill} cx={k.x + dx} cy={k.y + dy} r={R - inset} />
     );
+  const face = k.tone === "delete" ? `url(#kc-del-${theme})` : k.tone === "shift" ? `url(#kc-shift-${theme})` : `url(#kc-face-${theme})`;
   return (
     <g
       className={`kc-key${down ? " is-down" : ""}${pill ? " kc-key--pill" : ""}${k.tone ? ` kc-key--${k.tone}` : ""}`}
@@ -105,27 +115,33 @@ function KeyCap({ k, down, onKey }: { k: Key; down: boolean; onKey: (n: string) 
       onMouseDown={(e) => e.preventDefault()}
       onClick={() => onKey(k.name)}
     >
-      {shape(-1.5, "kc-slot")}
       <g className="kc-cap">
-        {shape(-0.5, "kc-shadow")}
+        {shape(-1, "kc-cast", undefined, 1.5, 6)}
+        {shape(-0.5, "kc-contact", undefined, 0, 1.6)}
         {shape(0, "kc-edge")}
-        {shape(1.6, "kc-rim")}
-        {shape(3.6, "kc-ring")}
-        {shape(4.8, "kc-groove")}
-        {shape(5.8, "kc-face")}
-        {shape(5.8, "kc-sheen")}
+        {shape(0.9, "kc-torus", `url(#kc-torus-${theme})`)}
+        {shape(4.2, "kc-lip", "none")}
+        {shape(4.7, "kc-gap")}
+        {shape(6.2, "kc-face", face)}
+        {shape(6.2, "kc-inset", "url(#kc-inset)")}
         {glyph(k)}
       </g>
     </g>
   );
 }
 
-/** A spool joint: the short cylinder with two collars where a key's rod is pinned, seen end on. */
+/**
+ * The joint where a key's rod is pinned (the piece beside A on the phone): a
+ * horizontal cylinder of three turned segments, the middle one narrower, shaded
+ * like machined steel, with a soft shadow under it.
+ */
 const Spool = ({ x, y }: { x: number; y: number }) => (
   <g className="kc-spool">
-    <rect x={x - 6.5} y={y - 4.2} width="13" height="8.4" rx="3.2" className="kc-spool-body" />
-    <rect x={x - 6.5} y={y - 4.2} width="3.2" height="8.4" rx="1.4" className="kc-spool-collar" />
-    <rect x={x + 3.3} y={y - 4.2} width="3.2" height="8.4" rx="1.4" className="kc-spool-collar" />
+    <rect x={x - 9.5} y={y - 7} width="19" height="16" rx="6" className="kc-drop" />
+    <rect x={x - 9} y={y - 8.5} width="6" height="17" rx="2.8" fill="url(#kc-cyl)" className="kc-cyl" />
+    <rect x={x - 3} y={y - 7} width="6" height="14" rx="2.4" fill="url(#kc-cyl)" className="kc-cyl" />
+    <rect x={x + 3} y={y - 8.5} width="6" height="17" rx="2.8" fill="url(#kc-cyl)" className="kc-cyl" />
+    <path d={`M${x - 8} ${y - 5.6}h4M${x - 2} ${y - 4.4}h4M${x + 4} ${y - 5.6}h4`} className="kc-cyl-glint" />
   </g>
 );
 
@@ -158,14 +174,22 @@ function Works({ keys, hot, space }: { keys: Key[]; hot: number; space: boolean 
   const letters = keys.filter((k) => !k.w);
   return (
     <g className={`kc-works${space ? " is-space" : ""}`}>
+      {/* soft shadows the bars and rods throw onto the plate behind them */}
+      <g className="kc-shadows">
+        {BARS.map((x) => (
+          <path key={`sh${x}`} d={`M${x + 2.5} ${ROWS[0]}V20`} className="kc-drop-line" />
+        ))}
+        {keys.map((k) => (
+          <path key={`shr${k.name}${k.x}`} d={`M${k.x + 2.5} ${k.y + R}V${k.y + R + 22}`} className="kc-drop-line" />
+        ))}
+      </g>
       {/* rods: a vertical rod down the left of each key in the lower rows, pinned with a spool */}
       {letters
         .filter((k) => k.y !== ROWS[0])
         .map((k) => (
           <g key={`rod-${k.name}-${k.x}`}>
-            <path d={`M${k.x - R - 1} ${k.y - R - 14}V${k.y + R + 22}`} className="kc-rod-shade" />
-            <path d={`M${k.x - R - 1} ${k.y - R - 14}V${k.y + R + 22}`} className="kc-rod-steel" />
-            <Spool x={k.x - R - 1} y={k.y} />
+            <path d={`M${k.x - R - 5} ${k.y - R - 14}V${k.y + R + 22}`} className="kc-rod-shade" />
+            <path d={`M${k.x - R - 5} ${k.y - R - 14}V${k.y + R + 22}`} className="kc-rod-steel" />
           </g>
         ))}
       {/* stems: from under every key down toward the row below */}
@@ -200,7 +224,7 @@ function Works({ keys, hot, space }: { keys: Key[]; hot: number; space: boolean 
   );
 }
 
-export function TypewriterSkin({ pressed, shift, column, onKey, children }: SkinProps) {
+export function TypewriterSkin({ theme, pressed, shift, column, onKey, children }: SkinProps) {
   const [num, setNum] = useState(false);
   const keys = layout(num, shift);
   const down = keys.find((k) => k.name === pressed);
@@ -216,7 +240,7 @@ export function TypewriterSkin({ pressed, shift, column, onKey, children }: Skin
       <div className="twroller" aria-hidden="true" />
       <div className="twbody">
         <div className="twwell">
-          <svg className="kc" viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Typewriter keys">
+          <svg className={`kc kc--${theme}`} viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Typewriter keys">
             <defs>
               <linearGradient id="kc-steel" x1="0" x2="1">
                 <stop offset="0" stopColor="#5d5e62" />
@@ -244,27 +268,76 @@ export function TypewriterSkin({ pressed, shift, column, onKey, children }: Skin
                 <stop offset=".5" stopColor="#363636" />
                 <stop offset="1" stopColor="#2a2a2a" />
               </linearGradient>
-              <radialGradient id="kc-faceg" cx=".5" cy=".32" r=".75">
-                <stop offset="0" stopColor="#3a3a3a" />
-                <stop offset=".7" stopColor="#323232" />
-                <stop offset="1" stopColor="#2a2a2a" />
-              </radialGradient>
-              <radialGradient id="kc-delg" cx=".5" cy=".32" r=".8">
-                <stop offset="0" stopColor="#5e1a2a" />
-                <stop offset="1" stopColor="#43121e" />
-              </radialGradient>
-              <radialGradient id="kc-pinA" cx=".35" cy=".3" r=".8">
-                <stop offset="0" stopColor="#e4e5e8" />
-                <stop offset=".5" stopColor="#8d8e92" />
-                <stop offset="1" stopColor="#4a4b4f" />
-              </radialGradient>
-              <filter id="kc-blur" x="-30%" y="-30%" width="160%" height="160%">
-                <feGaussianBlur stdDeviation="2.4" />
+              {/* the torus ring and face, per finish: values read off the phone's screenshots */}
+              <linearGradient id="kc-torus-darkmatter" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#87878b" />
+                <stop offset=".14" stopColor="#4c4c4f" />
+                <stop offset=".5" stopColor="#3f3f41" />
+                <stop offset=".86" stopColor="#505053" />
+                <stop offset="1" stopColor="#38383a" />
+              </linearGradient>
+              <linearGradient id="kc-torus-cream" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#f3f4f7" />
+                <stop offset=".16" stopColor="#a9aaae" />
+                <stop offset=".55" stopColor="#87888c" />
+                <stop offset=".86" stopColor="#6e6f72" />
+                <stop offset="1" stopColor="#58595c" />
+              </linearGradient>
+              <linearGradient id="kc-lipg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#1a1a1b" stopOpacity="0" />
+                <stop offset=".55" stopColor="#5a5a5e" stopOpacity=".2" />
+                <stop offset="1" stopColor="#8c8c90" />
+              </linearGradient>
+              <linearGradient id="kc-face-darkmatter" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#242425" />
+                <stop offset="1" stopColor="#353537" />
+              </linearGradient>
+              <linearGradient id="kc-face-cream" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#dcdde3" />
+                <stop offset="1" stopColor="#eceef3" />
+              </linearGradient>
+              <linearGradient id="kc-shift-darkmatter" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#303136" />
+                <stop offset="1" stopColor="#3f4046" />
+              </linearGradient>
+              <linearGradient id="kc-shift-cream" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#b9bac3" />
+                <stop offset="1" stopColor="#cbccd4" />
+              </linearGradient>
+              <linearGradient id="kc-del-darkmatter" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#3f101b" />
+                <stop offset="1" stopColor="#56182a" />
+              </linearGradient>
+              <linearGradient id="kc-del-cream" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#c62f3a" />
+                <stop offset="1" stopColor="#dd3a45" />
+              </linearGradient>
+              <linearGradient id="kc-inset" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#000" stopOpacity=".38" />
+                <stop offset=".28" stopColor="#000" stopOpacity="0" />
+              </linearGradient>
+              <linearGradient id="kc-cyl" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#5a5b5e" />
+                <stop offset=".22" stopColor="#d9dadd" />
+                <stop offset=".42" stopColor="#9fa0a4" />
+                <stop offset=".75" stopColor="#5f6064" />
+                <stop offset="1" stopColor="#2e2f31" />
+              </linearGradient>
+              <filter id="kc-blur" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="3.4" />
+              </filter>
+              <filter id="kc-soft" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="1.1" />
               </filter>
             </defs>
             <Works keys={keys} hot={hot} space={pressed === "SPACE"} />
+            {keys
+              .filter((k) => !k.w && k.y !== ROWS[0])
+              .map((k) => (
+                <Spool key={`sp${k.name}${k.x}`} x={k.x - R - (k.x < 150 ? 9 : 5)} y={k.y - 1} />
+              ))}
             {keys.map((k) => (
-              <KeyCap key={k.name + k.x} k={k} down={pressed === k.name} onKey={(n) => (n === "NUM" && setNum((v) => !v), onKey(n))} />
+              <KeyCap key={k.name + k.x} k={k} theme={theme} down={pressed === k.name} onKey={(n) => (n === "NUM" && setNum((v) => !v), onKey(n))} />
             ))}
           </svg>
         </div>

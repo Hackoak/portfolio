@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { site } from "../../site.config";
 import { copy } from "../../lib/copy";
 import { sounds, type Sound } from "./sounds";
@@ -14,6 +14,18 @@ type Phase = "type" | "fold" | "env" | "seal" | "fly" | "done";
 type Field = "msg" | "name" | "email" | "company";
 
 const wait = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms));
+
+/** The site's light or dark theme, kept in step with <html data-theme>. */
+const useSiteDark = () =>
+  useSyncExternalStore(
+    (f) => {
+      const mo = new MutationObserver(f);
+      mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+      return () => mo.disconnect();
+    },
+    () => document.documentElement.dataset.theme === "dark",
+    () => false,
+  );
 
 /** Open the Write to me letter from anywhere (a button, the ⌘K menu, a link). */
 export const openWrite = () => window.dispatchEvent(new Event("open-write"));
@@ -45,6 +57,8 @@ export function WriteToMe() {
     }
   });
   const [fit, setFit] = useState(0.86);
+  const siteDark = useSiteDark();
+  const keysTheme = site.typewriter.matchDarkMode && siteDark ? "darkmatter" : site.typewriter.theme;
   const [copied, setCopied] = useState(false);
   const refs = { msg: useRef<HTMLTextAreaElement>(null), name: useRef<HTMLInputElement>(null), email: useRef<HTMLInputElement>(null), company: useRef<HTMLInputElement>(null) };
   const field = useRef<Field>("msg");
@@ -317,7 +331,7 @@ export function WriteToMe() {
 
       <div ref={stage} className="twstage" style={{ transform: `scale(${fit})` }}>
         <div className="twmachine">
-          <TypewriterSkin pressed={pressed} shift={shift} column={column} strike={strikes} bell={bells} onKey={onScreenKey}>
+          <TypewriterSkin theme={keysTheme} pressed={pressed} shift={shift} column={column} strike={strikes} bell={bells} onKey={onScreenKey}>
             {letter}
           </TypewriterSkin>
         </div>

@@ -94,6 +94,13 @@ export type SiteConfig = {
   nowPlaying: { alt: string; title?: string; caption?: string } | null;
   /** A closing quote above the footer, over a slowly turning pixel Earth. Set to null to leave it out. */
   quote: { text: string; by: string } | null;
+  /**
+   * The Write to me typewriter's keys, as the phone keyboard offers them:
+   * "cream" (light keys, dark letters) or "darkmatter" (dark keys, cream
+   * letters). With matchDarkMode on, the keys turn dark whenever the site is in
+   * dark mode, whichever theme is picked.
+   */
+  typewriter: { theme: "cream" | "darkmatter"; matchDarkMode: boolean };
   /** Visual extras that can each be switched off; off restores the page as it was without them. */
   effects: {
     /** The dot-matrix banner above the intro, and the title card it changes to when a project or experience row is hovered. */
@@ -236,6 +243,8 @@ export const site: SiteConfig = {
   nowPlaying: { alt: "Steve Jobs, on a small retro TV", title: "My objective principle", caption: "“Make something wonderful and put it out there”" },
 
   quote: { text: "the hottest new programming language is english", by: "andrej karpathy" },
+
+  typewriter: { theme: "darkmatter", matchDarkMode: false },
 
   effects: {
     topBanner: false,
