@@ -219,43 +219,71 @@ const TypeBar = ({ x, w, hit, bottom }: { x: number; w: number; hit: boolean; bo
  * the stems under the keys, and under the space bar the coil spring, two
  * hinge brackets and four J-shaped legs.
  */
+/*
+ * The linkage, as on the phone. Joints (steel spools) sit on the left of the
+ * keys in the middle rows, on the left of delete, and on the right of L. Every
+ * piece ends on something: a stem drops from a key onto the joint below it, or
+ * behind the key below; a rod carries on from a joint to the joint below it,
+ * behind a key, or into the spring. Anything that would end in mid-air (a key
+ * hidden, or no key there) is left out, and the bottom row hangs nothing.
+ */
+type Joint = { x: number; y: number };
+const spoolX = (k: Key) => k.x - R - (k.x < 150 ? 9 : 5);
+function jointsOf(keys: Key[]): Joint[] {
+  const js = keys.filter((k) => !k.w && (k.y === ROWS[1] || k.y === ROWS[2])).map((k) => ({ x: spoolX(k), y: k.y - 1 }));
+  const del = keys.find((k) => k.name === "BACK");
+  if (del) js.push({ x: del.x - (del.w ?? 0) / 2 - 7, y: del.y - 1 });
+  const lastMid = keys.filter((k) => k.y === ROWS[1] && !k.w).sort((a, b) => b.x - a.x)[0];
+  if (lastMid) js.push({ x: lastMid.x + R + 5, y: lastMid.y - 1 });
+  return js;
+}
+const SPRING_X = 386;
+/** Where something dropping at x from row r comes to rest in the next row: a joint, behind a key, or the spring. */
+function landing(keys: Key[], joints: Joint[], x: number, r: number): { x: number; y: number } | null {
+  const y = ROWS[r + 1];
+  if (y === undefined) return null;
+  const j = joints.filter((q) => q.y === y - 1 && Math.abs(q.x - x) < 10).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0];
+  if (j) return j;
+  const behind = keys.find((k) => k.y === y && Math.abs(k.x - x) <= (k.w ?? R * 2) / 2 - 7);
+  if (behind) return { x, y };
+  if (r + 1 === 3 && Math.abs(x - SPRING_X) < 10) return { x: SPRING_X, y: ROWS[3] - 30 };
+  return null;
+}
+
+function Link({ x1, y1, x2, y2, pin }: { x1: number; y1: number; x2: number; y2: number; pin: number }) {
+  if (Math.abs(x2 - x1) < 0.6) return <Strip x={x1} y1={y1} y2={y2} w={pin} />;
+  const mid = (y1 + y2) / 2;
+  const d = `M${x1} ${y1}V${mid - 6}C${x1} ${mid + 2} ${x2} ${mid - 2} ${x2} ${mid + 6}V${y2}`;
+  return (
+    <g className="kc-link">
+      <path d={d} className="kc-link-shadow" style={{ strokeWidth: pin }} />
+      <path d={d} className="kc-link-edge" style={{ strokeWidth: pin + 1.2 }} />
+      <path d={d} className="kc-link-body" style={{ strokeWidth: pin }} />
+      <path d={d} className="kc-link-hi" transform={`translate(${-pin / 2 + 1} 0)`} />
+    </g>
+  );
+}
+
 function Works({ keys, hot, space, pin }: { keys: Key[]; hot: number; space: boolean; pin: number }) {
+  const joints = jointsOf(keys);
+  const rowOf = (y: number) => ROWS.indexOf(y);
+  /* a type bar ends behind the first key it meets on the way down */
+  const barEnd = (x: number) => (keys.some((k) => k.y === ROWS[0] && Math.abs(k.x - x) <= R - 4) ? ROWS[0] : ROWS[1]);
   return (
     <g className={`kc-works${space ? " is-space" : ""}`}>
-      {/* the linkage, as on the phone: every key's stem drops, bends and lands on the joint beside a key in the
-          row below; from each joint a rod carries on down to the next row. One unbroken chain, top to bottom. */}
-      {(() => {
-        const joints = keys.filter((k) => !k.w && (k.y === ROWS[1] || k.y === ROWS[2])).map((k) => ({ x: k.x - R - 5, y: k.y - 1 }));
-        const nextRow = (y: number) => ROWS[ROWS.indexOf(y) + 1] ?? H + 6;
-        return (
-          <>
-            {joints.map((j) => (
-              <Strip key={`rod${j.x}-${j.y}`} x={j.x} y1={j.y} y2={nextRow(j.y + 1) + 2} w={pin} />
-            ))}
-            {keys.map((k) => {
-              const below = nextRow(k.y);
-              const target = joints
-                .filter((j) => j.y > k.y && j.y < below + 4 && Math.abs(j.x - k.x) < 10)
-                .sort((a, b) => Math.abs(a.x - k.x) - Math.abs(b.x - k.x))[0];
-              const y1 = k.y + R - 6;
-              if (!target) return <Strip key={`stem${k.name}${k.x}`} x={k.x} y1={y1} y2={below + 2} w={pin} />;
-              const mid = (k.y + R + target.y - 8) / 2;
-              const d = `M${k.x} ${y1}V${mid - 6}C${k.x} ${mid + 2} ${target.x} ${mid - 2} ${target.x} ${mid + 6}V${target.y}`;
-              return (
-                <g key={`stem${k.name}${k.x}`} className="kc-link">
-                  <path d={d} className="kc-link-shadow" style={{ strokeWidth: pin }} />
-                  <path d={d} className="kc-link-edge" style={{ strokeWidth: pin + 1.2 }} />
-                  <path d={d} className="kc-link-body" style={{ strokeWidth: pin }} />
-                  <path d={d} className="kc-link-hi" transform={`translate(${-pin / 2 + 1} 0)`} />
-                </g>
-              );
-            })}
-          </>
-        );
-      })()}
+      {joints.map((j) => {
+        const to = landing(keys, joints, j.x, rowOf(j.y + 1));
+        return to ? <Link key={`rod${j.x}-${j.y}`} x1={j.x} y1={j.y} x2={to.x} y2={to.y + (to.y === ROWS[3] - 30 ? 0 : 2)} pin={pin} /> : null;
+      })}
+      {keys
+        .filter((k) => k.y !== ROWS[3])
+        .map((k) => {
+          const to = landing(keys, joints, k.x, rowOf(k.y));
+          return to ? <Link key={`stem${k.name}${k.x}`} x1={k.x} y1={k.y + R - 6} x2={to.x} y2={to.y + 2} pin={pin} /> : null;
+        })}
       {/* the type bars, hooked into their slots; the struck one shoots up */}
       {BARS.map((x, i) => (
-        <TypeBar key={x} x={x} w={pin} hit={i === hot} bottom={ROWS[1] - 6} />
+        <TypeBar key={x} x={x} w={pin} hit={i === hot} bottom={barEnd(x)} />
       ))}
       {/* the coil spring behind the period, and the brackets and legs under the space bar */}
       <path d={`M${386} ${ROWS[3] - 30}${Array.from({ length: 14 }, (_, i) => `l${i % 2 ? -7 : 7} 4`).join("")}`} className="kc-spring" />
@@ -396,11 +424,9 @@ export function TypewriterSkin({ theme, look, pressed, shift, column, onKey, chi
               </filter>
             </defs>
             <Works keys={keys} hot={hot} space={pressed === "SPACE"} pin={Math.max(2, Math.min(12, look.pinWidth))} />
-            {keys
-              .filter((k) => !k.w && k.y !== ROWS[0])
-              .map((k) => (
-                <Spool key={`sp${k.name}${k.x}`} x={k.x - R - (k.x < 150 ? 9 : 5)} y={k.y - 1} />
-              ))}
+            {jointsOf(keys).map((j) => (
+              <Spool key={`sp${j.x}-${j.y}`} x={j.x} y={j.y} />
+            ))}
             {keys.map((k) => (
               <KeyCap key={k.name + k.x} k={k} theme={theme} look={look} down={pressed === k.name} onKey={(n) => (n === "NUM" && setNum((v) => !v), onKey(n))} />
             ))}
