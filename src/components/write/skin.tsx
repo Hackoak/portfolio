@@ -99,7 +99,7 @@ function KeyCap({ k, down, onKey }: { k: Key; down: boolean; onKey: (n: string) 
     );
   return (
     <g
-      className={`kc-key${down ? " is-down" : ""}${k.tone ? ` kc-key--${k.tone}` : ""}`}
+      className={`kc-key${down ? " is-down" : ""}${pill ? " kc-key--pill" : ""}${k.tone ? ` kc-key--${k.tone}` : ""}`}
       role="button"
       aria-label={k.name.length === 1 ? `Key ${k.name}` : k.name.toLowerCase()}
       onMouseDown={(e) => e.preventDefault()}
@@ -121,9 +121,9 @@ function KeyCap({ k, down, onKey }: { k: Key; down: boolean; onKey: (n: string) 
 }
 
 /** The works behind the keys: type bars, rods with their pivot pins, the spring and bracket under the space bar. */
-function Works({ keys, hot }: { keys: Key[]; hot: number }) {
+function Works({ keys, hot, space }: { keys: Key[]; hot: number; space: boolean }) {
   return (
-    <g className="kc-works">
+    <g className={`kc-works${space ? " is-space" : ""}`}>
       {/* the slot plate the bars rise out of */}
       <rect x="70" y="0" width="474" height="6" rx="2" className="kc-plate" />
       {BARS.map((x, i) => (
@@ -145,6 +145,7 @@ function Works({ keys, hot }: { keys: Key[]; hot: number }) {
       ))}
       {/* the coil spring between the space bar and the period, and the bracket under them */}
       <path d={`M402 ${ROWS[3] - 26}${Array.from({ length: 12 }, (_, i) => `l${i % 2 ? -6 : 6} 4.2`).join("")}`} className="kc-spring" />
+      <g className="kc-under">
       <rect x="378" y={ROWS[3] + 24} width="30" height="20" rx="3" className="kc-bracket" />
       <circle cx="386" cy={ROWS[3] + 34} r="2.4" className="kc-screw" />
       <circle cx="400" cy={ROWS[3] + 34} r="2.4" className="kc-screw" />
@@ -153,6 +154,7 @@ function Works({ keys, hot }: { keys: Key[]; hot: number }) {
       {[186, 228, 384, 424].map((x) => (
         <path key={x} d={`M${x} ${ROWS[3] + 40}V${H}`} className="kc-leg" />
       ))}
+      </g>
     </g>
   );
 }
@@ -210,7 +212,7 @@ export function TypewriterSkin({ pressed, shift, column, onKey, children }: Skin
                 <feGaussianBlur stdDeviation="2.4" />
               </filter>
             </defs>
-            <Works keys={keys} hot={hot} />
+            <Works keys={keys} hot={hot} space={pressed === "SPACE"} />
             {keys.map((k) => (
               <KeyCap key={k.name + k.x} k={k} down={pressed === k.name} onKey={(n) => (n === "NUM" && setNum((v) => !v), onKey(n))} />
             ))}

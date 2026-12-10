@@ -68,6 +68,11 @@
 .kc-bracket { fill: #1a1a1a; stroke: #3a3a3a; stroke-width: 1; }
 .kc-screw { fill: url(#kc-pinA); }
 .kc-leg { stroke: url(#kc-steel); stroke-width: 4; stroke-linecap: round; }
+/* the space bar pushes the bracket and legs under it down, and squeezes the spring */
+.kc-under, .kc-spring { transform-box: fill-box; transition: transform .14s cubic-bezier(.2, .9, .25, 1.15); }
+.kc-spring { transform-origin: bottom; }
+.kc-works.is-space .kc-under { transform: translateY(8px); transition-duration: .05s; }
+.kc-works.is-space .kc-spring { transform: scaleY(.72); transition-duration: .05s; }
 
 /* the keys: measured off the phone (#191919 edge, #393939 rim, #737373 ring, #242424 groove, #333 face) */
 .kc-key { cursor: pointer; }
@@ -90,7 +95,8 @@
 .kc-key:hover .kc-face { filter: brightness(1.1); }
 /* the press, frame by frame off the phone: it drops about a quarter of its height, shrinks and goes cool and dark, then springs back */
 .kc-key.is-down .kc-cap, .kc-key:active .kc-cap { transform: translateY(9px) scale(.86); filter: brightness(.78) saturate(.6); transition: transform .05s ease-out, filter .05s; }
+.kc-key--pill.is-down .kc-cap, .kc-key--pill:active .kc-cap { transform: translateY(9px) scale(.95, .86); }
 .kc-key.is-down .kc-ring, .kc-key:active .kc-ring { fill: #3b3b3e; }
 .kc-key.is-down .kc-face, .kc-key:active .kc-face { fill: #2e2e32; }
 .kc-key.is-down .kc-shadow, .kc-key:active .kc-shadow { opacity: .15; }
-@media (prefers-reduced-motion: reduce) { .twoverlay { animation: none; } .twmachine, .twenv, .twenv .flap, .twenv .seal, .kc-cap, .kc-bar, .twpaper { transition: none; } .twoverlay[data-phase="fold"] .twletter { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .twoverlay { animation: none; } .twmachine, .twenv, .twenv .flap, .twenv .seal, .kc-cap, .kc-bar, .kc-under, .kc-spring, .twpaper { transition: none; } .twoverlay[data-phase="fold"] .twletter { animation: none; } }
