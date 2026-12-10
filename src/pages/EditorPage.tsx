@@ -249,6 +249,28 @@ function TextField({ value, label, long, number, options, onCommit }: { value: s
   );
 }
 
+/** A swatch beside a colour field. Saves once you stop moving through the picker, not on every step. */
+function ColorPick({ value, label, onCommit }: { value: string; label: string; onCommit: (v: string) => void }) {
+  const hex = /^#[0-9a-f]{6}$/i.test(value) ? value : /^#[0-9a-f]{3}$/i.test(value) ? `#${[...value.slice(1)].map((c) => c + c).join("")}` : "#000000";
+  const [v, setV] = useState(hex);
+  useEffect(() => setV(hex), [hex]);
+  const timer = useRef(0);
+  return (
+    <input
+      type="color"
+      className="ed-swatch"
+      aria-label={`${label} colour`}
+      value={v}
+      onChange={(e) => {
+        const next = e.target.value;
+        setV(next);
+        clearTimeout(timer.current);
+        timer.current = window.setTimeout(() => next.toLowerCase() !== value.toLowerCase() && onCommit(next), 350);
+      }}
+    />
+  );
+}
+
 function Mini({ label, onClick, disabled, children }: { label: string; onClick: () => void; disabled?: boolean; children: React.ReactNode }) {
   return (
     <button type="button" className="ed-mini" aria-label={label} title={label} onClick={onClick} disabled={disabled}>
@@ -333,6 +355,7 @@ function Field({ path, value, ctx, label, top }: { path: Seg[]; value: unknown; 
         {m.doc && <small>{hint(m.doc)}</small>}
       </span>
       <span className="ed-control">
+        {/colou?r$/i.test(String(path[path.length - 1])) && m.kind === "string" && <ColorPick value={str} label={name} onCommit={commit} />}
         {m.options && !m.free ? (
           <select className="ed-input" aria-label={name} value={str} onChange={(e) => set(e.target.value)}>
             {m.options.map((o) => (

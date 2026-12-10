@@ -37,8 +37,8 @@
 .cta p { margin: 0 0 24px; max-width: 30em; font-size: 16.5px; line-height: 1.55; color: rgba(255,255,255,.8); }
 .cta .row { display: flex; flex-wrap: wrap; gap: 10px; }
 
-.btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 10px; border: 0; font: inherit; font-size: 14px; font-weight: 500; line-height: 1; text-decoration: none; cursor: pointer; color: var(--sheet); background: #fff; box-shadow: inset 0 0 0 1px rgba(43,104,238,.2), 0 1px 2px rgba(10,12,16,.18), 0 10px 24px -12px rgba(10,12,16,.45); transition: transform .15s ease, box-shadow .15s ease; }
-.btn:hover { transform: translateY(-1px); box-shadow: inset 0 0 0 1px rgba(43,104,238,.28), 0 2px 5px rgba(10,12,16,.2), 0 16px 30px -12px rgba(10,12,16,.5); }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 10px; border: 0; font: inherit; font-size: 14px; font-weight: 500; line-height: 1; text-decoration: none; cursor: pointer; color: var(--sheet); background: #fff; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sheet) 20%, transparent), 0 1px 2px rgba(10,12,16,.18), 0 10px 24px -12px rgba(10,12,16,.45); transition: transform .15s ease, box-shadow .15s ease; }
+.btn:hover { transform: translateY(-1px); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sheet) 28%, transparent), 0 2px 5px rgba(10,12,16,.2), 0 16px 30px -12px rgba(10,12,16,.5); }
 .btn:active { transform: scale(.97); }
 .btn.alt { background: transparent; color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.55); }
 .btn.alt:hover { box-shadow: inset 0 0 0 1px #fff; }
@@ -200,3 +200,6 @@
 
 /* Dev-only prompt boxes sit on blue here, so they need light text. */
 .sheetfoot [class*="border-dashed"] { color: rgba(255,255,255,.85); border-color: rgba(255,255,255,.4); }
+
+/* with one of "Say hello" and the visitor map switched off, the other takes the full width */
+.footgrid--one { grid-template-columns: 1fr !important; }

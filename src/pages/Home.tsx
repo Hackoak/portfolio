@@ -67,7 +67,7 @@ export function Home() {
   return (
     <>
       <main id="main">
-        <SiteHeader />
+        {site.header.show && <SiteHeader />}
         <Hero />
         {shown.map((name) => (
           <Fragment key={name}>

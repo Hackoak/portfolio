@@ -114,6 +114,32 @@ export type SiteConfig = {
     pinWidth: number;
     keyRoundness: number;
   };
+  /** The bar across the top of the home page: your initial, place, time, weather, links and the flight game button. */
+  header: {
+    /** Off hides the whole bar (and with it the flight game button). */
+    show: boolean;
+  };
+  /** The blueprint sheet at the bottom of every page. */
+  footer: {
+    /** Off hides the whole footer. */
+    show: boolean;
+    /** The sheet's colour, any CSS colour; its buttons, tooltips and highlights follow it. */
+    color: string;
+    /** "Say hello." with the note and résumé buttons. */
+    sayHello: boolean;
+    /** The world map of who has visited. */
+    visitors: boolean;
+    /** The visit ticket stub. */
+    stub: boolean;
+    /** The row with your name, place, email and social links. */
+    meta: boolean;
+    /** The strip of squares, one per year (also needs `strip` set). */
+    lifeStrip: boolean;
+    /** The drafting title block. */
+    titleBlock: boolean;
+    /** The closing "Rev." line. */
+    revision: boolean;
+  };
   /** Visual extras that can each be switched off; off restores the page as it was without them. */
   effects: {
     /** The dot-matrix banner above the intro, and the title card it changes to when a project or experience row is hovered. */
@@ -258,6 +284,20 @@ export const site: SiteConfig = {
   quote: { text: "the hottest new programming language is english", by: "andrej karpathy" },
 
   typewriter: { theme: "cream", matchDarkMode: false, numKey: true, dotKey: true, keyBorder: 2.6, pinWidth: 5, keyRoundness: 1 },
+
+  header: { show: true },
+
+  footer: {
+    show: true,
+    color: "#2b68ee",
+    sayHello: true,
+    visitors: true,
+    stub: true,
+    meta: true,
+    lifeStrip: true,
+    titleBlock: true,
+    revision: true,
+  },
 
   effects: {
     topBanner: false,

@@ -62,11 +62,13 @@ const revision = () => {
  * dark, like paper that was never part of the page. No rulers.
  */
 export function Footer() {
+  const on = site.footer;
+  if (!on.show) return null;
   const email = site.socials.find((s) => s.kind === "email");
   const links = site.socials.filter((s) => s.kind !== "email" && s.href);
 
   return (
-    <footer className="sheetfoot" id="contact">
+    <footer className="sheetfoot" id="contact" style={{ "--sheet": on.color } as React.CSSProperties}>
       <Graphite />
       <div className="footframe" aria-hidden="true">
         <i className="frail l" />
@@ -74,7 +76,9 @@ export function Footer() {
         <i className="fhatch" />
       </div>
       <div className="wrap footinner">
-        <div className="footgrid">
+        {(on.sayHello || on.visitors) && (
+        <div className={`footgrid${on.sayHello && on.visitors ? "" : " footgrid--one"}`}>
+          {on.sayHello && (
           <div className="cta">
             <h3>Say hello.</h3>
             <p>Apps, backends, models, or a chat about any of them. Always glad to hear from you.</p>
@@ -83,11 +87,14 @@ export function Footer() {
               {site.resume && <a className="btn alt" href={site.resume} target="_blank" rel="noopener">Résumé</a>}
             </div>
           </div>
-          <Visitors />
+          )}
+          {on.visitors && <Visitors />}
         </div>
+        )}
 
-        <Stub />
+        {on.stub && <Stub />}
 
+        {on.meta && (
         <div className="footmeta">
           <div>{site.domain ?? (site.wordmark ? <BrandMark text={site.wordmark.text} tagline={site.wordmark.tagline} /> : site.name)}</div>
           <div><Place /></div>
@@ -103,10 +110,11 @@ export function Footer() {
             </a>
           ))}
         </div>
+        )}
 
-        <LifeStrip />
-        <TitleBlock />
-        <div className="footrev note">{revision()}</div>
+        {on.lifeStrip && <LifeStrip />}
+        {on.titleBlock && <TitleBlock />}
+        {on.revision && <div className="footrev note">{revision()}</div>}
       </div>
     </footer>
   );
