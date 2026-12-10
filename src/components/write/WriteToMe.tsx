@@ -87,7 +87,7 @@ export function WriteToMe() {
   /* Scale the machine to the window. */
   useLayoutEffect(() => {
     if (!open) return;
-    const f = () => setFit(Math.min(0.9, (window.innerHeight - 40) / 860, (window.innerWidth - 32) / 690));
+    const f = () => setFit(Math.min(0.9, (window.innerHeight - 40) / 860, (window.innerWidth - 32) / 700));
     f();
     window.addEventListener("resize", f);
     return () => window.removeEventListener("resize", f);
@@ -116,7 +116,7 @@ export function WriteToMe() {
   };
   const strike = (name: string) => {
     press(name);
-    if (name.length === 1 || name === "SPACE" || name === "EMOJI") setStrikes((n) => n + 1);
+    if (name.length === 1 || name === "SPACE") setStrikes((n) => n + 1);
     play(name === "SPACE" ? "space" : name === "BACK" ? "back" : name === "RETURN" ? "ret" : "key");
   };
 
@@ -183,7 +183,7 @@ export function WriteToMe() {
       return strike(name);
     } else if (name === "NUM") return strike(name);
     else {
-      const ch = name === "SPACE" ? " " : name === "EMOJI" ? "🙂" : shift ? name : name.toLowerCase();
+      const ch = name === "SPACE" ? " " : shift ? name : name.toLowerCase();
       if (oneShot && name.length === 1) setOneShot(false);
       (next = v.slice(0, a) + ch + v.slice(b)), (caret = a + ch.length);
     }
