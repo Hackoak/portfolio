@@ -1,6 +1,6 @@
 .ap-eyebrow { font: 500 .75rem/1 var(--font-mono, ui-monospace, monospace); letter-spacing: .08em; text-transform: uppercase; color: var(--color-gray-700); }
-.ap-grid { --ink: var(--color-gray-1000); --soft: var(--color-gray-200); --ac: #6e5b47; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--color-gray-alpha-300); }
-[data-theme="dark"] .ap-grid { --soft: var(--color-gray-300); --ac: #c9b49a; }
+.ap-grid { --ink: var(--color-gray-1000); --soft: var(--color-gray-200); --ac: var(--color-gray-1000); list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--color-gray-alpha-300); }
+[data-theme="dark"] .ap-grid { --soft: var(--color-gray-300); }
 .ap-item { display: flex; flex-direction: column; padding: 1.25rem 1.25rem 1.1rem; border-left: 1px solid var(--color-gray-alpha-300); }
 .ap-item:nth-child(odd) { border-left: 0; padding-left: 0; }
 .ap-item:nth-child(even) { padding-right: 0; }
@@ -14,8 +14,8 @@
 .ap-vis .af { fill: var(--ac); }
 .ap-vis text { font: 500 11px/1 var(--font-mono, ui-monospace, monospace); fill: var(--color-gray-700); }
 .ap-vis text.ac { fill: var(--ac); }
-.ap-vis text.on { fill: #fff; font-weight: 600; }
-.ap-n { margin-top: .9rem; font: 500 .8125rem/1 var(--font-mono, ui-monospace, monospace); color: var(--ac, #6e5b47); }
+.ap-vis text.on { fill: var(--color-background-100); font-weight: 600; }
+.ap-n { margin-top: .9rem; font: 500 .8125rem/1 var(--font-mono, ui-monospace, monospace); color: var(--ac, var(--color-gray-1000)); }
 .ap-grid .ap-n { color: var(--ac); }
 .ap-t { margin-top: .6rem; font-family: "Newsreader", "Tiempos Headline", Georgia, "Times New Roman", serif; font-weight: 400; font-size: 1.125rem; line-height: 1.2; letter-spacing: -.01em; color: var(--color-gray-1000); }
 .ap-p { margin-top: .45rem; font-size: 14px; line-height: 1.55; color: var(--color-gray-800); }
