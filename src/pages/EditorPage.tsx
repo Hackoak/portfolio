@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { site, type ProjectListing } from "../site.config";
 import { openWrite } from "../components/write/WriteToMe";
@@ -76,6 +76,7 @@ function Toggle({ on, label, onChange }: { on: boolean; label: string; onChange:
 export function EditorPage() {
   const [effects, setEffects] = useState({ ...site.effects });
   const [tw, setTw] = useState({ ...site.typewriter });
+  const [headerShow, setHeaderShow] = useState(site.header.show);
   const [listings, setListings] = useState<ProjectListing[]>(site.projectListings ?? []);
   const [hiddenPersonal, setHiddenPersonal] = useState<string[]>(site.hiddenPersonalProjects ?? []);
   const [extraPersonal, setExtraPersonal] = useState<string[]>(site.extraPersonalProjects ?? []);
@@ -175,18 +176,28 @@ export function EditorPage() {
     void run("extraPersonalProjects", next, () => setExtraPersonal(next));
   };
 
-  return (
-    <main id="main" className="ed">
-      <div className="ed-col">
-        <Link to="/" className="ed-back">
-          <span aria-hidden>‹</span> Home
-        </Link>
-        <h1 className="ed-title">Editor</h1>
-        <p className="ed-lede">
-          Changes are written to <code>src/site.config.ts</code> and show up on the site right away. This page only exists on your computer.
-        </p>
+  /* The header card: site.header.show on its own, so it can sit first in the
+     editor exactly where the header sits on the home page. */
+  const headerBlock = (
+    <>
+      <h2 className="ed-h">Header</h2>
+      <div className="ed-card">
+        <div className="ed-row ed-row--tall">
+          <span className="ed-label">
+            Show header
+            <small>The bar across the top of the home page — your initial, place, time, weather and links.</small>
+          </span>
+          <Toggle on={headerShow} label="Show header" onChange={(v) => run("header.show", v, () => setHeaderShow(v))} />
+        </div>
+      </div>
+    </>
+  );
 
-        <h2 className="ed-h">Typewriter keyboard</h2>
+  /* Hand-built blocks, handed to Everything as slots so they can sit in the
+     editor in the same order the home page renders their sections. */
+  const typewriterBlock = (
+    <>
+<h2 className="ed-h">Typewriter keyboard</h2>
         <div className="ed-card">
           {(["cream", "darkmatter"] as const).map((t) => (
             <button
@@ -226,8 +237,12 @@ export function EditorPage() {
         <button type="button" className="ed-try" onClick={openWrite} disabled={!effects.writeToMe}>
           Open the typewriter
         </button>
+    </>
+  );
 
-        <h2 className="ed-h">Effects</h2>
+  const effectsBlock = (
+    <>
+<h2 className="ed-h">Effects</h2>
         <div className="ed-card">
           {EFFECTS.map((e) => (
             <div key={e.key} className="ed-row ed-row--tall">
@@ -239,8 +254,12 @@ export function EditorPage() {
             </div>
           ))}
         </div>
+    </>
+  );
 
-        <h2 className="ed-h">Listings</h2>
+  const listingsBlock = (
+    <>
+<h2 className="ed-h">Listings</h2>
         <div className="ed-card">
           {listings.length === 0 ? (
             <div className="ed-row">
@@ -354,8 +373,28 @@ export function EditorPage() {
             <p className="ed-note">Toggling a repo off removes it from Off the clock and the next most-starred takes its place. Added repos are forced in first; remove them here to drop them.</p>
           </>
         )}
+    </>
+  );
+  return (
+    <main id="main" className="ed">
+      <div className="ed-col">
+        <Link to="/" className="ed-back">
+          <span aria-hidden>‹</span> Home
+        </Link>
+        <h1 className="ed-title">Editor</h1>
+        <p className="ed-lede">
+          Changes are written to <code>src/site.config.ts</code> and show up on the site right away. This page only exists on your computer.
+        </p>
 
-        <Everything onError={setError} onBusy={setBusy} />
+                <Everything
+          onError={setError}
+          onBusy={setBusy}
+          header={headerBlock}
+          listings={listingsBlock}
+          typewriter={typewriterBlock}
+          effects={effectsBlock}
+        />
+
 
         <p className="ed-status" role="status" aria-live="polite">
           {error ? <span className="ed-err">{error}</span> : busy ? "Saving…" : "Saved to site.config.ts"}
@@ -697,8 +736,27 @@ function ListField({ path, items, ctx, name }: { path: Seg[]; items: unknown[]; 
   );
 }
 
-/** Every other setting in site.config.ts, grouped by its top-level name. */
-function Everything({ onError, onBusy }: { onError: (e: string) => void; onBusy: (b: string | null) => void }) {
+/**
+ * Every other setting in site.config.ts, grouped by its top-level name and
+ * rendered top to bottom in the order the home page renders: header, hero,
+ * the sections' controls in page order, the footer, then the site-wide
+ * typewriter and effects. The hand-built blocks arrive as slots.
+ */
+function Everything({
+  onError,
+  onBusy,
+  header,
+  listings,
+  typewriter,
+  effects,
+}: {
+  onError: (e: string) => void;
+  onBusy: (b: string | null) => void;
+  header: ReactNode;
+  listings: ReactNode;
+  typewriter: ReactNode;
+  effects: ReactNode;
+}) {
   const [schema, setSchema] = useState<Schema | null>(null);
   const [draft, setDraft] = useState<Record<string, unknown>>(() => structuredClone(site) as unknown as Record<string, unknown>);
   /* when the file changes by any other route (your editor, a hot update), follow it */
@@ -720,46 +778,90 @@ function Everything({ onError, onBusy }: { onError: (e: string) => void; onBusy:
       .finally(() => onBusy(null));
   };
   const ctx: Ctx = { schema, change };
-  /* the hide-lists get their own toggles above; listing them again here as raw text lists would only confuse */
-  const tops = childKeys(schema, "").filter((t) => !["typewriter", "effects", "projectListings", "hiddenPersonalProjects", "extraPersonalProjects"].includes(t));
-  const plain = tops.filter((t) => !["object", "array"].includes(schema[t].kind ?? ""));
+  /* the hand-built blocks and the hide-lists get their own cards; listing them
+     again here would only confuse. showWorkSection leaves the plain card too,
+     so it can sit beside Work Folders, the section it switches. */
+  const tops = childKeys(schema, "").filter((t) => !["typewriter", "effects", "header", "projectListings", "hiddenPersonalProjects", "extraPersonalProjects"].includes(t));
+  const plain = tops.filter((t) => t !== "showWorkSection" && !["object", "array"].includes(schema[t].kind ?? ""));
   const groups = tops.filter((t) => !plain.includes(t));
 
-  return (
-    <>
-      <h2 className="ed-h">About you</h2>
-      <div className="ed-card">
-        {plain.map((t) => (
-          <Field key={t} path={[t]} value={draft[t]} ctx={ctx} />
-        ))}
-      </div>
-      {groups.map((t) => {
-        const m = schema[t];
-        const v = draft[t];
-        return (
-          <section key={t}>
-            <h2 className="ed-h">{human(t)}</h2>
-            {m.doc && <p className="ed-note ed-note--top">{hint(m.doc)}</p>}
-            <div className="ed-card">
-              {m.nullable ? (
-                v === null ? (
-                  <Field path={[t]} value={v} ctx={ctx} />
-                ) : (
-                  <>
-                    <div className="ed-row">
-                      <span>Show</span>
-                      <Toggle on label={`${human(t)} on`} onChange={() => change([t], "set", null)} />
-                    </div>
-                    <Field path={[t]} value={v} ctx={ctx} top />
-                  </>
-                )
-              ) : (
+  const groupSection = (t: string) => {
+    const m = schema[t];
+    const v = draft[t];
+    return (
+      <section key={t}>
+        <h2 className="ed-h">{human(t)}</h2>
+        {m.doc && <p className="ed-note ed-note--top">{hint(m.doc)}</p>}
+        <div className="ed-card">
+          {m.nullable ? (
+            v === null ? (
+              <Field path={[t]} value={v} ctx={ctx} />
+            ) : (
+              <>
+                <div className="ed-row">
+                  <span>Show</span>
+                  <Toggle on label={`${human(t)} on`} onChange={() => change([t], "set", null)} />
+                </div>
                 <Field path={[t]} value={v} ctx={ctx} top />
-              )}
+              </>
+            )
+          ) : (
+            <Field path={[t]} value={v} ctx={ctx} top />
+          )}
+        </div>
+      </section>
+    );
+  };
+
+  /* The editor, top to bottom like the home page: header, hero (about you and
+     its details), section order and headings, Work, Experience pages, the
+     Listings (Projects and Off the clock), Life, Watching, Socials, the quote
+     globe, the footer with its visitor strip, then the typewriter and effects
+     overlays. A group added to the config later slots in just before the
+     overlays rather than vanishing. */
+  const FLOW = ["__header", "__about", "meta", "bio", "openToWork", "wordmark", "location", "sections", "headings", "__workToggle", "workFolders", "pages", "__listings", "life", "nowPlaying", "socials", "quote", "footer", "visits", "strip", "__typewriter", "__effects"];
+  const extras = groups.filter((t) => !FLOW.includes(t));
+  const flow = [...FLOW.slice(0, FLOW.indexOf("__typewriter")), ...extras, ...FLOW.slice(FLOW.indexOf("__typewriter"))];
+
+  const block = (id: string) => {
+    switch (id) {
+      case "__header":
+        return header;
+      case "__about":
+        return (
+          <>
+            <h2 className="ed-h">About you</h2>
+            <div className="ed-card">
+              {plain.map((t) => (
+                <Field key={t} path={[t]} value={draft[t]} ctx={ctx} />
+              ))}
+            </div>
+          </>
+        );
+      case "__workToggle":
+        return (
+          <section>
+            <div className="ed-card">
+              <Field path={["showWorkSection"]} value={draft["showWorkSection"]} ctx={ctx} />
             </div>
           </section>
         );
-      })}
+      case "__listings":
+        return listings;
+      case "__typewriter":
+        return typewriter;
+      case "__effects":
+        return effects;
+      default:
+        return groups.includes(id) ? groupSection(id) : null;
+    }
+  };
+
+  return (
+    <>
+      {flow.map((id) => (
+        <Fragment key={id}>{block(id)}</Fragment>
+      ))}
     </>
   );
 }

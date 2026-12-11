@@ -297,15 +297,12 @@ export const site: SiteConfig = {
     lon: 76.9366,
   },
 
-  domain: null,
-  url: null,
+  domain: "dev.com",
+  url: "ui.vom",
   visits: { endpoint: null },
   strip: null,
   /** Footer brand line; hovering it swaps in the tagline. */
-  wordmark: {
-    text: "Hari '26",
-    tagline: "Apps, shipped end to end.",
-  },
+  wordmark: { text: "", tagline: "" },
 
   /* ── The home page ─────────────────────────────────────────────────────── */
 
@@ -313,7 +310,7 @@ export const site: SiteConfig = {
    * Which sections render, and in what order. Drop a name to remove it.
    * The hero and footer are always present.
    */
-  sections: ["approach", "work", "experience", "focus", "github", "oss", "projects", "personal", "bookshelf", "rotation", "stack", "life", "watching", "contact", "socials"],
+  sections: ["approach", "experience", "github", "oss", "projects", "personal", "focus", "work", "bookshelf", "rotation", "stack", "life", "watching", "contact", "socials"],
 
   /** Folders in the Work row; photo folders join once there are images. */
   workFolders: [ "awards", "playground", "writing"],
