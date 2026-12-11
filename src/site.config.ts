@@ -120,6 +120,17 @@ export type SiteConfig = {
     pinWidth: number;
     keyRoundness: number;
   };
+  /** The "Open to work" badge above your name, and the line about it under your bio. */
+  openToWork: {
+    /** Off hides both the badge and the line. */
+    show: boolean;
+    /** The badge's words, e.g. "Open to work" or "Available for select projects". */
+    label: string;
+    /** The line after your bio. {linkedin} and {mail} turn into links; leave it empty for the badge alone. */
+    note: string;
+    /** The status dot and its pulse, any CSS colour. */
+    color: string;
+  };
   /**
    * The ✎ writing prompts that stand in for missing content while you work
    * (and the sample visitor data in the footer). They only ever show on your
@@ -264,7 +275,7 @@ export const site: SiteConfig = {
    * Which sections render, and in what order. Drop a name to remove it.
    * The hero and footer are always present.
    */
-  sections: ["projects", "approach", "work", "focus", "experience", "github", "oss", "personal", "bookshelf", "rotation", "photos", "favorites", "skills", "stack", "life", "watching", "contact", "socials"],
+  sections: ["approach", "work", "focus", "experience", "github", "oss", "projects", "personal", "bookshelf", "rotation", "photos", "favorites", "skills", "stack", "life", "watching", "contact", "socials"],
 
   /** Folders in the Work row; photo folders join once there are images. */
   workFolders: ["projects", "awards", "education", "playground", "writing", "snaps"],
@@ -294,11 +305,18 @@ export const site: SiteConfig = {
   life: null,
 
   /** The TV in the intro: the image is src/assets/widget.png. */
-  nowPlaying: { alt: "Steve Jobs, on a small retro TV", title: "My objective principle", caption: "“Make something wonderful and put it out there”", size: 720 },
+  nowPlaying: { alt: "Steve Jobs, on a small retro TV", title: "My objective principle", caption: "“Make something wonderful and put it out there”", size: 450 },
 
   quote: { text: "the hottest new programming language is english", by: "andrej karpathy" },
 
   typewriter: { theme: "cream", matchDarkMode: false, numKey: true, dotKey: true, keyBorder: 2.6, pinWidth: 5, keyRoundness: 1 },
+
+  openToWork: {
+    show: true,
+    label: "Open to work",
+    note: "Open to work on app, backend or AI engineering roles. Connect on {linkedin} or drop a {mail}.",
+    color: "#3fae6a",
+  },
 
   drafts: true,
 
@@ -307,7 +325,7 @@ export const site: SiteConfig = {
   footer: {
     show: true,
     color: "#3451e5",
-    themeColors: false,
+    themeColors: true,
     sayHello: false,
     visitors: false,
     stub: true,

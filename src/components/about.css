@@ -60,3 +60,17 @@ html[data-ready] .fadein { animation-play-state: running; }
 .preloader .eyes[data-open="1"] .shut { display: none; }
 .preloader .steam { animation: steamup 1.2s ease-in-out infinite; }
 @keyframes steamup { 0% { transform: translateY(2px); opacity: .2; } 50% { opacity: 1; } 100% { transform: translateY(-4px); opacity: .2; } }
+
+/* "Open to work" badge (after faroukhossni.com's status pill, in this site's tokens) */
+.workbadge { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 18px; padding: 5px 12px 5px 10px; border-radius: 999px; border: 1px solid var(--color-gray-alpha-400); background: var(--color-background-100); color: var(--color-gray-900); font-size: 12.5px; line-height: 1.4; text-decoration: none; box-shadow: 0 1px 2px rgb(0 0 0 / .04); transition: transform 160ms cubic-bezier(.23, 1, .32, 1), border-color 150ms ease, color 150ms ease; }
+.workbadge:active { transform: scale(.97); }
+@media (hover: hover) and (pointer: fine) { .workbadge:hover { color: var(--color-gray-1000); border-color: var(--color-gray-alpha-500); } }
+.workbadge:focus-visible { outline: 2px solid var(--wb); outline-offset: 2px; }
+.workbadge__dot { position: relative; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--wb); }
+.workbadge__dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; animation: workping 1.6s cubic-bezier(.22, 1, .36, 1) infinite; }
+@keyframes workping {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--wb) 55%, transparent); }
+  70% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--wb) 0%, transparent); }
+  100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--wb) 0%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) { .workbadge__dot::after { animation: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--wb) 22%, transparent); } }

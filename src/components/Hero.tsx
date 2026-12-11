@@ -44,6 +44,7 @@ export function Hero() {
     <header id="top" className="pb-14 pt-20 sm:pb-11 sm:pt-24">
       <div className="col">
         {site.effects.topBanner && !gameOpen && <PixelBanner />}
+        {site.openToWork.show && <WorkBadge href={mail?.href ?? "#contact"} />}
         <GameBanner active={Boolean(gameOpen)}>{name}</GameBanner>
         {/* However many paragraphs you wrote; the last carries the wider gap
             down to the links. */}
@@ -56,16 +57,27 @@ export function Hero() {
             <Rich text={para} />
           </p>
         ))}
-        <p className="fadein mb-4 text-[14px] font-normal leading-[1.65] text-gray-900" style={{ ["--d" as string]: site.bio.length + 2 }}>
-          Open to work on app, backend or AI engineering roles. Connect on{" "}
-          {linkedin ? (
-            <a href={linkedin.href} target="_blank" rel="noreferrer" className="dashed-link">LinkedIn</a>
-          ) : (
-            <span className="text-muted">LinkedIn</span>
-          )}{" "}
-          or drop a{" "}
-          {mail ? <a href={mail.href} className="dashed-link">mail</a> : <span className="text-muted">mail</span>}.
-        </p>
+        {site.openToWork.show && site.openToWork.note.trim() && (
+          <p className="fadein mb-4 text-[14px] font-normal leading-[1.65] text-gray-900" style={{ ["--d" as string]: site.bio.length + 2 }}>
+            {site.openToWork.note.split(/(\{linkedin\}|\{mail\})/).map((part, i) =>
+              part === "{linkedin}" ? (
+                linkedin ? (
+                  <a key={i} href={linkedin.href} target="_blank" rel="noreferrer" className="dashed-link">LinkedIn</a>
+                ) : (
+                  <span key={i} className="text-muted">LinkedIn</span>
+                )
+              ) : part === "{mail}" ? (
+                mail ? (
+                  <a key={i} href={mail.href} className="dashed-link">mail</a>
+                ) : (
+                  <span key={i} className="text-muted">mail</span>
+                )
+              ) : (
+                part
+              ),
+            )}
+          </p>
+        )}
         <div className="fadein mb-5" style={{ ["--d" as string]: site.bio.length + 3 }}>
           <SayHey />
         </div>
@@ -206,6 +218,20 @@ function SocialLink({ href, children }: { href: string; children: React.ReactNod
   return (
     <a href={href} target="_blank" rel="noopener" className={className}>
       {children}
+    </a>
+  );
+}
+
+/**
+ * "Open to work": a quiet pill above your name with a live status dot whose
+ * ring pings outward (the dot itself never moves). Tapping it starts a mail.
+ */
+function WorkBadge({ href }: { href: string }) {
+  const { label, color } = site.openToWork;
+  return (
+    <a href={href} className="workbadge fadein" style={{ ["--d" as string]: 1, ["--wb" as string]: color }}>
+      <span className="workbadge__dot" aria-hidden="true" />
+      <span>{label}</span>
     </a>
   );
 }
