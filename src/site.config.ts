@@ -89,6 +89,16 @@ export type SiteConfig = {
   nameStrong: string;
   meta: { title?: string; description: string; themeColor: string; lang: string };
   bio: string[];
+  /**
+   * The halftone pixel portrait floating beside the hero intro: your photo
+   * redrawn as a field of dots that swell near the cursor. `light` is the
+   * photo for the light theme, `dark` for the dark theme (leave it empty to
+   * draw `light` in both). Empty `light` hides the portrait entirely. Paths
+   * point at files in `public/` (e.g. "/portrait.jpg") or a full URL; a
+   * cross-origin URL needs CORS headers or the plain photo shows instead.
+   * `cell` is the dot grid size in CSS px, 2–6 (smaller is finer).
+   */
+  portrait: { light: string; dark: string; cell: number };
   socials: Social[];
   resume: string | null;
   location: { label: string; timeZone: string; abbr: string; lat: number; lon: number };
@@ -265,6 +275,8 @@ export const site: SiteConfig = {
     "Off the clock, I watch <<films>> and listen to <<music>>.",
     "Besides, I love *Cyber security, IoT* and *Automation*, from AES encryption in ArmorDef to learning how systems get attacked so I can build ones that hold up.",
   ],
+
+  portrait: { light: "/image.png", dark: "/image.png", cell: 3 },
 
   /* ── Where to find you ─────────────────────────────────────────────────── */
 

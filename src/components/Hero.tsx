@@ -9,6 +9,7 @@ import { Rich } from "../lib/rich";
 import { Signoff } from "./Signoff";
 import { SayHey } from "./SayHey";
 import { PixelBanner } from "./PixelBanner";
+import { HalftonePortrait } from "./HalftonePortrait";
 import { GameBanner } from "./GameBanner";
 import { useGameExpanded } from "../lib/flight";
 import "./projects.css";
@@ -46,6 +47,18 @@ export function Hero() {
         {site.effects.topBanner && !gameOpen && <PixelBanner />}
         {site.openToWork.show && <WorkBadge href={mail?.href ?? "#contact"} />}
         <GameBanner active={Boolean(gameOpen)}>{name}</GameBanner>
+        {/* The halftone pixel portrait, floating beside the intro paragraphs;
+            hidden until a photo is set in the editor (site.portrait). */}
+        {(site.portrait.light.trim() || site.portrait.dark.trim()) && (
+          <div className="hero-portrait">
+            <HalftonePortrait
+              light={site.portrait.light.trim() || site.portrait.dark.trim()}
+              dark={site.portrait.dark.trim() || undefined}
+              cell={site.portrait.cell}
+              alt={`${site.name}, as a halftone dot portrait`}
+            />
+          </div>
+        )}
         {/* However many paragraphs you wrote; the last carries the wider gap
             down to the links. */}
         {site.bio.map((para, i) => (

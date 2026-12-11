@@ -819,7 +819,7 @@ function Everything({
      globe, the footer with its visitor strip, then the typewriter and effects
      overlays. A group added to the config later slots in just before the
      overlays rather than vanishing. */
-  const FLOW = ["__header", "__about", "meta", "bio", "openToWork", "wordmark", "location", "sections", "headings", "__workToggle", "workFolders", "pages", "__listings", "life", "nowPlaying", "socials", "quote", "footer", "visits", "strip", "__typewriter", "__effects"];
+  const FLOW = ["__header", "__about", "meta", "bio", "portrait", "openToWork", "wordmark", "location", "sections", "headings", "__workToggle", "workFolders", "pages", "__listings", "life", "nowPlaying", "socials", "quote", "footer", "visits", "strip", "__typewriter", "__effects"];
   const extras = groups.filter((t) => !FLOW.includes(t));
   const flow = [...FLOW.slice(0, FLOW.indexOf("__typewriter")), ...extras, ...FLOW.slice(FLOW.indexOf("__typewriter"))];
 
