@@ -1,15 +1,490 @@
-.stackpage { min-height: 100dvh; padding: 96px 16px 120px; }
-.stackboard { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 880px; margin: 0 auto; padding: 18px; border-radius: 18px; border: 1px solid var(--color-gray-alpha-200); background: var(--color-background-100) radial-gradient(circle, var(--color-gray-alpha-300) .8px, transparent 1.2px) 0 0 / 14px 14px; }
-@media (min-width: 720px) { .stackboard { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; padding: 28px; } }
-.stackgroup { position: relative; aspect-ratio: 1 / 1.08; }
-.stackphoto { position: absolute; padding: 4px; border: 0; border-radius: 10px; background: #fff; cursor: zoom-in; transform: rotate(var(--tilt, 0deg)); box-shadow: 0 0 0 1px rgb(0 0 0 / .05), 0 6px 14px -4px rgb(0 0 0 / .22); transition: transform .28s cubic-bezier(.22, 1, .36, 1), box-shadow .28s, z-index 0s .28s; }
-.stackphoto img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 7px; pointer-events: none; }
-@media (hover: hover) and (pointer: fine) { .stackphoto:hover { z-index: 20 !important; transform: rotate(0deg) translateY(-6px) scale(1.04); box-shadow: 0 0 0 1px rgb(0 0 0 / .06), 0 16px 26px -8px rgb(0 0 0 / .3); transition: transform .28s cubic-bezier(.22, 1, .36, 1), box-shadow .28s, z-index 0s; } }
-.stackphoto:focus-visible { outline: 2px solid var(--color-gray-1000); outline-offset: 3px; z-index: 20; }
-[data-theme="dark"] .stackphoto { background: #f4f4f0; }
-.stackdetail { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding-bottom: 100px; cursor: zoom-out; background: color-mix(in srgb, var(--color-background-100) 62%, transparent); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
-.stackframe { padding: 6px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / .05), 0 24px 48px -12px rgb(0 0 0 / .35); box-sizing: content-box; will-change: transform; }
-.stackframe img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 11px; user-select: none; }
-.stackhint { position: absolute; inset: auto 0 98px; margin: 0; text-align: center; font: 11px/1 var(--font-mono, ui-monospace, monospace); letter-spacing: .08em; text-transform: uppercase; color: var(--color-gray-700); pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { .stackphoto { transition: none; } }
-.stackpage--embedded { min-height: 0; padding: 0; }
+/* The Stack gallery: loose photos on a dotted sheet of paper.
+   The sheet is the viewport; the stacks sit on a larger plane that is panned,
+   never the page. Frames are frosted glass, tinted by the theme. */
+
+/* The frame palette lives at the root so the enlarged view — a sibling of the
+   board, fixed over the page — is tinted by the same theme. */
+:root {
+  --stack-bg: #fcfcfc;
+  --stack-border: #f0f0f0;
+  --stack-dot: #e8e8e8;
+  --stack-card: rgb(255 255 255 / 0.62);
+  --stack-card-border: rgb(17 17 17 / 0.1);
+  --stack-card-hot: rgb(17 17 17 / 0.18);
+  --stack-pic-border: rgb(17 17 17 / 0.08);
+  --stack-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.06),
+    0 1px 2px -1px rgb(0 0 0 / 0.06),
+    0 2px 4px rgb(0 0 0 / 0.04),
+    0 12px 28px -14px rgb(0 0 0 / 0.16);
+  --stack-shadow-lift:
+    0 0 0 1px rgb(0 0 0 / 0.07),
+    0 2px 4px -1px rgb(0 0 0 / 0.08),
+    0 18px 34px -12px rgb(0 0 0 / 0.28);
+  --stack-rim: inset 0 1px 0 rgb(255 255 255 / 0.6);
+  --stack-focus: rgb(17 17 17 / 0.65);
+}
+
+.stackpage {
+  height: 100svh;
+  height: 100dvh;
+  box-sizing: border-box;
+  padding: 12px 12px 94px;
+  overflow: hidden;
+}
+
+:root[data-theme="dark"] {
+  --stack-bg: #161616;
+  --stack-border: #262626;
+  --stack-dot: #313131;
+  --stack-card: rgb(28 28 28 / 0.66);
+  --stack-card-border: rgb(255 255 255 / 0.1);
+  --stack-card-hot: rgb(255 255 255 / 0.2);
+  --stack-pic-border: rgb(255 255 255 / 0.11);
+  --stack-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.05),
+    0 1px 2px -1px rgb(0 0 0 / 0.5),
+    0 2px 4px rgb(0 0 0 / 0.4),
+    0 12px 28px -14px rgb(0 0 0 / 0.7);
+  --stack-shadow-lift:
+    0 0 0 1px rgb(255 255 255 / 0.08),
+    0 2px 4px -1px rgb(0 0 0 / 0.55),
+    0 20px 38px -12px rgb(0 0 0 / 0.8);
+  --stack-rim: inset 0 1px 0 rgb(255 255 255 / 0.14);
+  --stack-focus: rgb(255 255 255 / 0.7);
+}
+
+.stackpage--embedded {
+  height: auto;
+  padding: 0;
+  overflow: visible;
+}
+
+/* The dotted sheet. It is sized to the page, not to the photos, so panning
+   never drags the dots along. */
+.stackboard {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1.25px solid var(--stack-border);
+  border-radius: 18px;
+  background-color: var(--stack-bg);
+  background-image: radial-gradient(circle, var(--stack-dot) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  isolation: isolate;
+  transition: border-color 0.3s ease;
+}
+
+.stackboard:active {
+  cursor: grabbing;
+}
+
+.stackboard:focus-visible {
+  outline: 2px solid var(--stack-focus);
+  outline-offset: 2px;
+}
+
+/* The page's own shadow at the edges; keeps the sheet from floating. */
+.stackboard::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(120% 100% at 50% 40%, transparent 58%, rgb(50 40 30 / 0.06) 100%);
+}
+
+/* Hovering a photo blurs and dims the paper behind the stacks. */
+.stackveil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  background: color-mix(in srgb, var(--stack-bg) 26%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition: opacity 0.35s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .stackboard:has(.stackphoto:hover) .stackveil {
+    opacity: 1;
+  }
+}
+
+.stackplane {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  will-change: transform;
+}
+
+.stackgroup {
+  position: relative;
+  aspect-ratio: 1 / 1.2;
+}
+
+.stackgroup--board {
+  position: absolute;
+  aspect-ratio: auto;
+}
+
+/* A single photo: the frosted frame (lift), the picture (pic), the light (glow). */
+.stackphoto {
+  position: absolute;
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  line-height: 0;
+  cursor: zoom-in;
+  perspective: 600px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stackphoto:hover,
+.stackphoto:focus-visible {
+  z-index: 9999 !important;
+}
+
+.stackphoto:focus-visible {
+  outline: none;
+}
+
+.stacklift {
+  position: relative;
+  display: block;
+  padding: 6px;
+  border: 1.25px solid var(--stack-card-border);
+  border-radius: 14px;
+  background: var(--stack-card);
+  box-shadow: var(--stack-shadow);
+  transform: rotate(var(--tilt, 0deg));
+  transform-style: preserve-3d;
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.32s ease,
+    border-color 0.32s ease,
+    filter 0.3s ease,
+    opacity 0.3s ease;
+}
+
+/* The glass rim, drawn over the frame's edge. */
+.stacklift::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: var(--stack-rim);
+}
+
+.stackphoto:focus-visible .stacklift {
+  box-shadow: 0 0 0 2px var(--stack-focus), var(--stack-shadow-lift);
+}
+
+.stackpic {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 9px;
+  background: var(--stack-bg);
+}
+
+.stackpic::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1.25px var(--stack-pic-border);
+}
+
+.stackpic img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* The light that follows the pointer across the glass. */
+.stackglow {
+  --glow-size: 160px;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: overlay;
+  background:
+    radial-gradient(
+      var(--glow-size) at var(--lx, 50%) var(--ly, 50%),
+      rgb(255 250 240 / 0.75),
+      rgb(255 250 240 / 0) 70%
+    ),
+    conic-gradient(
+      from var(--la, 0deg) at var(--lx, 50%) var(--ly, 50%),
+      rgb(255 196 214 / 0.5),
+      rgb(255 228 178 / 0.5),
+      rgb(196 235 214 / 0.5),
+      rgb(198 212 255 / 0.5),
+      rgb(240 200 255 / 0.5),
+      rgb(255 196 214 / 0.5)
+    );
+  -webkit-mask-image: radial-gradient(
+    var(--glow-size) at var(--lx, 50%) var(--ly, 50%),
+    #000,
+    transparent 72%
+  );
+  mask-image: radial-gradient(
+    var(--glow-size) at var(--lx, 50%) var(--ly, 50%),
+    #000,
+    transparent 72%
+  );
+  transition: opacity 0.28s ease;
+}
+
+.stackgrain {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
+  background-size: 140px 140px;
+  transition: opacity 0.28s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .stackphoto:hover .stackglow,
+  .stackphoto:focus-visible .stackglow {
+    opacity: 1;
+  }
+
+  .stackphoto:hover .stackgrain,
+  .stackphoto:focus-visible .stackgrain {
+    opacity: 0.28;
+  }
+
+  /* One photo steps forward; the rest of the board falls out of focus. */
+  .stackboard:has(.stackphoto:hover) .stackphoto:not(:hover) .stacklift {
+    filter: blur(5px) saturate(0.8) brightness(0.72);
+    opacity: 0.55;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .stackphoto:hover .stacklift {
+    transform:
+      rotate(var(--tilt, 0deg))
+      translateY(-14px)
+      scale(1.045)
+      rotateX(var(--rx, 0deg))
+      rotateY(var(--ry, 0deg));
+    border-color: var(--stack-card-hot);
+    box-shadow: var(--stack-shadow-lift);
+  }
+}
+
+/* Reduced motion still lifts the card, without the pointer tilt. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
+  .stackphoto:hover .stacklift {
+    transform: rotate(var(--tilt, 0deg)) translateY(-12px) scale(1.03);
+    border-color: var(--stack-card-hot);
+    box-shadow: var(--stack-shadow-lift);
+  }
+
+  .stacklift,
+  .stackglow,
+  .stackgrain,
+  .stackveil,
+  .stacktilt {
+    transition: none;
+  }
+
+  .stacktilt {
+    transform: none;
+  }
+}
+
+/* ---------- The embedded home-page board ---------- */
+
+.stackboard--embedded {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding: 20px;
+  aspect-ratio: auto;
+  background-size: 18px 18px;
+  cursor: default;
+  overflow: hidden;
+}
+
+.stackboard--embedded :is(.stackphoto, .stackgroup) {
+  /* A small board should not swallow the page's pointer. */
+  touch-action: auto;
+}
+
+@media (min-width: 720px) {
+  .stackboard--embedded {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    padding: 26px;
+  }
+}
+
+.stackpan-hint {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  z-index: 6;
+  margin: 0;
+  padding: 5px 9px;
+  border: 1px solid var(--stack-border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--stack-bg) 82%, transparent);
+  font: 10px/1 var(--font-mono, ui-monospace, monospace);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-gray-700);
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.stackpan-hint.is-hidden {
+  opacity: 0;
+}
+
+/* ---------- The enlarged photo ---------- */
+
+.stackdetail {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding-bottom: 94px;
+  cursor: zoom-out;
+  background: color-mix(in srgb, var(--color-background-100) 88%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  backdrop-filter: blur(12px) saturate(1.2);
+}
+
+.stackdetail-perspective {
+  perspective: 900px;
+}
+
+.stackframe {
+  position: relative;
+  box-sizing: content-box;
+  padding: 8px;
+  border: 1.25px solid var(--stack-card-border);
+  border-radius: 18px;
+  background: var(--stack-card);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.05),
+    0 25px 50px -12px rgb(0 0 0 / 0.25),
+    0 8px 20px -8px rgb(0 0 0 / 0.14);
+  will-change: transform;
+}
+
+:root[data-theme="dark"] .stackframe {
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.07),
+    0 30px 60px -12px rgb(0 0 0 / 0.8),
+    0 10px 24px -8px rgb(0 0 0 / 0.6);
+}
+
+.stacktilt {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 11px;
+  overflow: hidden;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 0.18s ease-out;
+}
+
+.stacktilt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1.25px var(--stack-pic-border);
+}
+
+.stacktilt img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.stackglow--detail {
+  --glow-size: 260px;
+  opacity: 0.55;
+}
+
+.stackgrain--detail {
+  opacity: 0.22;
+}
+
+.stackdetail:hover .stackglow--detail {
+  opacity: 0.8;
+}
+
+.stackhint {
+  position: absolute;
+  inset: auto 0 96px;
+  margin: 0;
+  text-align: center;
+  font: 11px/1 var(--font-mono, ui-monospace, monospace);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-gray-700);
+  pointer-events: none;
+}
+
+@media (max-width: 480px) {
+  .stackpage {
+    padding: 8px 8px 88px;
+  }
+
+  .stackboard {
+    border-radius: 14px;
+  }
+
+  .stackframe {
+    padding: 6px;
+    border-radius: 15px;
+  }
+
+  .stackhint {
+    bottom: 88px;
+  }
+}
