@@ -1,5 +1,4 @@
 import { useRef, useState } from "react";
-import { Link } from "react-router-dom";
 import { site } from "../site.config";
 import { projects, screenshots, type Project } from "../content/projects";
 import { AppGlyph } from "./Phone";
@@ -71,44 +70,7 @@ export function ProjectsTable() {
             {hot && <Peek p={hot} />}
           </div>
         </div>
-        {projects[0] && <Featured p={projects[0]} />}
       </div>
     </section>
-  );
-}
-
-/** One project told a little longer, with a button that slides its arrow through on hover. */
-function Featured({ p }: { p: Project }) {
-  const bullets = p.blocks.find((b) => b.type === "ul");
-  return (
-    <div className="featured reveal">
-      <div className="mb-3 flex items-center gap-3">
-        <span className={`flex h-9 w-9 items-center justify-center rounded-[9px] text-white ${p.tone}`}>
-          <AppGlyph name={p.icon} className="h-[18px] w-[18px]" />
-        </span>
-        <span>
-          <span className="block text-[14px] font-medium text-gray-1000">{p.title}</span>
-          <span className="block text-[13px] text-muted">{p.platforms.join(" · ")}</span>
-        </span>
-      </div>
-      <p className="text-[14px] leading-[1.6] text-gray-900">{p.body}</p>
-      {bullets && bullets.type === "ul" && (
-        <ul className="mt-3 list-disc pl-5 text-[14px] leading-[1.6] text-gray-900">
-          {bullets.items.map((it) => (
-            <li key={it}>{it.replace(/\*\*/g, "")}</li>
-          ))}
-        </ul>
-      )}
-      <div className="mt-5">
-        <Link to={`/projects/${p.slug}`} className="arrowbtn">
-          <span>Read the case study</span>
-          <span className="arrows" aria-hidden="true">
-            {Array.from({ length: 6 }, (_, i) => (
-              <svg key={i} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
-            ))}
-          </span>
-        </Link>
-      </div>
-    </div>
   );
 }

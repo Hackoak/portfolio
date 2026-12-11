@@ -36,17 +36,14 @@ const prompts = (items: [string, string][]): Block[] =>
     { type: "p", text: `✎ ${text}` },
   ]);
 
-export const projects: Project[] = [
-  {
-    slug: "armordef",
-    kind: "Password manager",
-    title: "ArmorDef",
-    short: "ArmorDef",
-    body: "A password manager that keeps every account in one place, with double AES encryption.",
-    platforms: ["Android", "iOS", "Web"],
-    tags: ["Flutter", "AES encryption"],
-    tone: "bg-teal-700",
-    icon: "lock",
+/**
+ * Case-study bodies, keyed by slug. The listings themselves (title, kind,
+ * tone…) live in `site.projectListings` so they can be added/removed in
+ * /editor; a listing with no entry here gets a one-section body generated
+ * from its `body` line below.
+ */
+const caseStudies: Record<string, { blocks: Block[]; draft: Block[] }> = {
+  armordef: {
     blocks: [
       { type: "h2", text: "What it does" },
       {
@@ -66,16 +63,7 @@ export const projects: Project[] = [
         ])
       : [],
   },
-  {
-    slug: "ai-assistant",
-    kind: "AI assistant",
-    title: "AI Personal Assistant",
-    short: "Assistant",
-    body: "An assistant for daily needs, from scheduling to home automation, built in Python.",
-    platforms: ["Python"],
-    tags: ["AI", "Voice", "Face detection"],
-    tone: "bg-indigo-700",
-    icon: "spark",
+  "ai-assistant": {
     blocks: [
       { type: "h2", text: "What it does" },
       {
@@ -91,7 +79,23 @@ export const projects: Project[] = [
         ])
       : [],
   },
-];
+};
+
+/** Every project listing the site shows — add/remove them in /editor → Listings (`site.projectListings`). */
+export const allProjects: Project[] = site.projectListings.map((listing) => {
+  const study = caseStudies[listing.slug];
+  return {
+    ...listing,
+    blocks: study?.blocks ?? [
+      { type: "h2", text: "What it does" },
+      { type: "p", text: listing.body },
+    ],
+    draft: study?.draft ?? [],
+  };
+});
+
+/** The projects the site shows — the same list `allProjects` exposes to the editor. */
+export const projects: Project[] = allProjects;
 
 const shots = import.meta.glob("../assets/projects/*/[0-9]*.{png,jpg,jpeg,webp,avif}", {
   eager: true,

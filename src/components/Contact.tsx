@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { site } from "../site.config";
+import { has } from "../content";
 import { copy } from "../lib/copy";
-import { openWrite } from "./write/WriteToMe";
 import "./contact.css";
 
 /**
@@ -50,14 +50,17 @@ export function Contact() {
               </svg>
             </button>
           </div>
-          {site.effects.writeToMe && (
-            <button type="button" className="write-btn" onClick={openWrite}>
-              Write to me
-            </button>
-          )}
           <p className="copy-note" role="status" aria-live="polite">
             {state === "done" ? "Copied" : state === "failed" ? "Couldn’t copy. Select the address instead." : ""}
           </p>
+          {has.ama && (
+            <a
+              href="/ama"
+              className="glass-nav mt-4 inline-flex h-9 items-center rounded-full border-[0.5px] border-gray-alpha-400 px-3.5 text-[13px] text-gray-1000 no-underline transition-transform duration-150 ease-out active:scale-[0.97]"
+            >
+              AMA / ask me anything
+            </a>
+          )}
         </div>
       </div>
     </section>

@@ -15,8 +15,13 @@ const LANG: Record<string, string> = {
   Swift: "#c2410c", Go: "#0e7490", Rust: "#9a3412", HTML: "#be123c", CSS: "#6d28d9", Shell: "#15803d",
 };
 
-async function load(user: string): Promise<Repo[]> {
-  const key = `repos:${user}`;
+/**
+ * Every repo worth listing, most starred first — before the editor's
+ * hide-list and before the home page's top-4 cut. The editor toggles from
+ * this list, so hidden repos still appear there to be switched back on.
+ */
+export async function fetchRepoCandidates(user: string): Promise<Repo[]> {
+  const key = `repos:v2:${user}`;
   try {
     const hit = JSON.parse(sessionStorage.getItem(key) || "null");
     if (hit && Date.now() - hit.at < TTL) return hit.data;
@@ -28,14 +33,39 @@ async function load(user: string): Promise<Repo[]> {
   const all: Repo[] = await r.json();
   const data = all
     .filter((x) => !x.fork && !x.archived && x.description && x.name.toLowerCase() !== user.toLowerCase())
-    .sort((a, b) => b.stargazers_count - a.stargazers_count || +new Date(b.pushed_at) - +new Date(a.pushed_at))
-    .slice(0, SHOWN);
+    .sort((a, b) => b.stargazers_count - a.stargazers_count || +new Date(b.pushed_at) - +new Date(a.pushed_at));
   try {
     sessionStorage.setItem(key, JSON.stringify({ at: Date.now(), data }));
   } catch {
     /* ignore */
   }
   return data;
+}
+
+/** The home page list: editor-added repos first, then the starred candidates minus hidden ones, then the top few. */
+async function load(user: string): Promise<Repo[]> {
+  const hidden = site.hiddenPersonalProjects ?? [];
+  const extras = site.extraPersonalProjects ?? [];
+  const all = await fetchRepoCandidates(user);
+  const picked: Repo[] = [];
+  for (const name of extras) {
+    if (hidden.includes(name)) continue;
+    const found = all.find((r) => r.name.toLowerCase() === name.toLowerCase());
+    if (found) {
+      picked.push(found);
+      continue;
+    }
+    /* Added in the editor but not among the starred candidates (no
+       description, or past the sort): fetch it directly by name. */
+    try {
+      const r = await fetch(`https://api.github.com/repos/${encodeURIComponent(user)}/${encodeURIComponent(name)}`, { headers: { Accept: "application/vnd.github+json" } });
+      if (r.ok) picked.push((await r.json()) as Repo);
+    } catch {
+      /* skip this extra */
+    }
+  }
+  const rest = all.filter((r) => !hidden.includes(r.name) && !picked.some((p) => p.name === r.name));
+  return [...picked, ...rest].slice(0, SHOWN);
 }
 
 /**
@@ -63,7 +93,10 @@ export function PersonalProjects() {
       <HandNote note={notes.personal} />
       <section id="personal" className="py-9">
         <div className="col">
-          <p className="ap-eyebrow">Personal projects</p>
+          <p className="ap-eyebrow ap-eyebrow--live">
+            <span className="live-dot" aria-hidden="true" />
+            On-going personal projects
+          </p>
           <h2 className="ap-h2 mb-5 mt-2">{site.headings.personal}</h2>
           <div className="pgrid">
             {repos.map((r) => (

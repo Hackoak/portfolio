@@ -2,7 +2,9 @@ import "./footer/footer.css";
 import { useState } from "react";
 import { LazyMotion, domAnimation, m, AnimatePresence, useReducedMotion } from "motion/react";
 import { site } from "../site.config";
+import { feedEnabled } from "../content";
 import { SocialIcon } from "../lib/socialIcons";
+
 import { Place } from "./Place";
 import { Stub } from "./footer/Stub";
 import { Visitors } from "./footer/Visitors";
@@ -109,6 +111,16 @@ export function Footer() {
               <SocialIcon kind={s.kind} />
             </a>
           ))}
+          {feedEnabled && on.showRssFeed && (
+            <a className="footlink" href="/feed.xml" aria-label="RSS feed">
+              RSS
+            </a>
+          )}
+          {feedEnabled && on.showJsonFeed && (
+            <a className="footlink" href="/feed.json" aria-label="JSON feed">
+              JSON Feed
+            </a>
+          )}
         </div>
         )}
 

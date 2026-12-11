@@ -55,6 +55,32 @@ export type Social = {
   href: string;
 };
 
+/**
+ * One row in the Projects listing. Lives here (not in src/content/projects.ts)
+ * so the /editor Listings section can add and remove projects without code
+ * edits; the case-study body is looked up by `slug` in content/projects.ts,
+ * and a listing with no coded body gets one generated from `body`.
+ */
+export type ProjectListing = {
+  slug: string;
+  title: string;
+  /** Short name under the app icon. */
+  short: string;
+  /** The year, or a range like "2022–24". Leave out until you know it; a dash shows meanwhile. */
+  year?: string;
+  /** What kind of thing it is, shown in the Type column. */
+  kind: string;
+  /** One line that says what it is for. */
+  body: string;
+  platforms: string[];
+  tags: string[];
+  /** Flat Tailwind background for the icon and the screen placeholder, e.g. "bg-teal-700". */
+  tone: string;
+  icon: "lock" | "spark";
+  /** Store, repo or live links. Leave out until there is a real one. */
+  links?: { label: string; href: string }[];
+};
+
 export type SiteConfig = {
   name: string;
   role: string;
@@ -86,6 +112,14 @@ export type SiteConfig = {
   sections: SectionName[];
   /** Which Work folders render, and in what order. */
   workFolders: WorkFolderName[];
+  /** Show the whole "Things I've Done" Work section (heading and folders). Off hides the section entirely. */
+  showWorkSection: boolean;
+  /** The Projects listings, in order. Add/remove them in /editor under Listings. */
+  projectListings: ProjectListing[];
+  /** GitHub repo names hidden from Off the clock, toggled in /editor. */
+  hiddenPersonalProjects: string[];
+  /** GitHub repo names force-included in Off the clock (added in /editor), ahead of the starred-auto list. */
+  extraPersonalProjects: string[];
   headings: Record<
     "work" | "focus" | "experience" | "github" | "bookshelf" | "favorites" | "skills" | "oss" | "approach" | "personal" | "rotation" | "photos" | "stack" | "projects" | "awards" | "education" | "life" | "contact" | "socials",
     string
@@ -159,6 +193,10 @@ export type SiteConfig = {
     stub: boolean;
     /** The row with your name, place, email and social links. */
     meta: boolean;
+    /** The RSS feed link in the meta row, after the social icons. Also needs the site url set (or dev). */
+    showRssFeed: boolean;
+    /** The JSON Feed link in the meta row, after the social icons. Also needs the site url set (or dev). */
+    showJsonFeed: boolean;
     /** The strip of squares, one per year (also needs `strip` set). */
     lifeStrip: boolean;
     /** The drafting title block. */
@@ -221,7 +259,7 @@ export const site: SiteConfig = {
   /* The About text. Markup: {{flutter|Flutter}} adds a logo, *bold ink*, ~struck~, [text](link). */
   bio: [
     "*Hi, നമസ്കാരം, नमस्ते*",
-    "I'm a *Full Stack App Developer*. I love {{flutter|Flutter}}, *Backends, Real-time apps* and *AI engineering*. As well as holding an MCA from Bharathiar University, India. While building chat, payments and e-commerce apps at ILapz Technologies.",
+    "I'm a *Full Stack App Developer*. I love *Flutter, Backends, Real-time apps* and *AI engineering*. As well as holding an MCA from Bharathiar University, India. While building chat, payments and e-commerce apps at ILapz Technologies.",
     "I build apps and backends that don't break ~(most days)~, mostly in {{dart|Dart}}, {{nodedotjs|Node.js}}, {{nestjs|NestJS}}, {{socketdotio|Socket.io}} and {{mongodb|MongoDB}}, with {{firebase|Firebase}} behind the apps. For models, I use {{python|Python}}, {{tensorflow|TensorFlow}} and {{pytorch|PyTorch}}.",
     "Lately, I've been also focused on AI engineering, servers on AWS and {{linux|Linux}}, and shipping full releases to Google Play and the App Store, version after version.",
     "Off the clock, I watch <<films>> and listen to <<music>>.",
@@ -275,10 +313,40 @@ export const site: SiteConfig = {
    * Which sections render, and in what order. Drop a name to remove it.
    * The hero and footer are always present.
    */
-  sections: ["approach", "work", "focus", "experience", "github", "oss", "projects", "personal", "bookshelf", "rotation", "photos", "favorites", "skills", "stack", "life", "watching", "contact", "socials"],
+  sections: ["approach", "work", "experience", "focus", "github", "oss", "projects", "personal", "bookshelf", "rotation", "stack", "life", "watching", "contact", "socials"],
 
   /** Folders in the Work row; photo folders join once there are images. */
-  workFolders: ["projects", "awards", "education", "playground", "writing", "snaps"],
+  workFolders: [ "awards", "playground", "writing"],
+
+  showWorkSection: false,
+
+  /** Add/remove these in /editor → Listings. Case-study bodies live in src/content/projects.ts, keyed by slug. */
+  projectListings: [
+    {
+      slug: "armordef",
+      kind: "Password manager",
+      title: "ArmorDef",
+      short: "ArmorDef",
+      body: "A password manager that keeps every account in one place, with double AES encryption.",
+      platforms: ["Android", "iOS", "Web"],
+      tags: ["Flutter", "AES encryption"],
+      tone: "bg-teal-700",
+      icon: "lock",
+    },
+    {
+      slug: "ai-assistant",
+      kind: "AI assistant",
+      title: "AI Personal Assistant",
+      short: "Assistant",
+      body: "An assistant for daily needs, from scheduling to home automation, built in Python.",
+      platforms: ["Python"],
+      tags: ["AI", "Voice", "Face detection"],
+      tone: "bg-indigo-700",
+      icon: "spark",
+    },
+  ],
+  hiddenPersonalProjects: [],
+  extraPersonalProjects: [],
 
   headings: {
     work: "Things I've Done",
@@ -299,7 +367,7 @@ export const site: SiteConfig = {
     awards: "Awards",
     education: "Education",
     life: "My Life",
-    socials: "Say Hello",
+    socials: "Socials",
   },
 
   life: null,
@@ -309,7 +377,7 @@ export const site: SiteConfig = {
 
   quote: { text: "the hottest new programming language is english", by: "andrej karpathy" },
 
-  typewriter: { theme: "cream", matchDarkMode: false, numKey: true, dotKey: true, keyBorder: 2.6, pinWidth: 5, keyRoundness: 1 },
+  typewriter: { theme: "cream", matchDarkMode: true, numKey: true, dotKey: true, keyBorder: 2.6, pinWidth: 5, keyRoundness: 1 },
 
   openToWork: {
     show: true,
@@ -330,6 +398,8 @@ export const site: SiteConfig = {
     visitors: false,
     stub: true,
     meta: true,
+    showRssFeed: true,
+    showJsonFeed: true,
     lifeStrip: false,
     titleBlock: false,
     revision: false,

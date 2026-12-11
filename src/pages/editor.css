@@ -59,6 +59,14 @@ select.ed-input { appearance: auto; }
 .ed-item { margin: 8px 12px; border-radius: 16px; background: rgb(0 0 0 / .025); overflow: hidden; }
 [data-theme="dark"] .ed-item { background: rgb(255 255 255 / .03); }
 .ed-item-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px 6px 22px; font-size: 13px; font-weight: 500; color: #8a8a93; }
+.ed-item-title { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.ed-drag { flex: none; width: 26px; height: 28px; padding: 0; border: 0; border-radius: 8px; background: none; color: #8a8a93; font-size: 14px; line-height: 1; cursor: grab; touch-action: none; }
+.ed-drag:hover { background: rgb(0 0 0 / .06); color: inherit; }
+.ed-drag:active { cursor: grabbing; }
+[data-theme="dark"] .ed-drag:hover { background: rgb(255 255 255 / .08); }
+.ed-item--dragging { opacity: .45; }
+.ed-item--dropabove { box-shadow: inset 0 2px 0 #34c759; }
+.ed-item--dropbelow { box-shadow: inset 0 -2px 0 #34c759; }
 .ed-item--simple { display: flex; align-items: center; gap: 4px; margin: 0; border-radius: 0; background: none; padding-right: 12px; }
 .ed-item--simple + .ed-item--simple { box-shadow: inset 0 1px 0 rgb(0 0 0 / .06); }
 .ed-item-field { flex: 1; min-width: 0; }
@@ -69,6 +77,11 @@ select.ed-input { appearance: auto; }
 .ed-mini:hover:not(:disabled) { background: rgb(0 0 0 / .06); color: inherit; }
 .ed-mini:disabled { opacity: .3; cursor: default; }
 .ed-add { margin: 6px 22px 0; height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: rgb(52 199 89 / .12); color: #1f9d48; font: inherit; font-size: 13.5px; font-weight: 500; cursor: pointer; }
+.ed-row .ed-add { margin: 0; flex: none; }
+.ed-add:disabled { opacity: .45; cursor: default; }
+.ed-remove { flex: none; height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: rgb(220 60 50 / .10); color: #c0392b; font: inherit; font-size: 13.5px; font-weight: 500; cursor: pointer; }
+.ed-remove:hover { background: rgb(220 60 50 / .18); }
+[data-theme="dark"] .ed-remove { color: #ff7a6e; }
 @media (max-width: 520px) { .ed-row--field { flex-direction: column; align-items: stretch; gap: 8px; } .ed-row--field .ed-label { flex: none; } }
 .ed-swatch { flex: none; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 10px; background: none; cursor: pointer; }
 .ed-swatch::-webkit-color-swatch-wrapper { padding: 0; }

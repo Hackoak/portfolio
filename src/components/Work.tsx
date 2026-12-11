@@ -264,7 +264,7 @@ const COLS = [
 const WIDTH = ["", "max-w-[200px]", "max-w-[420px]", "", "", "", ""];
 
 export function Work() {
-  if (folders.length === 0) return null;
+  if (!site.showWorkSection || folders.length === 0) return null;
 
   return (
     <section id="my-work" className="py-9">

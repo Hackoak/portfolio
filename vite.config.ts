@@ -366,16 +366,26 @@ function siteEditor(): Plugin {
           return text.slice(0, end) + comma + (multiline ? `\n${ind}` : " ") + lit(value, ind) + (els.hasTrailingComma ? "," : "") + text.slice(end + (els.hasTrailingComma ? 1 : 0));
         }
         if (op === "move") {
-          /* swap an item with its neighbour (value: -1 up, 1 down), keeping each one's own text and comments */
+          /* drag-and-drop reorder: value is the destination index. The list is
+             rebuilt from each element's own text, so formatting inside an
+             element (a multi-line object, say) survives the move untouched. */
           const arr = at.holder;
           if (!at.item || !arr || !ts.isArrayLiteralExpression(arr)) return null;
-          const i = arr.elements.indexOf(at.item);
-          const j = i + (value === -1 ? -1 : 1);
-          if (j < 0 || j >= arr.elements.length) return text;
-          const [x, y] = i < j ? [arr.elements[i], arr.elements[j]] : [arr.elements[j], arr.elements[i]];
-          const xs = text.slice(x.getStart(sf), x.getEnd());
-          const ys = text.slice(y.getStart(sf), y.getEnd());
-          return text.slice(0, x.getStart(sf)) + ys + text.slice(x.getEnd(), y.getStart(sf)) + xs + text.slice(y.getEnd());
+          const els = [...arr.elements];
+          const i = els.indexOf(at.item);
+          const j = Math.max(0, Math.min(els.length - 1, Number(value)));
+          if (i === j) return text;
+          const [moved] = els.splice(i, 1);
+          els.splice(j, 0, moved);
+          const texts = els.map((el) => text.slice(el.getStart(sf), el.getEnd()));
+          const start = arr.getStart(sf);
+          const multiline = text.slice(start, arr.getEnd()).includes("\n");
+          if (multiline) {
+            const ind = indentAt(text, els[0].getStart(sf));
+            const closeInd = indentAt(text, start);
+            return text.slice(0, start) + `[\n${ind}${texts.join(`,\n${ind}`)}${arr.elements.hasTrailingComma ? "," : ""}\n${closeInd}]` + text.slice(arr.getEnd());
+          }
+          return text.slice(0, start) + `[${texts.join(", ")}]` + text.slice(arr.getEnd());
         }
         if (at.missing) {
           /* add a missing (optional) property at the end of its object */

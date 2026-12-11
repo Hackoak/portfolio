@@ -62,7 +62,7 @@ export const has = {
  * to be empty would leave a hairline hanging over nothing.
  */
 export const sectionHasContent = {
-  work: has.projects || education.length > 0 || awards.length > 0 || has.playground || has.writing || has.snaps,
+  work: site.showWorkSection && (has.projects || education.length > 0 || awards.length > 0 || has.playground || has.writing || has.snaps),
   projects: has.projects,
   favorites: has.favorites,
   skills: has.skills,
@@ -79,7 +79,9 @@ export const sectionHasContent = {
   stack: stack.length > 0,
   life: has.life,
   watching: has.watching,
-  socials: has.socials,
+  /* A social only shows when its handle is set in the editor (site.socials) —
+     a placeholder with just a label (or a dev draft) doesn't earn the section a heading. */
+  socials: site.socials.some((s) => Boolean(s.handle?.trim())),
 } as const;
 
 /** Route path → whether it should exist. Unlisted paths always exist. */

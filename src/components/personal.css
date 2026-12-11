@@ -1,3 +1,10 @@
+.ap-eyebrow--live { display: inline-flex; align-items: center; gap: 8px; }
+.live-dot { flex: none; width: 8px; height: 8px; border-radius: 999px; background: #3fae6a; box-shadow: 0 0 0 0 rgb(63 174 106 / .55); animation: live-blink 1.8s ease-in-out infinite; }
+@keyframes live-blink {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgb(63 174 106 / .55); }
+  50% { opacity: .45; box-shadow: 0 0 0 5px rgb(63 174 106 / 0); }
+}
+@media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
 .pgrid { display: flex; flex-direction: column; gap: 14px; }
 .pcard { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 16px; align-items: start; padding: 10px; margin: 0 -10px; border-radius: 14px; color: inherit; text-decoration: none; transition: background-color .15s; }
 .pcard:hover, .pcard:focus-visible { background: var(--color-gray-alpha-100); }

@@ -8,6 +8,7 @@ import { SocialIcon } from "../lib/socialIcons";
 import { DropMenu } from "./DropMenu";
 import { DockRiffle, type RiffleFrame } from "./DockRiffle";
 import { GalleryLayoutSwitch } from "./GalleryLayoutSwitch";
+import { openWrite } from "./write/WriteToMe";
 import { isMuted, setMuted, unlockAudio } from "../lib/feedback";
 import { getThemeChoice, setThemeChoice, type ThemeChoice } from "../lib/theme";
 
@@ -130,11 +131,28 @@ function SunIcon() {
   );
 }
 
-function PhoneIcon() {
+function StarIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="h-[18px] w-[18px]">
-      <rect x="6.5" y="2.5" width="11" height="19" rx="2.8" />
-      <path d="M10.5 18.5h3" />
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="h-5 w-5">
+      <path d="M12 3.5 14.8 9.2 21 10.1 16.5 14.5 17.6 20.7 12 17.8 6.4 20.7 7.5 14.5 3 10.1 9.2 9.2Z" />
+    </svg>
+  );
+}
+
+function SparklesIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="h-5 w-5">
+      <path d="M12 3.5 13.9 8.6 19 10.5 13.9 12.4 12 17.5 10.1 12.4 5 10.5 10.1 8.6Z" />
+      <path d="M19 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8Z" />
+    </svg>
+  );
+}
+
+function MailIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="h-5 w-5">
+      <rect x="3" y="5.5" width="18" height="13" rx="2.4" />
+      <path d="m4 7.5 8 6 8-6" />
     </svg>
   );
 }
@@ -178,6 +196,8 @@ type PageItem = {
   icon: ReactNode;
   to?: string;
   href?: string;
+  /** An action instead of a destination — opens the Write to me typewriter. */
+  onClick?: () => void;
   /** Photos that riffle through the icon while it is pointed at. */
   frames?: RiffleFrame[];
 };
@@ -194,7 +214,11 @@ type PageItem = {
 const PAGES: PageItem[] = (
   [
     has.experience && { to: "/experience", label: site.pages.experience.title, icon: <BriefcaseIcon /> },
-    has.projects && { to: "/projects", label: site.headings.projects, icon: <PhoneIcon /> },
+    has.favorites && { to: "/favorites", label: site.headings.favorites, icon: <StarIcon /> },
+    has.skills && { to: "/skills", label: site.headings.skills, icon: <SparklesIcon /> },
+    // Not a page: the typewriter overlay, opened in place (gated on the same
+    // effects.writeToMe switch that used to gate the Contact button).
+    site.effects.writeToMe && { label: "Write to me", icon: <MailIcon />, onClick: openWrite },
     // Writing normally lives at /writing, but a site whose posts live on their
     // own domain points the same icon out to it instead of dropping the item.
     has.writing
@@ -447,7 +471,19 @@ function MobileDock() {
           >
             {PAGES.map((p) => (
               <li key={p.label}>
-                {p.href ? (
+                {p.onClick ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpen(false);
+                      p.onClick?.();
+                    }}
+                    className={`${mRow} text-gray-900 active:bg-highlight`}
+                  >
+                    {p.icon}
+                    {p.label}
+                  </button>
+                ) : p.href ? (
                   <a
                     href={p.href}
                     target="_blank"
@@ -777,7 +813,19 @@ function DesktopDock() {
             <div className="flex min-w-0 items-center overflow-hidden" onMouseLeave={() => setHovered(null)}>
               <span aria-hidden className="mx-1 h-6 w-[0.5px] shrink-0 bg-gray-alpha-300" />
               {PAGES.map((p) =>
-                p.href ? (
+                p.onClick ? (
+                  <button
+                    key={p.label}
+                    type="button"
+                    aria-label={p.label}
+                    onClick={p.onClick}
+                    onMouseEnter={(e) => enter(e.currentTarget, p.label)}
+                    onFocus={(e) => enter(e.currentTarget, p.label)}
+                    className={pageClass({ isActive: false })}
+                  >
+                    {iconFor(p)}
+                  </button>
+                ) : p.href ? (
                   <a
                     key={p.label}
                     href={p.href}

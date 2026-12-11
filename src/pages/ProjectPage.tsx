@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { site } from "../site.config";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { projects } from "../content/projects";
@@ -7,6 +7,10 @@ import { Phone, Screens } from "../components/Phone";
 import { renderInline } from "../lib/markdown";
 import { getThemeChoice, setThemeChoice, type ThemeChoice } from "../lib/theme";
 import { useReadAlong } from "../hooks/useReadAlong";
+import { useActiveSection } from "../hooks/useActiveSection";
+import { RailNav } from "../components/RailNav";
+import { tocIds } from "../components/SectionNav";
+import { useReducedMotion } from "motion/react";
 import "../components/casepage.css";
 
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
@@ -94,8 +98,8 @@ export function ProjectPage() {
   const prose = useRef<HTMLDivElement>(null);
   const inline = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
-  const [active, setActive] = useState("");
   const [inView, setInView] = useState(true);
+  const reduce = useReducedMotion();
   const read = useReadAlong(prose);
 
   // This page has its own paper colour; give it to the whole document while it's open.
@@ -108,6 +112,23 @@ export function ProjectPage() {
     () => (project ? project.blocks.filter((b): b is Extract<Block, { type: "h2" }> => b.type === "h2").map((b) => ({ id: slugify(plain(b.text)), text: plain(b.text) })) : []),
     [project],
   );
+  /** The rail always has something to show: the header is its Overview row. */
+  const rail = useMemo(
+    () => [{ id: "overview", label: "Overview" }, ...sections.map((s) => ({ id: s.id, label: s.text }))],
+    [sections],
+  );
+  const active = useActiveSection(tocIds(rail));
+
+  const jump = useCallback(
+    (id: string) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      window.history.replaceState(null, "", `#${id}`);
+    },
+    [reduce],
+  );
+
   const chars = useMemo(
     () => (project ? project.blocks.reduce((n, b) => n + ("text" in b ? b.text.length : b.items.join(" ").length), 0) : 0),
     [project],
@@ -120,21 +141,6 @@ export function ProjectPage() {
     io.observe(el);
     return () => io.disconnect();
   }, [slug]);
-
-  useEffect(() => {
-    if (!sections.length) return;
-    const onScroll = () => {
-      let cur = "";
-      for (const s of sections) {
-        const h = document.getElementById(s.id);
-        if (h && h.getBoundingClientRect().top < window.innerHeight * 0.35) cur = s.id;
-      }
-      setActive(cur || sections[0].id);
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [sections]);
 
   if (!project) return <Navigate to="/" replace />;
   const next = projects.length > 1 ? projects[(index + 1) % projects.length] : undefined;
@@ -167,30 +173,13 @@ export function ProjectPage() {
         <aside className="cs-left" aria-label="Section navigation">
           <div className="cs-left-inner">
             <BackLink />
-            {sections.length > 1 && (
-              <nav className="cs-toc" aria-label="Page sections">
-                {sections.map((s) => (
-                  <a
-                    key={s.id}
-                    href={`#${s.id}`}
-                    data-on={active === s.id}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      document.getElementById(s.id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-                    }}
-                  >
-                    <span className="rule" aria-hidden="true" />
-                    <span className="lab">{s.text}</span>
-                  </a>
-                ))}
-              </nav>
-            )}
+            <RailNav nodes={rail} active={active} onJump={jump} label="Page sections" />
           </div>
         </aside>
 
         <section className="cs-col">
           <BackLink mobile />
-          <header className="cs-head">
+          <header id="overview" className="cs-head">
             <div className="cs-titles">
               <p className="cs-date">{[project.year, project.kind].filter(Boolean).join(" · ")}</p>
               <h1 className="cs-title">{project.title}</h1>

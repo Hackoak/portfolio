@@ -37,7 +37,7 @@ html.case-page[data-theme="dark"], html.case-page[data-theme="dark"] body { --ca
 .cs-back:focus-visible { outline: 2px solid var(--fg-accent); outline-offset: 2px; }
 .cs-back-m { display: none; margin-bottom: var(--space-6); }
 
-.cs-head { display: flex; flex-direction: column; align-items: center; gap: var(--space-8); padding-bottom: var(--space-3); }
+.cs-head { display: flex; flex-direction: column; align-items: center; gap: var(--space-8); padding-bottom: var(--space-3); scroll-margin-top: 7rem; }
 .cs-titles { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); width: 100%; }
 .cs-date { margin: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
 .cs-title { margin: 0; text-align: center; font-size: 2rem; font-weight: 600; line-height: 1.25; letter-spacing: -.011em; color: var(--fg-accent); text-wrap: balance; }
@@ -110,24 +110,6 @@ html.case-page[data-theme="dark"], html.case-page[data-theme="dark"] body { --ca
 .cs-float .cs-val { stroke: var(--fg); stroke-linecap: round; transition: stroke-dashoffset .25s linear; }
 .cs-float button:focus-visible { outline: 2px solid var(--fg-accent); outline-offset: 2px; }
 
-/* The rail: short rules that open into labels when you reach for them. */
-.cs-toc { --rail-ease: cubic-bezier(.16, 1, .3, 1); display: flex; flex-direction: column; margin: auto 0; gap: 0; transition: gap .45s var(--rail-ease); }
-.cs-toc a { position: relative; display: flex; align-items: center; gap: var(--space-2); height: 10px; padding: 0 var(--space-2); overflow: hidden; border-radius: var(--radius-card); color: var(--muted); text-decoration: none; transition: height .3s var(--rail-ease), color .15s; }
-.cs-toc a::before { content: ""; position: absolute; inset: 0 -8px; }
-.cs-toc .rule { flex-shrink: 0; width: .75rem; height: 1.5px; border-radius: 9999px; background: currentColor; transform-origin: 0; transition: width .2s ease-out, opacity .25s ease, transform .3s var(--rail-ease); }
-.cs-toc .lab { position: absolute; top: 50%; left: var(--space-2); right: var(--space-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: 0; filter: blur(4px); transform: translate(-4px, -50%); transition: opacity .15s ease, filter .3s var(--rail-ease), transform .3s var(--rail-ease), color .15s; }
-.cs-toc a[data-on="true"] { color: var(--fg-accent); }
-.cs-toc a[data-on="true"] .rule { width: 1.375rem; }
-.cs-toc a:hover { color: var(--fg); }
-.cs-toc:hover, .cs-toc:has(:focus-visible) { gap: var(--space-1); }
-.cs-toc:hover a, .cs-toc:has(:focus-visible) a { height: 1.5rem; }
-.cs-toc:hover .rule, .cs-toc:has(:focus-visible) .rule { opacity: 0; transform: scaleX(.15); }
-.cs-toc:hover .lab, .cs-toc:has(:focus-visible) .lab { opacity: 1; filter: none; transform: translateY(-50%); transition: opacity .4s ease, filter .55s var(--rail-ease), transform .55s var(--rail-ease), color .15s; }
-.cs-toc:hover a:nth-child(2) .lab { transition-delay: 50ms; }
-.cs-toc:hover a:nth-child(3) .lab { transition-delay: .1s; }
-.cs-toc:hover a:nth-child(4) .lab { transition-delay: .15s; }
-.cs-toc:hover a:nth-child(n+5) .lab { transition-delay: .2s; }
-
 /* The back icon: a chevron that becomes a house with a chimney. */
 .hm { --t: .4s; --spring: linear(0, .0387, .127, .2361, .3486, .4551, .5509, .6342, .7048, .7637, .8122, .8515, .8832, .9085, .9286, .9445, .9569, .9667, .9743, .9802, .9848, .9884, .9911, .9932, .9948, .996, .997, .9977, .9983, .9987, 1); --spring-land: linear(0, .025, .0897, .1806, .2864, .3983, .5092, .6142, .7099, .7941, .8659, .9252, .9724, 1.0084, 1.0346, 1.0522, 1.0627, 1.0674, 1.0677, 1.0647, 1.0594, 1.0527, 1.0453, 1.0376, 1.0302, 1.0233, 1.0172, 1.0118, 1.0073, 1.0036, 1.0007, .9986, .9971, .9961, .9955, .9954, .9955, .9957, .9961, .9966, .9971, .9977, .9982, .9986, 1); --out: cubic-bezier(.23, 1, .32, 1); --roof-rest: translate(5.5px, 8px) rotate(0deg) scale(1) translate(-5.5px, -8px); --roof-home: translate(8px, 1px) rotate(90deg) scale(1.125) translate(-5.5px, -8px); flex-shrink: 0; display: block; overflow: visible; }
 .hm .roof { transform-box: view-box; transform-origin: 0 0; transform: var(--roof-rest); stroke-width: 1.5px; translate: 0; transition: translate calc(var(--t) * .3) var(--out), transform calc(var(--t) * 1.1) var(--spring), stroke-width calc(var(--t) * 1.1) var(--spring); }
@@ -144,7 +126,7 @@ html.case-page[data-theme="dark"], html.case-page[data-theme="dark"] body { --ca
 .hm[data-active="true"] .puff:nth-child(3) { animation-delay: .9s; }
 .hm[data-active="true"] .puff:nth-child(4) { animation-delay: 1.35s; }
 @keyframes puff { 0% { opacity: 0; transform: translate(0, 0) scale(.5); } 20% { opacity: .7; } 100% { opacity: 0; transform: translate(2px, -5px) scale(1.6); } }
-@media (prefers-reduced-motion: reduce) { .hm *, .cs-switch .ind, .cs-toc, .cs-toc * { transition: none !important; animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .hm *, .cs-switch .ind { transition: none !important; animation: none !important; } }
 
 @media (max-width: 1200px) { .cs-frame { grid-template-columns: minmax(12rem, 1fr) minmax(0, 37.5rem) minmax(12rem, 1fr); } .cs-figure { margin-inline: -7.5rem; } }
 @media (max-width: 1024px) {

@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { site } from "../site.config";
+import { site, type ProjectListing } from "../site.config";
 import { openWrite } from "../components/write/WriteToMe";
+import { githubUser } from "../content";
+import { fetchRepoCandidates } from "../components/PersonalProjects";
 import "./editor.css";
 
 type EffectKey = keyof typeof site.effects;
@@ -74,10 +76,28 @@ function Toggle({ on, label, onChange }: { on: boolean; label: string; onChange:
 export function EditorPage() {
   const [effects, setEffects] = useState({ ...site.effects });
   const [tw, setTw] = useState({ ...site.typewriter });
+  const [listings, setListings] = useState<ProjectListing[]>(site.projectListings ?? []);
+  const [hiddenPersonal, setHiddenPersonal] = useState<string[]>(site.hiddenPersonalProjects ?? []);
+  const [extraPersonal, setExtraPersonal] = useState<string[]>(site.extraPersonalProjects ?? []);
+  const [newProject, setNewProject] = useState({ slug: "", title: "", short: "", year: "", kind: "", body: "", platforms: "", tags: "", tone: "bg-teal-700", icon: "spark" as ProjectListing["icon"] });
+  const [newRepo, setNewRepo] = useState("");
+  const [repos, setRepos] = useState<{ name: string; description: string }[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
 
-  const run = async (path: string, value: boolean | string | number, apply: () => void) => {
+  /* the repos Off the clock can show, for the toggles below (same live list the home page reads) */
+  useEffect(() => {
+    if (!githubUser) return;
+    let alive = true;
+    fetchRepoCandidates(githubUser)
+      .then((d) => alive && setRepos(d.slice(0, 12)))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const run = async (path: string, value: unknown, apply: () => void) => {
     setError("");
     setBusy(path);
     apply();
@@ -88,6 +108,71 @@ export function EditorPage() {
     } finally {
       setBusy(null);
     }
+  };
+
+  /** Show/hide one listing item by writing the whole hide-list back to the config. */
+  const toggleHidden = (path: string, current: string[], set: (v: string[]) => void, key: string, show: boolean) => {
+    const next = show ? current.filter((k) => k !== key) : [...current, key];
+    void run(path, next, () => set(next));
+  };
+
+  /** Remove a project listing from the config entirely (re-add it with the form below). */
+  const removeProject = (slug: string) => {
+    const next = listings.filter((p) => p.slug !== slug);
+    void run("projectListings", next, () => setListings(next));
+  };
+
+  /** Add a project listing from the form; the slug is derived from the title when left blank. */
+  const addProject = () => {
+    const title = newProject.title.trim();
+    const kind = newProject.kind.trim();
+    const body = newProject.body.trim();
+    if (!title || !kind || !body) {
+      setError("A new project needs a title, a kind and one line about it.");
+      return;
+    }
+    const slug = (newProject.slug.trim() || title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""));
+    if (!slug || listings.some((p) => p.slug === slug)) {
+      setError(slug ? `There's already a project with the slug “${slug}”.` : "That title doesn't make a usable slug — type one in the slug field.");
+      return;
+    }
+    const list = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean);
+    const listing: ProjectListing = {
+      slug,
+      title,
+      short: newProject.short.trim() || title,
+      ...(newProject.year.trim() ? { year: newProject.year.trim() } : {}),
+      kind,
+      body,
+      platforms: list(newProject.platforms),
+      tags: list(newProject.tags),
+      tone: newProject.tone,
+      icon: newProject.icon,
+    };
+    const next = [...listings, listing];
+    setNewProject({ slug: "", title: "", short: "", year: "", kind: "", body: "", platforms: "", tags: "", tone: "bg-teal-700", icon: "spark" });
+    void run("projectListings", next, () => setListings(next));
+  };
+
+  /** Force-include a repo in Off the clock (and un-hide it if it was hidden). */
+  const addRepo = () => {
+    const name = newRepo.trim().replace(/^https?:\/\/github\.com\/[^/]+\//, "").replace(/\/+$/, "");
+    if (!name) return;
+    setNewRepo("");
+    if (!extraPersonal.includes(name)) {
+      const next = [...extraPersonal, name];
+      void run("extraPersonalProjects", next, () => setExtraPersonal(next));
+    }
+    if (hiddenPersonal.includes(name)) {
+      const next = hiddenPersonal.filter((k) => k !== name);
+      void run("hiddenPersonalProjects", next, () => setHiddenPersonal(next));
+    }
+  };
+
+  /** Stop force-including a repo (it may still appear via the starred list). */
+  const removeRepo = (name: string) => {
+    const next = extraPersonal.filter((k) => k !== name);
+    void run("extraPersonalProjects", next, () => setExtraPersonal(next));
   };
 
   return (
@@ -155,6 +240,121 @@ export function EditorPage() {
           ))}
         </div>
 
+        <h2 className="ed-h">Listings</h2>
+        <div className="ed-card">
+          {listings.length === 0 ? (
+            <div className="ed-row">
+              <span>No projects listed.</span>
+              <small>Add one below.</small>
+            </div>
+          ) : (
+            listings.map((p) => (
+              <div key={p.slug} className="ed-row ed-row--tall">
+                <span className="ed-label">
+                  {p.title}
+                  <small>{p.kind} — {p.body}</small>
+                </span>
+                <button type="button" className="ed-remove" aria-label={`Remove ${p.title} from listings`} onClick={() => removeProject(p.slug)}>
+                  Remove
+                </button>
+              </div>
+            ))
+          )}
+        </div>
+        <div className="ed-card">
+          {(
+            [
+              ["title", "Title *"],
+              ["slug", "Slug (blank = from title)"],
+              ["short", "Short name (icon label)"],
+              ["year", "Year"],
+              ["kind", "Kind * — the Type column"],
+              ["body", "One line about it *"],
+              ["platforms", "Platforms, comma-separated"],
+              ["tags", "Tags, comma-separated"],
+            ] as const
+          ).map(([key, label]) => (
+            <div key={key} className="ed-row ed-row--field">
+              <label className="ed-label" htmlFor={`new-project-${key}`}>{label}</label>
+              <input
+                id={`new-project-${key}`}
+                className="ed-input"
+                value={newProject[key]}
+                onChange={(e) => setNewProject((x) => ({ ...x, [key]: e.target.value }))}
+              />
+            </div>
+          ))}
+          <div className="ed-row ed-row--field">
+            <label className="ed-label" htmlFor="new-project-tone">Tile colour</label>
+            <select id="new-project-tone" className="ed-input" value={newProject.tone} onChange={(e) => setNewProject((x) => ({ ...x, tone: e.target.value }))}>
+              {["bg-teal-700", "bg-indigo-700", "bg-blue-700", "bg-emerald-700", "bg-rose-700", "bg-amber-600", "bg-zinc-700"].map((t) => (
+                <option key={t} value={t}>{t}</option>
+              ))}
+            </select>
+          </div>
+          <div className="ed-row ed-row--field">
+            <label className="ed-label" htmlFor="new-project-icon">Icon</label>
+            <select id="new-project-icon" className="ed-input" value={newProject.icon} onChange={(e) => setNewProject((x) => ({ ...x, icon: e.target.value as ProjectListing["icon"] }))}>
+              <option value="spark">Spark</option>
+              <option value="lock">Lock</option>
+            </select>
+          </div>
+          <div className="ed-row">
+            <span className="ed-label">
+              New project
+              <small>Remove deletes a listing above; this adds one. A new project’s case page starts from its one line — write the long version in src/content/projects.ts later.</small>
+            </span>
+            <button type="button" className="ed-add" onClick={addProject} disabled={busy !== null}>Add project</button>
+          </div>
+        </div>
+        {githubUser && (
+          <>
+            <div className="ed-card">
+              {repos.length === 0 ? (
+                <div className="ed-row">
+                  <span>Off the clock repos</span>
+                  <small>Reading GitHub…</small>
+                </div>
+              ) : (
+                repos.map((r) => (
+                  <div key={r.name} className="ed-row ed-row--tall">
+                    <span className="ed-label">
+                      {r.name}
+                      <small>{r.description} — in Off the clock.</small>
+                    </span>
+                    <Toggle
+                      on={!hiddenPersonal.includes(r.name)}
+                      label={`Show ${r.name}`}
+                      onChange={(v) => toggleHidden("hiddenPersonalProjects", hiddenPersonal, setHiddenPersonal, r.name, v)}
+                    />
+                  </div>
+                ))
+              )}
+              {extraPersonal.map((name) => (
+                <div key={name} className="ed-row ed-row--tall">
+                  <span className="ed-label">
+                    {name}
+                    <small>Added here — always listed first in Off the clock.</small>
+                  </span>
+                  <button type="button" className="ed-remove" aria-label={`Remove ${name} from Off the clock`} onClick={() => removeRepo(name)}>Remove</button>
+                </div>
+              ))}
+              <div className="ed-row ed-row--field">
+                <label className="ed-label" htmlFor="new-repo">Add a repo by name</label>
+                <input id="new-repo" className="ed-input" placeholder="repo-name or a github.com URL" value={newRepo} onChange={(e) => setNewRepo(e.target.value)} />
+              </div>
+              <div className="ed-row">
+                <span className="ed-label">
+                  New Off the clock repo
+                  <small>Force-includes the repo at the front of the list, even if GitHub wouldn’t pick it.</small>
+                </span>
+                <button type="button" className="ed-add" onClick={addRepo} disabled={busy !== null || !newRepo.trim()}>Add repo</button>
+              </div>
+            </div>
+            <p className="ed-note">Toggling a repo off removes it from Off the clock and the next most-starred takes its place. Added repos are forced in first; remove them here to drop them.</p>
+          </>
+        )}
+
         <Everything onError={setError} onBusy={setBusy} />
 
         <p className="ed-status" role="status" aria-live="polite">
@@ -208,8 +408,10 @@ function edit(root: unknown, path: Seg[], op: Op, value?: unknown): unknown {
     } else if (op === "append") copy[head] = [...(copy[head] ?? []), value];
     else if (op === "move") {
       const i = head as number;
-      const j = i + (value === -1 ? -1 : 1);
-      if (j >= 0 && j < copy.length) [copy[i], copy[j]] = [copy[j], copy[i]];
+      /* value is the destination index (drag-and-drop), clamped to the list */
+      const j = Math.max(0, Math.min(copy.length - 1, Number(value)));
+      const [moved] = copy.splice(i, 1);
+      copy.splice(j, 0, moved);
     } else copy[head] = value;
     return copy;
   }
@@ -393,17 +595,64 @@ function ListField({ path, items, ctx, name }: { path: Seg[]; items: unknown[]; 
     }
     return `${name} ${i + 1}`;
   };
+  /* Drag to reorder: grab an item's handle and drop it where the green line is.
+     The drop commits one "move" whose value is the destination index. */
+  const [dragFrom, setDragFrom] = useState<number | null>(null);
+  const [dropAt, setDropAt] = useState<number | null>(null);
+  const fromRef = useRef<number | null>(null);
+  const clearDrag = () => {
+    fromRef.current = null;
+    setDragFrom(null);
+    setDropAt(null);
+  };
+  const insertAt = (e: React.DragEvent, i: number) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    return e.clientY <= rect.top + rect.height / 2 ? i : i + 1;
+  };
+  const itemOver = (i: number) => (e: React.DragEvent) => {
+    if (fromRef.current === null) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+    setDropAt(insertAt(e, i));
+  };
+  const itemDrop = (i: number) => (e: React.DragEvent) => {
+    e.preventDefault();
+    const from = fromRef.current;
+    if (from === null) return;
+    const ins = insertAt(e, i);
+    const to = ins > from ? ins - 1 : ins;
+    if (to !== from) ctx.change([...path, from], "move", to);
+    clearDrag();
+  };
+  const ring = (i: number) => (dragFrom === i ? " ed-item--dragging" : dropAt === i ? " ed-item--dropabove" : dropAt === i + 1 ? " ed-item--dropbelow" : "");
+  const grip = (i: number) => (
+    <button
+      type="button"
+      className="ed-drag"
+      draggable
+      aria-label="Drag to reorder"
+      title="Drag to reorder"
+      onDragStart={(e) => {
+        fromRef.current = i;
+        setDragFrom(i);
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", String(i));
+      }}
+      onDragEnd={clearDrag}
+    >
+      ⠿
+    </button>
+  );
   return (
-    <div className="ed-list">
+    <div
+      className="ed-list"
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) setDropAt(null);
+      }}
+    >
       {items.map((v, i) => {
         const controls = (
           <span className="ed-minis">
-            <Mini label="Move up" disabled={i === 0} onClick={() => ctx.change([...path, i], "move", -1)}>
-              ↑
-            </Mini>
-            <Mini label="Move down" disabled={i === items.length - 1} onClick={() => ctx.change([...path, i], "move", 1)}>
-              ↓
-            </Mini>
             <Mini label="Remove" onClick={() => ctx.change([...path, i], "remove")}>
               ×
             </Mini>
@@ -411,7 +660,8 @@ function ListField({ path, items, ctx, name }: { path: Seg[]; items: unknown[]; 
         );
         if (simple)
           return (
-            <div key={`${i}-${items.length}`} className="ed-item ed-item--simple">
+            <div key={`${i}-${items.length}`} className={`ed-item ed-item--simple${ring(i)}`} onDragOver={itemOver(i)} onDrop={itemDrop(i)}>
+              {grip(i)}
               <div className="ed-item-field">
                 <Field path={[...path, i]} value={v} ctx={ctx} label={`${i + 1}`} />
               </div>
@@ -419,9 +669,12 @@ function ListField({ path, items, ctx, name }: { path: Seg[]; items: unknown[]; 
             </div>
           );
         return (
-          <div key={`${i}-${items.length}`} className="ed-item">
+          <div key={`${i}-${items.length}`} className={`ed-item${ring(i)}`} onDragOver={itemOver(i)} onDrop={itemDrop(i)}>
             <div className="ed-item-head">
-              <span>{titleOf(v, i)}</span>
+              <span className="ed-item-title">
+                {grip(i)}
+                {titleOf(v, i)}
+              </span>
               {controls}
             </div>
             {Object.keys(v as object)
@@ -467,7 +720,8 @@ function Everything({ onError, onBusy }: { onError: (e: string) => void; onBusy:
       .finally(() => onBusy(null));
   };
   const ctx: Ctx = { schema, change };
-  const tops = childKeys(schema, "").filter((t) => t !== "typewriter" && t !== "effects");
+  /* the hide-lists get their own toggles above; listing them again here as raw text lists would only confuse */
+  const tops = childKeys(schema, "").filter((t) => !["typewriter", "effects", "projectListings", "hiddenPersonalProjects", "extraPersonalProjects"].includes(t));
   const plain = tops.filter((t) => !["object", "array"].includes(schema[t].kind ?? ""));
   const groups = tops.filter((t) => !plain.includes(t));
 
