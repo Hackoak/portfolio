@@ -276,7 +276,7 @@ export const site: SiteConfig = {
     "Besides, I love *Cyber security, IoT* and *Automation*, from AES encryption in ArmorDef to learning how systems get attacked so I can build ones that hold up.",
   ],
 
-  portrait: { light: "/image.png", dark: "/image.png", cell: 3 },
+  portrait: { light: "/image.png", dark: "/download.jpeg", cell: 3 },
 
   /* ── Where to find you ─────────────────────────────────────────────────── */
 

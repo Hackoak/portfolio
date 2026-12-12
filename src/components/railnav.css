@@ -1,0 +1,167 @@
+/* The section rail shared by the experience and project pages.
+   Collapsed it is a column of short rules: longer for top-level sections,
+   shorter and indented for nested ones, longer again for the section being
+   read, so hierarchy and progress are legible without opening it.
+   Hovering or tabbing in swaps the rules for labels. */
+
+.rail {
+  --rail-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  margin: auto 0;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.rail-list,
+.rail-children {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transition: gap 0.45s var(--rail-ease);
+}
+
+.rail a {
+  --tick: 16px;
+  --tick-read: 19px;
+  --tick-active: 30px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 10px;
+  padding: 0 8px;
+  overflow: hidden;
+  border-radius: 6px;
+  color: var(--color-quiet);
+  text-decoration: none;
+  transition: height 0.3s var(--rail-ease), color 0.15s ease;
+}
+
+.rail a[data-depth="1"] {
+  --tick: 9px;
+  --tick-read: 12px;
+  --tick-active: 20px;
+  padding-left: 22px;
+}
+
+.rail a[data-state="read"] {
+  color: var(--color-muted);
+}
+
+.rail a[data-state="active"] {
+  color: var(--color-gray-1000);
+}
+
+.rail a:hover {
+  color: var(--color-gray-1000);
+}
+
+.rail a:focus-visible {
+  outline: 2px solid var(--color-gray-1000);
+  outline-offset: 1px;
+}
+
+.rail-tick {
+  flex-shrink: 0;
+  width: var(--tick);
+  height: 1.5px;
+  border-radius: 9999px;
+  background: currentColor;
+  transform-origin: 0 50%;
+  transition:
+    width 0.25s var(--rail-ease),
+    height 0.25s var(--rail-ease),
+    opacity 0.25s ease,
+    transform 0.3s var(--rail-ease);
+}
+
+.rail a[data-state="read"] .rail-tick {
+  width: var(--tick-read);
+}
+
+.rail a[data-state="active"] .rail-tick {
+  width: var(--tick-active);
+  height: 2px;
+}
+
+.rail-label {
+  position: absolute;
+  top: 50%;
+  left: 8px;
+  right: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0;
+  filter: blur(4px);
+  transform: translate3d(-4px, -50%, 0);
+  transition:
+    opacity 0.15s ease,
+    filter 0.3s var(--rail-ease),
+    transform 0.3s var(--rail-ease),
+    color 0.15s ease;
+}
+
+.rail a[data-depth="1"] .rail-label {
+  left: 22px;
+}
+
+.rail a[data-state="active"] .rail-label {
+  font-weight: 500;
+}
+
+/* Open the rail on hover or when something inside it takes keyboard focus. */
+.rail:hover .rail-list,
+.rail:has(:focus-visible) .rail-list {
+  gap: 2px;
+}
+
+.rail:hover a,
+.rail:has(:focus-visible) a {
+  height: 1.5rem;
+}
+
+.rail:hover .rail-tick,
+.rail:has(:focus-visible) .rail-tick {
+  opacity: 0;
+  transform: scaleX(0.15);
+}
+
+.rail:hover .rail-label,
+.rail:has(:focus-visible) .rail-label {
+  opacity: 1;
+  filter: none;
+  transform: translate3d(0, -50%, 0);
+  transition:
+    opacity 0.4s ease,
+    filter 0.55s var(--rail-ease),
+    transform 0.55s var(--rail-ease),
+    color 0.15s ease;
+}
+
+/* A small stagger so the labels arrive in reading order. */
+.rail:hover li:nth-child(2) > a .rail-label,
+.rail:has(:focus-visible) li:nth-child(2) > a .rail-label {
+  transition-delay: 50ms;
+}
+.rail:hover li:nth-child(3) > a .rail-label,
+.rail:has(:focus-visible) li:nth-child(3) > a .rail-label {
+  transition-delay: 0.1s;
+}
+.rail:hover li:nth-child(4) > a .rail-label,
+.rail:has(:focus-visible) li:nth-child(4) > a .rail-label {
+  transition-delay: 0.15s;
+}
+.rail:hover li:nth-child(n + 5) > a .rail-label,
+.rail:has(:focus-visible) li:nth-child(n + 5) > a .rail-label {
+  transition-delay: 0.2s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail,
+  .rail * {
+    transition: none !important;
+  }
+}
